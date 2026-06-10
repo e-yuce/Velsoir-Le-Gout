@@ -1,0 +1,69 @@
+@model Project.ViewModels.AddToCartViewModel
+
+@{
+    ViewData["Title"] = "Add to Cart";
+}
+
+<div style="max-width:900px;margin:40px auto;background:white;padding:30px;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,0.08);">
+    <div class="row">
+        <div class="col-md-5">
+            <img src="@Model.ImagePath" style="width:100%;border-radius:15px;" />
+        </div>
+
+        <div class="col-md-7">
+            <h2 style="color:#1f2f46;font-weight:700;">@Model.MenuItemName</h2>
+            <p style="color:#c8a96a;font-weight:700;">@Model.CatererName</p>
+            <p>@Model.Description</p>
+            <h3>@Model.BasePrice.ToString("0.00") ₺</h3>
+
+            <form asp-action="Add" method="post">
+                <input type="hidden" asp-for="MenuItemId" />
+
+                <div class="mb-3">
+                    <label class="form-label">Quantity</label>
+                    <input asp-for="Quantity" type="number" min="1" class="form-control" />
+                </div>
+
+                @if (Model.CustomizationGroups != null && Model.CustomizationGroups.Count > 0)
+                {
+                    <hr />
+                    <h4>Customize your item</h4>
+
+                    @foreach (var group in Model.CustomizationGroups)
+                    {
+                        <div style="margin-bottom:20px;">
+                            <h5>@group.GroupName</h5>
+
+                            @foreach (var option in group.CustomizationOptions.OrderBy(o => o.DisplayOrder))
+                            {
+                                <div class="form-check">
+                                    <input class="form-check-input"
+                                           type="checkbox"
+                                           name="SelectedCustomizationOptionIds"
+                                           value="@option.CustomizationOptionId"
+                                           id="option_@option.CustomizationOptionId" />
+
+                                    <label class="form-check-label" for="option_@option.CustomizationOptionId">
+                                        @option.OptionName
+                                        @if (option.PriceChange > 0)
+                                        {
+                                            <span>(+@option.PriceChange.ToString("0.00") ₺)</span>
+                                        }
+                                    </label>
+                                </div>
+                            }
+                        </div>
+                    }
+                }
+
+                <button type="submit" class="btn btn-primary" style="background:#c8a96a;border:none;">
+                    Add to Cart
+                </button>
+
+                <a asp-controller="Home" asp-action="Index" class="btn btn-secondary">
+                    Back
+                </a>
+            </form>
+        </div>
+    </div>
+</div>

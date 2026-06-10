@@ -1,0 +1,49 @@
+@model Project.ViewModels.UserLocationViewModel
+
+@{
+    ViewData["Title"] = "My Location";
+}
+
+<div style="max-width:780px;margin:45px auto;background:white;padding:35px;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,0.08);">
+    <h2 style="color:#1f2f46;font-weight:700;">My Location Settings</h2>
+
+    <p style="color:#666;">
+        Your address is used with Google Maps to show only nearby caterers and restaurants.
+    </p>
+
+    @if (!string.IsNullOrWhiteSpace(Model.Message))
+    {
+        <div class="alert alert-success">@Model.Message</div>
+    }
+
+    <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+    <form asp-action="Location" method="post">
+        <div class="mb-3">
+            <label asp-for="Address" class="form-label">Address</label>
+            <input asp-for="Address" class="form-control" placeholder="Kadikoy, Istanbul" />
+            <span asp-validation-for="Address" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="MaxDistanceKm" class="form-label">Maximum Distance (km)</label>
+            <input asp-for="MaxDistanceKm" type="number" step="1" min="1" max="200" class="form-control" />
+            <span asp-validation-for="MaxDistanceKm" class="text-danger"></span>
+        </div>
+
+        @if (Model.Latitude.HasValue && Model.Longitude.HasValue)
+        {
+            <div style="background:#f8f8f8;border-radius:12px;padding:15px;margin-bottom:20px;">
+                <p style="margin-bottom:5px;"><strong>Saved Latitude:</strong> @Model.Latitude</p>
+                <p style="margin-bottom:0;"><strong>Saved Longitude:</strong> @Model.Longitude</p>
+            </div>
+        }
+
+        <button type="submit" class="btn btn-success">Save Location</button>
+        <a asp-controller="Menu" asp-action="Index" class="btn btn-secondary">Go to Menu Table</a>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

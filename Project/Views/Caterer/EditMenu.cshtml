@@ -1,0 +1,99 @@
+@model Project.ViewModels.CatererMenuFormViewModel
+
+@{
+    ViewData["Title"] = "Edit Catering Package";
+
+    string imagePath = string.IsNullOrWhiteSpace(Model.ExistingImagePath)
+        ? "/theme/assets/images/listing-01.jpg"
+        : Model.ExistingImagePath;
+}
+
+<div style="max-width:760px;margin:40px auto;background:white;padding:35px;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,0.08);">
+    <h2 style="color:#1f2f46;font-weight:700;">Edit Catering Package</h2>
+
+    <p style="color:#666;">
+        Update package information. Course options are managed separately from the customization page.
+        The package image comes from your caterer profile picture.
+    </p>
+
+    <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+    <form asp-action="EditMenu" method="post">
+        <input type="hidden" asp-for="MenuItemId" />
+        <input type="hidden" asp-for="ExistingImagePath" />
+
+        <div class="mb-3">
+            <label asp-for="Name" class="form-label">Package Name</label>
+            <input asp-for="Name" class="form-control" maxlength="150" />
+            <span asp-validation-for="Name" class="text-danger"></span>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label asp-for="BasePrice" class="form-label">Price Per Guest</label>
+                <input asp-for="BasePrice"
+                       type="number"
+                       step="0.01"
+                       min="1"
+                       class="form-control" />
+                <span asp-validation-for="BasePrice" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label asp-for="MinimumOrderQuantity" class="form-label">Minimum Guest Count</label>
+                <input asp-for="MinimumOrderQuantity"
+                       type="number"
+                       min="1"
+                       class="form-control" />
+                <span asp-validation-for="MinimumOrderQuantity" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Description" class="form-label">Package Description</label>
+            <textarea asp-for="Description"
+                      class="form-control"
+                      rows="4"
+                      maxlength="700"></textarea>
+            <span asp-validation-for="Description" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Package Image From Caterer Profile</label>
+            <br />
+
+            <img src="@imagePath"
+                 style="width:180px;height:120px;object-fit:contain;border-radius:12px;border:1px solid #ddd;background:#fafafa;padding:8px;"
+                 onerror="this.src='/theme/assets/images/listing-01.jpg';" />
+
+            <div class="alert alert-info mt-3">
+                To change this image, go to <strong>Profile</strong> and update your caterer profile picture.
+            </div>
+        </div>
+
+        <div class="form-check mb-4">
+            <input asp-for="IsAvailable" class="form-check-input" />
+            <label asp-for="IsAvailable" class="form-check-label">
+                Available to users
+            </label>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="background:#c8a96a;border:none;">
+            Save Package
+        </button>
+
+        <a asp-action="ManageCustomizations"
+           asp-route-id="@Model.MenuItemId"
+           class="btn btn-warning">
+            Manage Options
+        </a>
+
+        <a asp-action="MyMenus" class="btn btn-secondary">
+            Cancel
+        </a>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

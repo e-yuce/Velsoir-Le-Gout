@@ -1,0 +1,274 @@
+@model Project.ViewModels.UserOrdersIndexViewModel
+
+@{
+    ViewData["Title"] = "My Orders";
+}
+
+<div style="max-width:1120px;margin:40px auto;background:white;padding:30px;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,0.08);">
+    <h2 style="color:#1f2f46;font-weight:700;">My Orders</h2>
+    <p style="color:#666;">View, filter, paginate, rate completed orders, download documents, and join live calls after purchase.</p>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+    }
+
+    <form asp-action="MyOrders" method="get" class="row mb-4">
+        <div class="col-md-4 mb-2">
+            <input type="text"
+                   name="searchTerm"
+                   value="@Model.SearchTerm"
+                   class="form-control"
+                   placeholder="Search order ID or menu item..." />
+        </div>
+
+        <div class="col-md-3 mb-2">
+            <select name="orderStatusFilter" class="form-select">
+                @if (Model.OrderStatusFilter == "All")
+                {
+                    <option value="All" selected>All Order Statuses</option>
+                }
+                else
+                {
+                    <option value="All">All Order Statuses</option>
+                }
+
+                @if (Model.OrderStatusFilter == "Completed")
+                {
+                    <option value="Completed" selected>Completed</option>
+                }
+                else
+                {
+                    <option value="Completed">Completed</option>
+                }
+
+                @if (Model.OrderStatusFilter == "Pending")
+                {
+                    <option value="Pending" selected>Pending</option>
+                }
+                else
+                {
+                    <option value="Pending">Pending</option>
+                }
+
+                @if (Model.OrderStatusFilter == "Cancelled")
+                {
+                    <option value="Cancelled" selected>Cancelled</option>
+                }
+                else
+                {
+                    <option value="Cancelled">Cancelled</option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-3 mb-2">
+            <select name="paymentStatusFilter" class="form-select">
+                @if (Model.PaymentStatusFilter == "All")
+                {
+                    <option value="All" selected>All Payment Statuses</option>
+                }
+                else
+                {
+                    <option value="All">All Payment Statuses</option>
+                }
+
+                @if (Model.PaymentStatusFilter == "Paid")
+                {
+                    <option value="Paid" selected>Paid</option>
+                }
+                else
+                {
+                    <option value="Paid">Paid</option>
+                }
+
+                @if (Model.PaymentStatusFilter == "Unpaid")
+                {
+                    <option value="Unpaid" selected>Unpaid</option>
+                }
+                else
+                {
+                    <option value="Unpaid">Unpaid</option>
+                }
+
+                @if (Model.PaymentStatusFilter == "Failed")
+                {
+                    <option value="Failed" selected>Failed</option>
+                }
+                else
+                {
+                    <option value="Failed">Failed</option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-2 mb-2">
+            <button type="submit" class="btn btn-primary" style="background:#c8a96a;border:none;">Filter</button>
+            <a asp-action="MyOrders" class="btn btn-secondary">Reset</a>
+        </div>
+    </form>
+
+    <p>
+        <strong>Total Results:</strong> @Model.TotalItems
+    </p>
+
+    @if (Model.Orders.Count == 0)
+    {
+        <p>You have no orders matching this filter.</p>
+        <a asp-controller="Menu" asp-action="Index" class="btn btn-primary">Browse Menu Table</a>
+    }
+    else
+    {
+        @foreach (var order in Model.Orders)
+        {
+            <div style="border:1px solid #ddd;border-radius:15px;padding:20px;margin-bottom:25px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;">
+                    <div>
+                        <h4>Order #@order.OrderId</h4>
+
+                        <p>
+                            Date: @order.CreatedAt.ToString("dd.MM.yyyy HH:mm") |
+                            Status: <strong>@order.OrderStatus</strong> |
+                            Payment: <strong>@order.PaymentStatus</strong>
+                        </p>
+                    </div>
+
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        @if (order.OrderStatus == "Completed" && order.PaymentStatus == "Paid")
+                        {
+                            <a asp-controller="LiveCall"
+                               asp-action="Room"
+                               asp-route-orderId="@order.OrderId"
+                               class="btn btn-sm btn-success">
+                                Live Call
+                            </a>
+                        }
+
+                        <a asp-controller="Documents"
+                           asp-action="Receipt"
+                           asp-route-orderId="@order.OrderId"
+                           class="btn btn-sm btn-success">
+                            Receipt PDF
+                        </a>
+
+                        <a asp-controller="Documents"
+                           asp-action="Agreement"
+                           asp-route-orderId="@order.OrderId"
+                           class="btn btn-sm btn-warning">
+                            Agreement PDF
+                        </a>
+                    </div>
+                </div>
+
+                <table class="table table-bordered">
+                    <thead>
+                        <tr>
+                            <th>Menu Item</th>
+                            <th>Quantity / Guests</th>
+                            <th>Customizations</th>
+                            <th>Subtotal</th>
+                            <th>Rating</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var item in order.OrderItems)
+                        {
+                            bool alreadyRated = Model.RatedOrderItemIds.Contains(item.OrderItemId);
+
+                            <tr>
+                                <td>@item.MenuItemName</td>
+
+                                <td>@item.Quantity</td>
+
+                                <td>
+                                    @if (item.OrderItemCustomizations.Count == 0)
+                                    {
+                                        <span>No customization</span>
+                                    }
+                                    else
+                                    {
+                                        foreach (var custom in item.OrderItemCustomizations)
+                                        {
+                                            <div>
+                                                @custom.OptionName
+                                                @if (custom.PriceChange > 0)
+                                                {
+                                                    <span>(+@custom.PriceChange.ToString("0.00") TL)</span>
+                                                }
+                                            </div>
+                                        }
+                                    }
+                                </td>
+
+                                <td>@item.Subtotal.ToString("0.00") TL</td>
+
+                                <td>
+                                    @if (order.OrderStatus == "Completed")
+                                    {
+                                        if (alreadyRated)
+                                        {
+                                            <span class="badge bg-success">Rated</span>
+                                        }
+                                        else
+                                        {
+                                            <a asp-controller="Ratings"
+                                               asp-action="Create"
+                                               asp-route-orderItemId="@item.OrderItemId"
+                                               class="btn btn-sm btn-warning">
+                                                Rate
+                                            </a>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">Available after completion</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+
+                <h4 style="text-align:right;">Total: @order.TotalPrice.ToString("0.00") TL</h4>
+            </div>
+        }
+
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:20px;gap:15px;flex-wrap:wrap;">
+            <div>
+                Page @Model.CurrentPage of @(Model.TotalPages == 0 ? 1 : Model.TotalPages)
+            </div>
+
+            <div>
+                @if (Model.CurrentPage > 1)
+                {
+                    <a asp-action="MyOrders"
+                       asp-route-page="@(Model.CurrentPage - 1)"
+                       asp-route-searchTerm="@Model.SearchTerm"
+                       asp-route-orderStatusFilter="@Model.OrderStatusFilter"
+                       asp-route-paymentStatusFilter="@Model.PaymentStatusFilter"
+                       class="btn btn-secondary">
+                        Previous
+                    </a>
+                }
+
+                @if (Model.CurrentPage < Model.TotalPages)
+                {
+                    <a asp-action="MyOrders"
+                       asp-route-page="@(Model.CurrentPage + 1)"
+                       asp-route-searchTerm="@Model.SearchTerm"
+                       asp-route-orderStatusFilter="@Model.OrderStatusFilter"
+                       asp-route-paymentStatusFilter="@Model.PaymentStatusFilter"
+                       class="btn btn-secondary">
+                        Next
+                    </a>
+                }
+            </div>
+        </div>
+    }
+</div>

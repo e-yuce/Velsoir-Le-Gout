@@ -1,0 +1,11 @@
+User-agent: *
+Disallow: /Admin/
+Disallow: /Account/
+Disallow: /Cart/
+Disallow: /Payment/
+Disallow: /Orders/
+Disallow: /Documents/
+Disallow: /Caterer/
+
+Allow: /
+Sitemap: https://localhost:7023/sitemap.xml

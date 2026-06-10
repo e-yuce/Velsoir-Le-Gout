@@ -1,0 +1,44 @@
+@model Project.ViewModels.VerifyTwoFactorViewModel
+
+@{
+    ViewData["Title"] = "Verify Code";
+    var message = Context.Session.GetString("2FA_Message");
+}
+
+<div style="max-width:500px;margin:60px auto;background:white;padding:30px;border-radius:15px;box-shadow:0 10px 25px rgba(0,0,0,0.1);">
+
+    <h2>Two-Factor Verification</h2>
+
+    @if (!string.IsNullOrEmpty(message))
+    {
+        <div style="background:#eef6ff;padding:10px;border-radius:10px;margin-bottom:15px;">
+            @message
+        </div>
+    }
+
+    <p style="color:#666;">
+        Enter the 6-digit verification code sent to your email address.
+    </p>
+
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <form asp-action="VerifyTwoFactor" method="post">
+        <input asp-for="Code"
+               class="form-control"
+               placeholder="Enter 6-digit code"
+               autocomplete="one-time-code"
+               inputmode="numeric"
+               maxlength="6" />
+
+        <span asp-validation-for="Code" class="text-danger"></span>
+
+        <br />
+
+        <button type="submit" class="btn btn-primary">Verify</button>
+
+        <a asp-controller="Account" asp-action="Login" class="btn btn-secondary">
+            Cancel
+        </a>
+    </form>
+
+</div>

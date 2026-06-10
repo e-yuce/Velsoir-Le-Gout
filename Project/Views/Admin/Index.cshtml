@@ -1,0 +1,56 @@
+@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<div style="max-width:1100px;margin:40px auto;background:white;padding:35px;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,0.08);">
+    <h2 style="color:#1f2f46;font-weight:700;">Admin Dashboard</h2>
+    <p style="color:#666;">Monitor users, caterers, orders, ratings, and system logs.</p>
+
+    <div class="row mt-4">
+        <div class="col-md-4 mb-4">
+            <div style="background:#f8f8f8;padding:25px;border-radius:16px;text-align:center;">
+                <h3 style="color:#c8a96a;font-weight:700;">@ViewBag.TotalUsers</h3>
+                <p>Total Users</p>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div style="background:#f8f8f8;padding:25px;border-radius:16px;text-align:center;">
+                <h3 style="color:#c8a96a;font-weight:700;">@ViewBag.TotalCaterers</h3>
+                <p>Total Caterers</p>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div style="background:#f8f8f8;padding:25px;border-radius:16px;text-align:center;">
+                <h3 style="color:#c8a96a;font-weight:700;">@ViewBag.TotalMenus</h3>
+                <p>Menu Items</p>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div style="background:#f8f8f8;padding:25px;border-radius:16px;text-align:center;">
+                <h3 style="color:#c8a96a;font-weight:700;">@ViewBag.TotalOrders</h3>
+                <p>Orders</p>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div style="background:#f8f8f8;padding:25px;border-radius:16px;text-align:center;">
+                <h3 style="color:#c8a96a;font-weight:700;">@ViewBag.TotalRatings</h3>
+                <p>Ratings</p>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div style="background:#f8f8f8;padding:25px;border-radius:16px;text-align:center;">
+                <h3 style="color:#c8a96a;font-weight:700;">@ViewBag.TotalLogs</h3>
+                <p>System Logs</p>
+            </div>
+        </div>
+    </div>
+
+    <a asp-controller="Admin" asp-action="Logs" class="btn btn-primary" style="background:#c8a96a;border:none;">
+        View System Logs
+    </a>
+</div>

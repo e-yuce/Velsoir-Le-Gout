@@ -1,0 +1,625 @@
+@model Project.Models.MenuItem
+@using Project.ViewModels
+
+@{
+    ViewData["Title"] = "Package Details";
+
+    decimal? averageMenuRating = ViewBag.AverageMenuRating as decimal?;
+    decimal? averageCatererRating = ViewBag.AverageCatererRating as decimal?;
+    int menuRatingCount = ViewBag.MenuRatingCount ?? 0;
+    int catererRatingCount = ViewBag.CatererRatingCount ?? 0;
+
+    var ratingComments = ViewBag.RatingComments as List<RatingCommentViewModel> ?? new List<RatingCommentViewModel>();
+}
+
+<div style="max-width:1100px;margin:40px auto;">
+    <div style="background:white;padding:35px;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,0.08);margin-bottom:25px;">
+        <div class="row">
+            <div class="col-md-5">
+                <img src="@Model.ImagePath"
+                     alt="@Model.Name"
+                     style="width:100%;border-radius:15px;object-fit:cover;"
+                     onerror="this.src='/theme/assets/images/listing-01.jpg';" />
+            </div>
+
+            <div class="col-md-7">
+                <h2 style="color:#1f2f46;font-weight:700;">@Model.Name</h2>
+
+                <p style="color:#c8a96a;font-weight:700;text-transform:uppercase;">
+                    @Model.CatererProfile.BrandName
+                </p>
+
+                <p>@Model.Description</p>
+
+                <h3 style="color:#1f2f46;">@Model.BasePrice.ToString("0.00") TL per guest</h3>
+
+                <p>
+                    <strong>Minimum Guest Count:</strong>
+                    <span class="badge bg-warning text-dark">
+                        @Model.MinimumOrderQuantity guests
+                    </span>
+                </p>
+
+                <hr />
+
+                <p><strong>Restaurant Address:</strong> @(Model.CatererProfile.Address ?? "Not specified")</p>
+
+                <p>
+                    <strong>Menu Rating:</strong>
+                    @if (averageMenuRating.HasValue)
+                    {
+                        <span>@averageMenuRating.Value.ToString("0.0") / 5 (@menuRatingCount ratings)</span>
+                    }
+                    else
+                    {
+                        <span>No ratings yet</span>
+                    }
+                </p>
+
+                <p>
+                    <strong>Caterer Rating:</strong>
+                    @if (averageCatererRating.HasValue)
+                    {
+                        <span>@averageCatererRating.Value.ToString("0.0") / 5 (@catererRatingCount ratings)</span>
+                    }
+                    else
+                    {
+                        <span>No ratings yet</span>
+                    }
+                </p>
+
+                @if (TempData["ErrorMessage"] != null)
+                {
+                    <div class="alert alert-danger">
+                        @TempData["ErrorMessage"]
+                    </div>
+                }
+
+                @if (TempData["SuccessMessage"] != null)
+                {
+                    <div class="alert alert-success">
+                        @TempData["SuccessMessage"]
+                    </div>
+                }
+
+                <hr />
+
+                <form asp-controller="Cart" asp-action="Add" method="post">
+                    <input type="hidden" name="menuItemId" value="@Model.MenuItemId" />
+
+                    <div class="mb-4">
+                        <label class="form-label">
+                            <strong>Total Guest Count</strong>
+                        </label>
+
+                        <input type="number"
+                               id="packageGuestCount"
+                               name="quantity"
+                               value="@Model.MinimumOrderQuantity"
+                               min="@Model.MinimumOrderQuantity"
+                               class="form-control"
+                               style="max-width:220px;" />
+
+                        <small class="text-muted">
+                            Starter, main course and dessert selections can be split by guest count.
+                            Side dishes, drinks and service style apply to the whole guest count.
+                        </small>
+                    </div>
+
+                    <h4 style="color:#1f2f46;font-weight:700;">Choose Package Options</h4>
+
+                    @if (Model.CustomizationGroups.Count == 0)
+                    {
+                        <p>No customization options defined for this package.</p>
+                    }
+                    else
+                    {
+                        foreach (var group in Model.CustomizationGroups.OrderBy(g => g.DisplayOrder))
+                        {
+                            bool isServiceStyleGroup = group.GroupName.Contains("Service", StringComparison.OrdinalIgnoreCase);
+                            bool isDrinkPackageGroup = group.GroupName.Contains("Drink", StringComparison.OrdinalIgnoreCase);
+                            bool isSideDishGroup = group.GroupName.Contains("Side", StringComparison.OrdinalIgnoreCase);
+                            bool isWholeGuestChoiceGroup = isServiceStyleGroup || isDrinkPackageGroup || isSideDishGroup;
+
+                            var availableOptions = group.CustomizationOptions
+                                .Where(o => o.IsAvailable)
+                                .OrderBy(o => o.DisplayOrder)
+                                .ToList();
+
+                            bool hasDefaultOption = availableOptions.Any(o => o.IsDefault);
+
+                            <div class="option-group-panel"
+                                 data-group-id="@group.CustomizationGroupId"
+                                 data-group-name="@group.GroupName"
+                                 data-required="@(group.IsRequired ? "true" : "false")"
+                                 data-min="@group.MinSelection"
+                                 data-max="@group.MaxSelection"
+                                 data-whole-guest-choice="@(isWholeGuestChoiceGroup ? "true" : "false")"
+                                 style="margin-bottom:22px;padding:18px;border:1px solid #e5e5e5;border-radius:14px;background:#fafafa;">
+
+                                <h5 style="color:#1f2f46;font-weight:700;margin-bottom:6px;">
+                                    @group.GroupName
+
+                                    @if (group.IsRequired)
+                                    {
+                                        <span class="badge bg-danger">Required</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">Optional</span>
+                                    }
+
+                                    @if (isDrinkPackageGroup || isServiceStyleGroup)
+                                    {
+                                        <span class="badge bg-primary">
+                                            Event-level choice
+                                        </span>
+                                    }
+                                    else if (isSideDishGroup)
+                                    {
+                                        <span class="badge bg-info text-dark">
+                                            Choose up to @group.MaxSelection side dish(es)
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-info text-dark">
+                                            Choose @group.MinSelection - @group.MaxSelection option(s)
+                                        </span>
+                                    }
+                                </h5>
+
+                                @if (isDrinkPackageGroup)
+                                {
+                                    <p style="color:#777;margin-bottom:12px;">
+                                        Select one drinks package for the event. The drink package price is calculated per guest.
+                                    </p>
+
+                                    <div class="row">
+                                        @foreach (var option in availableOptions)
+                                        {
+                                            bool shouldCheck =
+                                                option.IsDefault ||
+                                                (!hasDefaultOption &&
+                                                 availableOptions.Count > 0 &&
+                                                 option.CustomizationOptionId == availableOptions.First().CustomizationOptionId);
+
+                                            <div class="col-md-6 mb-3">
+                                                <label style="display:block;height:100%;cursor:pointer;">
+                                                    <input type="radio"
+                                                           name="selectedCustomizationOptionIds"
+                                                           value="@option.CustomizationOptionId"
+                                                           required="required"
+                                                           @(shouldCheck ? "checked" : "") />
+
+                                                    <div style="height:100%;border:1px solid #ddd;border-radius:16px;background:white;padding:18px;margin-top:8px;">
+                                                        <h5 style="color:#1f2f46;font-weight:800;letter-spacing:0.5px;">
+                                                            @option.OptionName
+                                                        </h5>
+
+                                                        @if (!string.IsNullOrWhiteSpace(option.Description))
+                                                        {
+                                                            <div style="color:#555;line-height:1.55;margin-bottom:14px;">
+                                                                @foreach (var line in option.Description.Split('\n'))
+                                                                {
+                                                                    if (!string.IsNullOrWhiteSpace(line))
+                                                                    {
+                                                                        <div>@line.Trim()</div>
+                                                                    }
+                                                                }
+                                                            </div>
+                                                        }
+
+                                                        <div style="font-size:20px;font-weight:800;color:#c8a96a;">
+                                                            @(option.PriceChange.ToString("0.00")) TL per person
+                                                        </div>
+                                                    </div>
+                                                </label>
+                                            </div>
+                                        }
+                                    </div>
+                                }
+                                else if (isServiceStyleGroup)
+                                {
+                                    <p style="color:#777;margin-bottom:10px;">
+                                        Select one service style for the whole event.
+                                    </p>
+
+                                    <select name="selectedCustomizationOptionIds"
+                                            class="form-select"
+                                            required="required">
+                                        <option value="">Select service style</option>
+
+                                        @foreach (var option in availableOptions)
+                                        {
+                                            string priceText = "";
+
+                                            if (option.PriceChange > 0)
+                                            {
+                                                priceText = $" (+{option.PriceChange.ToString("0.00")} TL per guest)";
+                                            }
+                                            else if (option.PriceChange < 0)
+                                            {
+                                                priceText = $" ({option.PriceChange.ToString("0.00")} TL per guest)";
+                                            }
+
+                                            bool shouldSelect =
+                                                option.IsDefault ||
+                                                (!hasDefaultOption &&
+                                                 availableOptions.Count > 0 &&
+                                                 option.CustomizationOptionId == availableOptions.First().CustomizationOptionId);
+
+                                            if (shouldSelect)
+                                            {
+                                                <option value="@option.CustomizationOptionId" selected>
+                                                    @option.OptionName @priceText
+                                                </option>
+                                            }
+                                            else
+                                            {
+                                                <option value="@option.CustomizationOptionId">
+                                                    @option.OptionName @priceText
+                                                </option>
+                                            }
+                                        }
+                                    </select>
+                                }
+                                else if (isSideDishGroup)
+                                {
+                                    <p style="color:#777;margin-bottom:10px;">
+                                        Choose up to @group.MaxSelection side dish option(s). Each selected side dish applies to all guests.
+                                    </p>
+
+                                    <div class="alert alert-info py-2">
+                                        Example: if guest count is 20 and you choose 2 side dishes, both side dishes apply to all 20 guests.
+                                    </div>
+
+                                    @foreach (var option in availableOptions)
+                                    {
+                                        string priceText = "";
+
+                                        if (option.PriceChange > 0)
+                                        {
+                                            priceText = $" (+{option.PriceChange.ToString("0.00")} TL per guest)";
+                                        }
+                                        else if (option.PriceChange < 0)
+                                        {
+                                            priceText = $" ({option.PriceChange.ToString("0.00")} TL per guest)";
+                                        }
+
+                                        <div class="form-check mb-2">
+                                            <input class="form-check-input side-dish-checkbox"
+                                                   type="checkbox"
+                                                   name="selectedCustomizationOptionIds"
+                                                   value="@option.CustomizationOptionId"
+                                                   id="option_@option.CustomizationOptionId"
+                                                   data-group-id="@group.CustomizationGroupId"
+                                                   data-max-selection="@group.MaxSelection"
+                                                   @(option.IsDefault ? "checked" : "") />
+
+                                            <label class="form-check-label" for="option_@option.CustomizationOptionId">
+                                                <strong>@option.OptionName</strong> @priceText
+
+                                                @if (option.IsDefault)
+                                                {
+                                                    <span class="badge bg-success ms-1">Default</span>
+                                                }
+
+                                                @if (!string.IsNullOrWhiteSpace(option.Description))
+                                                {
+                                                    <div style="color:#666;font-size:13px;margin-top:4px;">
+                                                        @option.Description
+                                                    </div>
+                                                }
+                                            </label>
+                                        </div>
+                                    }
+                                }
+                                else
+                                {
+                                    <p style="color:#777;margin-bottom:10px;">
+                                        Enter how many guests will receive each option. For this group, the total must equal the package guest count.
+                                    </p>
+
+                                    <div class="alert alert-warning py-2 option-group-status">
+                                        Selection total: 0 / @Model.MinimumOrderQuantity guests
+                                    </div>
+
+                                    <table class="table table-bordered align-middle">
+                                        <thead>
+                                            <tr>
+                                                <th>Option</th>
+                                                <th>Extra Price / Guest</th>
+                                                <th style="width:190px;">Guest Count</th>
+                                            </tr>
+                                        </thead>
+
+                                        <tbody>
+                                            @foreach (var option in availableOptions)
+                                            {
+                                                bool shouldUseAsDefault =
+                                                    option.IsDefault ||
+                                                    (!hasDefaultOption &&
+                                                     availableOptions.Count > 0 &&
+                                                     option.CustomizationOptionId == availableOptions.First().CustomizationOptionId);
+
+                                                int defaultQuantity = shouldUseAsDefault
+                                                    ? Model.MinimumOrderQuantity
+                                                    : 0;
+
+                                                <tr>
+                                                    <td>
+                                                        <strong>@option.OptionName</strong>
+
+                                                        @if (shouldUseAsDefault)
+                                                        {
+                                                            <span class="badge bg-success ms-1">Default</span>
+                                                        }
+
+                                                        @if (!string.IsNullOrWhiteSpace(option.Description))
+                                                        {
+                                                            <div style="color:#666;font-size:13px;margin-top:4px;">
+                                                                @option.Description
+                                                            </div>
+                                                        }
+                                                    </td>
+
+                                                    <td>
+                                                        @if (option.PriceChange > 0)
+                                                        {
+                                                            <span>+@option.PriceChange.ToString("0.00") TL</span>
+                                                        }
+                                                        else if (option.PriceChange < 0)
+                                                        {
+                                                            <span>@option.PriceChange.ToString("0.00") TL</span>
+                                                        }
+                                                        else
+                                                        {
+                                                            <span>0.00 TL</span>
+                                                        }
+                                                    </td>
+
+                                                    <td>
+                                                        <input type="number"
+                                                               name="optionQuantities[@option.CustomizationOptionId]"
+                                                               value="@defaultQuantity"
+                                                               min="0"
+                                                               class="form-control option-quantity-input"
+                                                               data-group-id="@group.CustomizationGroupId"
+                                                               data-auto-default="@(shouldUseAsDefault ? "true" : "false")" />
+                                                    </td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                }
+                            </div>
+                        }
+                    }
+
+                    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                        <button type="submit" class="btn btn-success">
+                            Add Package to Cart
+                        </button>
+
+                        <a asp-controller="Menu" asp-action="Index" class="btn btn-secondary">
+                            Back to Menu Table
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div style="background:white;padding:35px;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,0.08);">
+        <h3 style="color:#1f2f46;font-weight:700;margin-bottom:20px;">Customer Comments</h3>
+
+        @if (ratingComments.Count == 0)
+        {
+            <p style="color:#666;">No comments yet. Comments will appear here after users rate completed orders.</p>
+        }
+        else
+        {
+            @foreach (var comment in ratingComments)
+            {
+                <div style="border:1px solid #ddd;border-radius:14px;padding:18px;margin-bottom:18px;background:#fafafa;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                        <strong style="color:#1f2f46;">@comment.UserName</strong>
+                        <small style="color:#777;">@comment.CreatedAt.ToString("dd.MM.yyyy HH:mm")</small>
+                    </div>
+
+                    <p style="margin-bottom:8px;color:#555;">
+                        <strong>Menu Rating:</strong> @comment.MenuRating / 5 |
+                        <strong>Caterer Rating:</strong> @comment.CatererRating / 5
+                    </p>
+
+                    <p style="margin-bottom:0;color:#333;">
+                        @comment.Comment
+                    </p>
+                </div>
+            }
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function getGuestCount() {
+            const guestInput = document.getElementById("packageGuestCount");
+            return parseInt(guestInput?.value || "0");
+        }
+
+        function updateAutoDefaultInputs() {
+            const guestCount = getGuestCount();
+            const groups = document.querySelectorAll(".option-group-panel");
+
+            groups.forEach(group => {
+                const isWholeGuestChoice = group.dataset.wholeGuestChoice === "true";
+
+                if (isWholeGuestChoice) {
+                    return;
+                }
+
+                const inputs = group.querySelectorAll(".option-quantity-input");
+                let selectedCount = 0;
+
+                inputs.forEach(input => {
+                    const value = parseInt(input.value || "0");
+
+                    if (value > 0) {
+                        selectedCount++;
+                    }
+                });
+
+                if (selectedCount === 0) {
+                    const autoDefaultInput = group.querySelector(".option-quantity-input[data-auto-default='true']");
+
+                    if (autoDefaultInput) {
+                        autoDefaultInput.value = guestCount;
+                    }
+                }
+            });
+        }
+
+        function updateAllGroupStatuses() {
+            const guestCount = getGuestCount();
+            const groups = document.querySelectorAll(".option-group-panel");
+
+            groups.forEach(group => {
+                const isWholeGuestChoice = group.dataset.wholeGuestChoice === "true";
+
+                if (isWholeGuestChoice) {
+                    return;
+                }
+
+                const required = group.dataset.required === "true";
+                const min = parseInt(group.dataset.min || "0");
+                const max = parseInt(group.dataset.max || "999");
+                const status = group.querySelector(".option-group-status");
+                const inputs = group.querySelectorAll(".option-quantity-input");
+
+                let total = 0;
+                let selectedCount = 0;
+
+                inputs.forEach(input => {
+                    const value = parseInt(input.value || "0");
+
+                    if (value > 0) {
+                        selectedCount++;
+                        total += value;
+                    }
+                });
+
+                let message = `Selection total: ${total} / ${guestCount} guests | Selected options: ${selectedCount}`;
+
+                let isValid = true;
+
+                if (required && selectedCount === 0) {
+                    isValid = false;
+                    message += " | This group is required.";
+                }
+
+                if (!required && selectedCount === 0) {
+                    isValid = true;
+                    message += " | Optional group not selected.";
+                }
+
+                if (selectedCount > 0 && selectedCount < min) {
+                    isValid = false;
+                    message += ` | Minimum ${min} option(s).`;
+                }
+
+                if (selectedCount > max) {
+                    isValid = false;
+                    message += ` | Maximum ${max} option(s).`;
+                }
+
+                if (selectedCount > 0 && total !== guestCount) {
+                    isValid = false;
+                    message += " | Total must match guest count.";
+                }
+
+                status.textContent = message;
+                status.className = isValid
+                    ? "alert alert-success py-2 option-group-status"
+                    : "alert alert-warning py-2 option-group-status";
+            });
+        }
+
+        function limitSideDishSelections(changedCheckbox) {
+            const groupId = changedCheckbox.dataset.groupId;
+            const maxSelection = parseInt(changedCheckbox.dataset.maxSelection || "2");
+
+            const checkboxes = document.querySelectorAll(
+                `.side-dish-checkbox[data-group-id='${groupId}']`
+            );
+
+            const checkedBoxes = Array.from(checkboxes).filter(c => c.checked);
+
+            if (checkedBoxes.length > maxSelection) {
+                changedCheckbox.checked = false;
+                alert(`You can select at most ${maxSelection} side dish option(s).`);
+            }
+        }
+
+        function normaliseInitialSideDishSelections() {
+            const groups = document.querySelectorAll(".option-group-panel");
+
+            groups.forEach(group => {
+                const checkboxes = group.querySelectorAll(".side-dish-checkbox");
+
+                if (checkboxes.length === 0) {
+                    return;
+                }
+
+                const firstCheckbox = checkboxes[0];
+                const maxSelection = parseInt(firstCheckbox.dataset.maxSelection || "2");
+
+                let checkedCount = 0;
+
+                checkboxes.forEach(checkbox => {
+                    if (checkbox.checked) {
+                        checkedCount++;
+
+                        if (checkedCount > maxSelection) {
+                            checkbox.checked = false;
+                        }
+                    }
+                });
+            });
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            const guestInput = document.getElementById("packageGuestCount");
+            const optionInputs = document.querySelectorAll(".option-quantity-input");
+            const sideDishCheckboxes = document.querySelectorAll(".side-dish-checkbox");
+
+            if (guestInput) {
+                guestInput.addEventListener("input", function () {
+                    updateAutoDefaultInputs();
+                    updateAllGroupStatuses();
+                });
+            }
+
+            optionInputs.forEach(input => {
+                input.addEventListener("input", function () {
+                    updateAllGroupStatuses();
+                });
+
+                input.addEventListener("change", function () {
+                    updateAllGroupStatuses();
+                });
+            });
+
+            sideDishCheckboxes.forEach(checkbox => {
+                checkbox.addEventListener("change", function () {
+                    limitSideDishSelections(checkbox);
+                });
+            });
+
+            normaliseInitialSideDishSelections();
+            updateAutoDefaultInputs();
+            updateAllGroupStatuses();
+        });
+    </script>
+}

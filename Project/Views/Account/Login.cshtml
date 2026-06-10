@@ -1,0 +1,114 @@
+@model Project.ViewModels.LoginViewModel
+
+@{
+    ViewData["Title"] = "Login";
+}
+
+<style>
+    .auth-wrapper {
+        max-width: 520px;
+        margin: 60px auto;
+    }
+
+    .auth-card {
+        background: #ffffff;
+        border-radius: 18px;
+        padding: 35px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    }
+
+    .auth-card h2 {
+        color: #1f2f46;
+        font-weight: 700;
+        margin-bottom: 10px;
+    }
+
+    .auth-card p {
+        color: #777777;
+        margin-bottom: 25px;
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: #1f2f46;
+    }
+
+    .form-control {
+        border-radius: 10px;
+        padding: 12px;
+    }
+
+    .btn-auth {
+        background: #c8a96a;
+        color: white;
+        border: none;
+        border-radius: 10px;
+        padding: 12px 20px;
+        font-weight: 600;
+        width: 100%;
+    }
+
+    .btn-auth:hover {
+        background: #1f2f46;
+        color: white;
+    }
+
+    .auth-link {
+        margin-top: 20px;
+        text-align: center;
+    }
+
+    .validation-summary-errors ul {
+        padding-left: 18px;
+        color: #c0392b;
+    }
+
+    .success-message {
+        background: #eaf7ea;
+        color: #2d6a2d;
+        border: 1px solid #b7e0b7;
+        padding: 12px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+    }
+</style>
+
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <h2>Login</h2>
+        <p>Enter your email and password. A verification code will be sent to your email.</p>
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="success-message">
+                @TempData["SuccessMessage"]
+            </div>
+        }
+
+        <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+        <form asp-action="Login" method="post">
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Password" class="form-label"></label>
+                <input asp-for="Password" class="form-control" />
+                <span asp-validation-for="Password" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn-auth">Continue</button>
+        </form>
+
+        <div class="auth-link">
+            <a asp-controller="Account" asp-action="Register">Don't have an account? Register</a>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

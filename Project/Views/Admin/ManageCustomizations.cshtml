@@ -1,0 +1,216 @@
+@model Project.ViewModels.CustomizationManagementViewModel
+
+@{
+    ViewData["Title"] = "Admin Manage Customizations";
+}
+
+<div style="max-width:1100px;margin:40px auto;background:white;padding:30px;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,0.08);">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:20px;">
+        <div>
+            <h2 style="color:#1f2f46;font-weight:700;">Admin Manage Customizations</h2>
+            <p style="color:#666;">Menu: <strong>@Model.MenuItemName</strong></p>
+        </div>
+
+        <a asp-action="Menus" class="btn btn-secondary">
+            Back to Admin Menus
+        </a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+    }
+
+    <div style="border:1px solid #ddd;border-radius:14px;padding:20px;margin-bottom:30px;background:#fafafa;">
+        <h4 style="color:#1f2f46;">Add Customization Group</h4>
+
+        <form asp-action="AddCustomizationGroup" method="post" class="row">
+            <input type="hidden" name="menuItemId" value="@Model.MenuItemId" />
+
+            <div class="col-md-3 mb-2">
+                <label class="form-label">Group Name</label>
+                <input type="text" name="groupName" class="form-control" placeholder="Starter Selection" required />
+            </div>
+
+            <div class="col-md-2 mb-2">
+                <label class="form-label">Type</label>
+                <select name="selectionType" class="form-select">
+                    <option value="Single">Single</option>
+                    <option value="Multiple">Multiple</option>
+                </select>
+            </div>
+
+            <div class="col-md-2 mb-2">
+                <label class="form-label">Required</label>
+                <select name="isRequired" class="form-select">
+                    <option value="true">Required</option>
+                    <option value="false">Optional</option>
+                </select>
+            </div>
+
+            <div class="col-md-2 mb-2">
+                <label class="form-label">Min</label>
+                <input type="number" name="minSelection" value="1" min="0" class="form-control" />
+            </div>
+
+            <div class="col-md-2 mb-2">
+                <label class="form-label">Max</label>
+                <input type="number" name="maxSelection" value="1" min="1" class="form-control" />
+            </div>
+
+            <div class="col-md-1 mb-2 d-flex align-items-end">
+                <button type="submit" class="btn btn-success">
+                    Add
+                </button>
+            </div>
+        </form>
+    </div>
+
+    @if (Model.CustomizationGroups.Count == 0)
+    {
+        <p>No customization groups found.</p>
+    }
+    else
+    {
+        foreach (var group in Model.CustomizationGroups.OrderBy(g => g.DisplayOrder))
+        {
+            <div style="border:1px solid #ddd;border-radius:14px;padding:20px;margin-bottom:25px;">
+                <div style="display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap;align-items:center;">
+                    <div>
+                        <h4 style="color:#1f2f46;margin-bottom:5px;">@group.GroupName</h4>
+
+                        <p style="margin:0;color:#666;">
+                            Type: <strong>@group.SelectionType</strong> |
+                            Required: <strong>@group.IsRequired</strong> |
+                            Min: <strong>@group.MinSelection</strong> |
+                            Max: <strong>@group.MaxSelection</strong>
+                        </p>
+                    </div>
+
+                    <form asp-action="DeleteCustomizationGroup" method="post">
+                        <input type="hidden" name="menuItemId" value="@Model.MenuItemId" />
+                        <input type="hidden" name="groupId" value="@group.CustomizationGroupId" />
+
+                        <button type="submit" class="btn btn-sm btn-danger">
+                            Delete Group
+                        </button>
+                    </form>
+                </div>
+
+                <hr />
+
+                <h5>Add Option</h5>
+
+                <form asp-action="AddCustomizationOption" method="post" class="row mb-3">
+                    <input type="hidden" name="menuItemId" value="@Model.MenuItemId" />
+                    <input type="hidden" name="customizationGroupId" value="@group.CustomizationGroupId" />
+
+                    <div class="col-md-4 mb-2">
+                        <input type="text" name="optionName" class="form-control" placeholder="Herb-Crusted Chicken" required />
+                    </div>
+
+                    <div class="col-md-2 mb-2">
+                        <input type="number" name="priceChange" step="0.01" value="0.00" class="form-control" />
+                    </div>
+
+                    <div class="col-md-2 mb-2">
+                        <select name="isDefault" class="form-select">
+                            <option value="false">Not Default</option>
+                            <option value="true">Default</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-2 mb-2">
+                        <select name="isAvailable" class="form-select">
+                            <option value="true">Available</option>
+                            <option value="false">Hidden</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-2 mb-2">
+                        <button type="submit" class="btn btn-success">
+                            Add Option
+                        </button>
+                    </div>
+                </form>
+
+                @if (group.CustomizationOptions.Count == 0)
+                {
+                    <p>No options in this group.</p>
+                }
+                else
+                {
+                    <table class="table table-bordered align-middle">
+                        <thead>
+                            <tr>
+                                <th>Option</th>
+                                <th>Price Change</th>
+                                <th>Default</th>
+                                <th>Available</th>
+                                <th style="width:120px;">Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var option in group.CustomizationOptions.OrderBy(o => o.DisplayOrder))
+                            {
+                                <tr>
+                                    <td>@option.OptionName</td>
+
+                                    <td>
+                                        @if (option.PriceChange > 0)
+                                        {
+                                            <span>+@option.PriceChange.ToString("0.00") TL</span>
+                                        }
+                                        else
+                                        {
+                                            <span>@option.PriceChange.ToString("0.00") TL</span>
+                                        }
+                                    </td>
+
+                                    <td>
+                                        @if (option.IsDefault)
+                                        {
+                                            <span class="badge bg-success">Default</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">No</span>
+                                        }
+                                    </td>
+
+                                    <td>
+                                        @if (option.IsAvailable)
+                                        {
+                                            <span class="badge bg-success">Available</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">Hidden</span>
+                                        }
+                                    </td>
+
+                                    <td>
+                                        <form asp-action="DeleteCustomizationOption" method="post">
+                                            <input type="hidden" name="menuItemId" value="@Model.MenuItemId" />
+                                            <input type="hidden" name="optionId" value="@option.CustomizationOptionId" />
+
+                                            <button type="submit" class="btn btn-sm btn-danger">
+                                                Delete
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+            </div>
+        }
+    }
+</div>

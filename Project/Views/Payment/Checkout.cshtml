@@ -1,0 +1,97 @@
+@model Project.ViewModels.PaymentViewModel
+
+@{
+    ViewData["Title"] = "Checkout";
+}
+
+<div style="max-width:1000px;margin:40px auto;">
+    <div class="row">
+        <div class="col-md-7">
+            <div style="background:white;padding:30px;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,0.08);">
+                <h2>Payment Simulation</h2>
+                <p>This is a simulated payment screen. Do not enter real card details.</p>
+
+                <div asp-validation-summary="All" class="text-danger"></div>
+
+                <form asp-action="Checkout" method="post">
+                    <div class="mb-3">
+                        <label asp-for="CardHolderName" class="form-label"></label>
+                        <input asp-for="CardHolderName" class="form-control" placeholder="Test User" />
+                        <span asp-validation-for="CardHolderName" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="CardNumber" class="form-label"></label>
+                        <input asp-for="CardNumber" class="form-control" placeholder="4242 4242 4242 4242" />
+                        <span asp-validation-for="CardNumber" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="ExpiryDate" class="form-label"></label>
+                        <input asp-for="ExpiryDate" class="form-control" placeholder="12/30" />
+                        <span asp-validation-for="ExpiryDate" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Cvv" class="form-label"></label>
+                        <input asp-for="Cvv" class="form-control" placeholder="123" />
+                        <span asp-validation-for="Cvv" class="text-danger"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-success">
+                        Simulate Payment
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-md-5">
+            <div style="background:white;padding:30px;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,0.08);">
+                <h3>Order Summary</h3>
+
+                @foreach (var item in Model.Cart.Items)
+                {
+                    <div style="border-bottom:1px solid #ddd;padding:12px 0;">
+                        <strong>@item.MenuItemName</strong><br />
+                        <small>Guest Count: @item.Quantity</small><br />
+                        <small>Base Total: @item.BaseTotal.ToString("0.00") ₺</small><br />
+
+                        @if (item.SelectedOptionDetails.Count > 0)
+                        {
+                            <small>
+                                Selected Options:
+                            </small>
+
+                            <ul style="margin-bottom:8px;">
+                                @foreach (var option in item.SelectedOptionDetails)
+                                {
+                                    <li>
+                                        @option.GroupName:
+                                        @option.OptionName
+                                        — @option.Quantity guests
+
+                                        @if (option.PriceChange != 0)
+                                        {
+                                            <span>
+                                                (@option.PriceChange.ToString("0.00") ₺ x @option.Quantity =
+                                                @option.LineTotal.ToString("0.00") ₺)
+                                            </span>
+                                        }
+                                    </li>
+                                }
+                            </ul>
+                        }
+
+                        <strong>@item.Subtotal.ToString("0.00") ₺</strong>
+                    </div>
+                }
+
+                <h4 style="margin-top:20px;">Total: @Model.Cart.TotalPrice.ToString("0.00") ₺</h4>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

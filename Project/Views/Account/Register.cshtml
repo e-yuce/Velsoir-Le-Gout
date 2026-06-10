@@ -1,0 +1,102 @@
+@model Project.ViewModels.RegisterViewModel
+@using Project.Models
+
+@{
+    ViewData["Title"] = "Register";
+    List<Role> roles = ViewBag.Roles as List<Role> ?? new List<Role>();
+}
+
+<div style="max-width:560px;margin:60px auto;background:white;padding:35px;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,0.08);">
+    <h2 style="color:#1f2f46;font-weight:700;">Create Account</h2>
+
+    <p style="color:#666;">
+        Register as a user or catering partner.
+    </p>
+
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <form asp-controller="Account" asp-action="Register" method="post" autocomplete="off">
+        <div style="position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden;" aria-hidden="true">
+            <label asp-for="Website">Website</label>
+            <input asp-for="Website" tabindex="-1" autocomplete="off" value="" />
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="FullName" class="form-label">Full Name</label>
+            <input asp-for="FullName"
+                   class="form-control"
+                   maxlength="150"
+                   autocomplete="name" />
+            <span asp-validation-for="FullName" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Email" class="form-label">Email</label>
+            <input asp-for="Email"
+                   class="form-control"
+                   maxlength="150"
+                   autocomplete="email" />
+            <span asp-validation-for="Email" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Phone" class="form-label">Phone</label>
+            <input asp-for="Phone"
+                   class="form-control"
+                   maxlength="30"
+                   autocomplete="tel" />
+            <span asp-validation-for="Phone" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="RoleId" class="form-label">Account Type</label>
+
+            <select asp-for="RoleId" class="form-select">
+                <option value="">Select account type</option>
+
+                @foreach (var role in roles)
+                {
+                    <option value="@role.RoleId">@role.Name</option>
+                }
+            </select>
+
+            <span asp-validation-for="RoleId" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Password" class="form-label">Password</label>
+            <input asp-for="Password"
+                   class="form-control"
+                   value=""
+                   maxlength="100"
+                   autocomplete="new-password" />
+            <span asp-validation-for="Password" class="text-danger"></span>
+
+            <small class="text-muted">
+                Minimum 10 characters, with uppercase, lowercase, number, and symbol.
+            </small>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="ConfirmPassword" class="form-label">Confirm Password</label>
+            <input asp-for="ConfirmPassword"
+                   class="form-control"
+                   value=""
+                   maxlength="100"
+                   autocomplete="new-password" />
+            <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="background:#c8a96a;border:none;">
+            Register
+        </button>
+
+        <a asp-controller="Account" asp-action="Login" class="btn btn-secondary">
+            Back to Login
+        </a>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

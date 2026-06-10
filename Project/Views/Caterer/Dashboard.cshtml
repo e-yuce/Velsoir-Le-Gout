@@ -1,0 +1,72 @@
+@{
+    ViewData["Title"] = "Caterer Dashboard";
+}
+
+<style>
+    .dashboard-wrapper {
+        max-width: 900px;
+        margin: 40px auto;
+    }
+
+    .dashboard-card {
+        background: #ffffff;
+        border-radius: 18px;
+        padding: 35px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        margin-bottom: 25px;
+    }
+
+    .dashboard-card h2 {
+        color: #1f2f46;
+        font-weight: 700;
+        margin-bottom: 12px;
+    }
+
+    .dashboard-card p {
+        color: #666666;
+        margin-bottom: 20px;
+    }
+
+    .action-btn {
+        display: inline-block;
+        background: #c8a96a;
+        color: white;
+        padding: 12px 20px;
+        border-radius: 10px;
+        text-decoration: none;
+        margin-right: 10px;
+        margin-bottom: 10px;
+        font-weight: 600;
+    }
+
+    .action-btn:hover {
+        background: #1f2f46;
+        color: white;
+    }
+
+    .success-box {
+        background: #eaf7ea;
+        color: #2d6a2d;
+        border: 1px solid #b7e0b7;
+        padding: 12px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+    }
+</style>
+
+<div class="dashboard-wrapper">
+    <div class="dashboard-card">
+        <h2>Caterer Dashboard</h2>
+        <p>Welcome to your catering panel on Velsoir Le Goût. From here, you can create menu items and manage your listings.</p>
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="success-box">
+                @TempData["SuccessMessage"]
+            </div>
+        }
+
+        <a asp-controller="Caterer" asp-action="CreateMenu" class="action-btn">Create Menu Item</a>
+        <a asp-controller="Caterer" asp-action="MyMenus" class="action-btn">My Menus</a>
+    </div>
+</div>

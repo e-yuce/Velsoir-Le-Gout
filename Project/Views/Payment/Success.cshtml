@@ -1,0 +1,44 @@
+@model Project.Models.Order
+
+@{
+    ViewData["Title"] = "Order Complete";
+}
+
+<div style="max-width:820px;margin:70px auto;background:white;padding:40px;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,0.08);text-align:center;">
+    <h2 style="color:#1f2f46;font-weight:700;">Payment Successful</h2>
+
+    <p>Your order has been created successfully. You can now download the dynamically generated receipt and agreement documents.</p>
+
+    <div style="background:#f8f8f8;border-radius:14px;padding:20px;margin:25px 0;text-align:left;">
+        <h4 style="color:#1f2f46;">Order Summary</h4>
+        <p>Order ID: <strong>#@Model.OrderId</strong></p>
+        <p>Total Paid: <strong>@Model.TotalPrice.ToString("0.00") TL</strong></p>
+        <p>Status: <strong>@Model.OrderStatus</strong></p>
+        <p>Payment: <strong>@Model.PaymentStatus</strong></p>
+        <p>Date: <strong>@Model.CreatedAt.ToString("dd.MM.yyyy HH:mm")</strong></p>
+    </div>
+
+    <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">
+        <a asp-controller="Documents"
+           asp-action="Receipt"
+           asp-route-orderId="@Model.OrderId"
+           class="btn btn-success">
+            Download Receipt PDF
+        </a>
+
+        <a asp-controller="Documents"
+           asp-action="Agreement"
+           asp-route-orderId="@Model.OrderId"
+           class="btn btn-warning">
+            Download Agreement PDF
+        </a>
+
+        <a asp-controller="Orders" asp-action="MyOrders" class="btn btn-primary">
+            View My Orders
+        </a>
+
+        <a asp-controller="Home" asp-action="Index" class="btn btn-secondary">
+            Back to Home
+        </a>
+    </div>
+</div>

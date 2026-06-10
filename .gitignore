@@ -1,0 +1,32 @@
+# Build output
+bin/
+obj/
+
+# User secrets & local config
+appsettings.Development.json
+appsettings.Local.json
+
+# Keep appsettings.json but it must have no real secrets (use env vars or User Secrets)
+# appsettings.json is intentionally tracked — it contains only empty placeholders
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.lscache
+
+# Rider
+.idea/
+
+# Uploaded user files (runtime data)
+Project/wwwroot/uploads/caterers/profile/
+
+# Logs
+*.log
+logs/
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,68 @@
+@model Project.ViewModels.RatingCreateViewModel
+
+@{
+    ViewData["Title"] = "Rate Order";
+}
+
+<div style="max-width:760px;margin:45px auto;background:white;padding:35px;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,0.08);">
+    <h2 style="color:#1f2f46;font-weight:700;">Rate Your Order</h2>
+
+    <p style="color:#666;">
+        Ratings are linked to completed purchases only.
+    </p>
+
+    <div style="background:#f8f8f8;padding:18px;border-radius:14px;margin-bottom:25px;">
+        <p style="margin-bottom:6px;"><strong>Menu Item:</strong> @Model.MenuItemName</p>
+        <p style="margin-bottom:0;"><strong>Caterer:</strong> @Model.CatererName</p>
+    </div>
+
+    <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+    <form asp-action="Create" method="post">
+        <input type="hidden" asp-for="OrderId" />
+        <input type="hidden" asp-for="OrderItemId" />
+        <input type="hidden" asp-for="MenuItemId" />
+        <input type="hidden" asp-for="CatererProfileId" />
+        <input type="hidden" asp-for="MenuItemName" />
+        <input type="hidden" asp-for="CatererName" />
+
+        <div class="mb-3">
+            <label asp-for="MenuRating" class="form-label">Menu Item Rating</label>
+            <select asp-for="MenuRating" class="form-select">
+                <option value="">Select rating</option>
+                <option value="5">5 - Excellent</option>
+                <option value="4">4 - Very Good</option>
+                <option value="3">3 - Good</option>
+                <option value="2">2 - Fair</option>
+                <option value="1">1 - Poor</option>
+            </select>
+            <span asp-validation-for="MenuRating" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="CatererRating" class="form-label">Caterer Rating</label>
+            <select asp-for="CatererRating" class="form-select">
+                <option value="">Select rating</option>
+                <option value="5">5 - Excellent</option>
+                <option value="4">4 - Very Good</option>
+                <option value="3">3 - Good</option>
+                <option value="2">2 - Fair</option>
+                <option value="1">1 - Poor</option>
+            </select>
+            <span asp-validation-for="CatererRating" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Comment" class="form-label">Comment</label>
+            <textarea asp-for="Comment" class="form-control" rows="5" placeholder="Write your experience..."></textarea>
+            <span asp-validation-for="Comment" class="text-danger"></span>
+        </div>
+
+        <button type="submit" class="btn btn-success">Submit Rating</button>
+        <a asp-controller="Orders" asp-action="MyOrders" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

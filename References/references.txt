@@ -1,0 +1,57 @@
+    [1] Google, “Maps JavaScript API,” Google Maps Platform Documentation. [Online]. Available: https://developers.google.com/maps/documentation/javascript. [Accessed: May 16, 2026].
+
+[2] Google, “Maps JavaScript API Overview,” Google Maps Platform Documentation. [Online]. Available: https://developers.google.com/maps/documentation/javascript/overview. [Accessed: May 16, 2026].
+
+[3] Google, “Maps JavaScript API Reference,” Google Maps Platform Documentation. [Online]. Available: https://developers.google.com/maps/documentation/javascript/reference. [Accessed: May 16, 2026].
+
+[4] Google, “Geocoding API,” Google Maps Platform Documentation. [Online]. Available: https://developers.google.com/maps/documentation/geocoding. [Accessed: May 16, 2026].
+
+[5] Google, “Distance Matrix API,” Google Maps Platform Documentation. [Online]. Available: https://developers.google.com/maps/documentation/distance-matrix. [Accessed: May 16, 2026].
+
+[6] Google, “Google Maps Platform Documentation,” Google Developers. [Online]. Available: https://developers.google.com/maps/documentation. [Accessed: May 16, 2026].
+
+[7] Microsoft, “Overview of ASP.NET Core MVC,” Microsoft Learn. [Online]. Available: https://learn.microsoft.com/en-us/aspnet/core/mvc/overview. [Accessed: May 16, 2026].
+
+[8] Microsoft, “ASP.NET Core Documentation,” Microsoft Learn. [Online]. Available: https://learn.microsoft.com/en-us/aspnet/core/. [Accessed: May 16, 2026].
+
+[9] Microsoft, “Overview of ASP.NET Core,” Microsoft Learn. [Online]. Available: https://learn.microsoft.com/en-us/aspnet/core/overview. [Accessed: May 16, 2026].
+
+[10] Microsoft, “ASP.NET Core Middleware,” Microsoft Learn. [Online]. Available: https://learn.microsoft.com/en-us/aspnet/core/fundamentals/middleware/. [Accessed: May 16, 2026].
+
+[11] Microsoft, “ASP.NET Core Fundamentals Overview,” Microsoft Learn. [Online]. Available: https://learn.microsoft.com/en-us/aspnet/core/fundamentals/. [Accessed: May 16, 2026].
+
+[12] Microsoft, “Overview of Entity Framework Core,” Microsoft Learn. [Online]. Available: https://learn.microsoft.com/en-us/ef/core/. [Accessed: May 16, 2026].
+
+[13] Microsoft, “Microsoft SQL Server EF Core Database Provider,” Microsoft Learn. [Online]. Available: https://learn.microsoft.com/en-us/ef/core/providers/sql-server/. [Accessed: May 16, 2026].
+
+[14] Microsoft, “Database Providers,” Entity Framework Core Documentation, Microsoft Learn. [Online]. Available: https://learn.microsoft.com/en-us/ef/core/providers/. [Accessed: May 16, 2026].
+
+[15] Microsoft, “SQL Server Documentation,” Microsoft Learn. [Online]. Available: https://learn.microsoft.com/en-us/sql/sql-server/. [Accessed: May 16, 2026].
+
+[16] Microsoft, “SQL Server Databases,” Microsoft Learn. [Online]. Available: https://learn.microsoft.com/en-us/sql/relational-databases/databases/databases. [Accessed: May 16, 2026].
+
+[17] Microsoft, “Password Hashing in ASP.NET Core,” Microsoft Learn. [Online]. Available: https://learn.microsoft.com/en-us/aspnet/core/security/data-protection/consumer-apis/password-hashing. [Accessed: May 16, 2026].
+
+[18] Microsoft, “Prevent Cross-Site Request Forgery Attacks in ASP.NET Core,” Microsoft Learn. [Online]. Available: https://learn.microsoft.com/en-us/aspnet/core/security/anti-request-forgery. [Accessed: May 16, 2026].
+
+[19] Microsoft, “Authentication Middleware and ASP.NET Core Middleware,” Microsoft Learn. [Online]. Available: https://learn.microsoft.com/en-us/aspnet/core/fundamentals/middleware/. [Accessed: May 16, 2026].
+
+[20] QuestPDF, “QuestPDF Community MIT License,” QuestPDF Documentation. [Online]. Available: https://www.questpdf.com/license/community.html. [Accessed: May 16, 2026].
+
+[21] QuestPDF, “License Configuration,” QuestPDF Documentation. [Online]. Available: https://www.questpdf.com/license/configuration.html. [Accessed: May 16, 2026].
+
+[22] Jitsi, “IFrame API,” Jitsi Meet Handbook. [Online]. Available: https://jitsi.github.io/handbook/docs/dev-guide/dev-guide-iframe/. [Accessed: May 16, 2026].
+
+[23] Jitsi, “Jitsi API: How to Add Video Meetings to Your Site and App,” Jitsi. [Online]. Available: https://jitsi.org/api/. [Accessed: May 16, 2026].
+
+[24] OWASP ZAP, “Documentation,” Zed Attack Proxy. [Online]. Available: https://www.zaproxy.org/docs/. [Accessed: May 16, 2026].
+
+[25] OWASP ZAP, “Getting Started,” Zed Attack Proxy. [Online]. Available: https://www.zaproxy.org/getting-started/. [Accessed: May 16, 2026].
+
+[26] Bootstrap, “Bootstrap 5.3 Documentation,” Bootstrap. [Online]. Available: https://getbootstrap.com/docs/5.3/getting-started/introduction/. [Accessed: May 16, 2026].
+
+[27] TemplateMo, “Plot Listing HTML Template,” TemplateMo. [Online]. Available: https://templatemo.com/tm-564-plot-listing. [Accessed: May 16, 2026].
+
+[28] OpenAI, “ChatGPT Project: web2,” ChatGPT. [Online]. Available: https://chatgpt.com/g/g-p-69f8f115b8c48191b4a180c22ec39437-webreferans/project. [Accessed: May 16, 2026].
+
+[29] OpenAI, “ChatGPT Web Project Workspace,” ChatGPT. [Online]. Available: https://chatgpt.com/g/g-p-69e4b93339748191bc339e8b32007c23-web/project. [Accessed: May 16, 2026].

@@ -1,0 +1,149 @@
+@model Project.ViewModels.CartViewModel
+
+@{
+    ViewData["Title"] = "Cart";
+}
+
+<div style="max-width:1100px;margin:40px auto;background:white;padding:30px;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,0.08);">
+    <h2 style="color:#1f2f46;font-weight:700;">Your Catering Cart</h2>
+
+    <p style="color:#666;">
+        Guest count applies to the package. Each selection group can be split by guest count.
+    </p>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+    }
+
+    @if (Model.Items.Count == 0)
+    {
+        <p>Your cart is empty.</p>
+
+        <a asp-controller="Menu" asp-action="Index" class="btn btn-primary">
+            Browse Menu Table
+        </a>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-bordered align-middle">
+                <thead>
+                    <tr>
+                        <th>Package</th>
+                        <th>Caterer</th>
+                        <th>Selected Package Options</th>
+                        <th>Guest Count</th>
+                        <th>Base Total</th>
+                        <th>Option Total</th>
+                        <th>Subtotal</th>
+                        <th style="width:120px;">Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var item in Model.Items)
+                    {
+                        <tr>
+                            <td>
+                                <strong>@item.MenuItemName</strong>
+                                <br />
+                                <small>@item.Description</small>
+                            </td>
+
+                            <td>@item.CatererName</td>
+
+                            <td>
+                                @if (item.SelectedOptionDetails.Count == 0)
+                                {
+                                    <span>No selected options</span>
+                                }
+                                else
+                                {
+                                    var groupedOptions = item.SelectedOptionDetails
+                                        .GroupBy(o => o.GroupName)
+                                        .OrderBy(g => g.Key);
+
+                                    foreach (var group in groupedOptions)
+                                    {
+                                        <div style="margin-bottom:10px;">
+                                            <strong>@group.Key</strong>
+
+                                            @foreach (var option in group)
+                                            {
+                                                <div style="margin-left:10px;margin-top:4px;">
+                                                    @option.OptionName
+                                                    <span class="badge bg-info text-dark">
+                                                        @option.Quantity guests
+                                                    </span>
+
+                                                    @if (option.PriceChange != 0)
+                                                    {
+                                                        <br />
+                                                        <small>
+                                                            @option.PriceChange.ToString("0.00") TL x @option.Quantity =
+                                                            @option.LineTotal.ToString("0.00") TL
+                                                        </small>
+                                                    }
+                                                </div>
+                                            }
+                                        </div>
+                                    }
+                                }
+                            </td>
+
+                            <td>
+                                <strong>@item.Quantity guests</strong>
+                                <br />
+                                <small class="text-muted">
+                                    Remove and re-add to change split quantities.
+                                </small>
+                            </td>
+
+                            <td>@item.BaseTotal.ToString("0.00") TL</td>
+
+                            <td>@item.CustomizationTotal.ToString("0.00") TL</td>
+
+                            <td>
+                                <strong>@item.Subtotal.ToString("0.00") TL</strong>
+                            </td>
+
+                            <td>
+                                <form asp-action="Remove" method="post" style="display:inline;">
+                                    <input type="hidden" name="cartItemId" value="@item.CartItemId" />
+
+                                    <button type="submit" class="btn btn-sm btn-danger">
+                                        Remove
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-top:25px;">
+            <form asp-action="Clear" method="post">
+                <button type="submit" class="btn btn-secondary">
+                    Clear Cart
+                </button>
+            </form>
+
+            <div style="text-align:right;">
+                <h3 style="color:#1f2f46;">
+                    Total: @Model.TotalPrice.ToString("0.00") TL
+                </h3>
+
+                <a asp-controller="Payment" asp-action="Checkout" class="btn btn-success">
+                    Proceed to Payment
+                </a>
+            </div>
+        </div>
+    }
+</div>

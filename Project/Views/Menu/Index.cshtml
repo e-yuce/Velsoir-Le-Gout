@@ -1,0 +1,602 @@
+@model Project.ViewModels.MenuIndexViewModel
+@using System.Text.Json
+
+@{
+    ViewData["Title"] = "Menu Table";
+
+    string mapMarkersJson = JsonSerializer.Serialize(Model.MapMarkers);
+
+    string userLocationJson = JsonSerializer.Serialize(new
+    {
+        hasLocation = Model.UserHasLocation,
+        latitude = Model.UserLatitude,
+        longitude = Model.UserLongitude,
+        address = Model.UserAddress,
+        maxDistanceKm = Model.UserMaxDistanceKm
+    });
+}
+
+<div style="max-width:1180px;margin:40px auto;">
+    <div style="background:white;padding:30px;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,0.08);margin-bottom:25px;">
+        <h2 style="color:#1f2f46;font-weight:700;">Nearby Catering Packages</h2>
+
+        <p style="color:#666;">
+            Browse available catering packages and see your saved location together with caterer locations on the map.
+        </p>
+
+        @if (!Model.UserHasLocation)
+        {
+            <div class="alert alert-warning">
+                Your location is not saved yet. Closest-to-farthest sorting works after your profile location is saved.
+
+                <a asp-controller="Profile" asp-action="Edit" class="btn btn-sm btn-warning ms-2">
+                    Set My Location
+                </a>
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-info">
+                Your saved location: <strong>@Model.UserAddress</strong> |
+                Maximum distance preference: <strong>@Model.UserMaxDistanceKm km</strong>
+            </div>
+        }
+
+        @if (string.IsNullOrWhiteSpace(Model.GoogleMapsApiKey))
+        {
+            <div class="alert alert-danger">
+                Google Maps API key is missing. Set it with:
+                <code>dotnet user-secrets set "GoogleMaps:ApiKey" "YOUR_GOOGLE_MAPS_API_KEY"</code>
+            </div>
+        }
+        else
+        {
+            <div id="menu-location-map"
+                 style="width:100%;height:420px;border-radius:18px;border:1px solid #ddd;overflow:hidden;background:#f5f5f5;">
+            </div>
+
+            <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;color:#666;font-size:14px;">
+                <span>
+                    <span style="display:inline-block;width:13px;height:13px;border-radius:50%;background:#1a73e8;margin-right:5px;vertical-align:-1px;"></span>
+                    <strong>Blue marker:</strong> your saved location
+                </span>
+
+                <span>
+                    <span style="display:inline-block;width:13px;height:13px;border-radius:50%;background:#d93025;margin-right:5px;vertical-align:-1px;"></span>
+                    <strong>Red markers:</strong> caterers shown in the current menu results
+                </span>
+            </div>
+        }
+    </div>
+
+    <div style="background:white;padding:30px;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,0.08);margin-bottom:25px;">
+        <form asp-action="Index" method="get">
+            <div class="row">
+                <div class="col-md-3 mb-3">
+                    <label class="form-label">
+                        <strong>Search</strong>
+                    </label>
+
+                    <input type="text"
+                           name="searchTerm"
+                           value="@Model.SearchTerm"
+                           class="form-control"
+                           placeholder="Search package, caterer, or address..." />
+                </div>
+
+                <div class="col-md-3 mb-3">
+                    <label class="form-label">
+                        <strong>Caterer</strong>
+                    </label>
+
+                    <select name="catererFilter" class="form-select">
+                        @if (Model.CatererFilter == "All")
+                        {
+                            <option value="All" selected>All Caterers</option>
+                        }
+                        else
+                        {
+                            <option value="All">All Caterers</option>
+                        }
+
+                        @foreach (var caterer in Model.CatererNames)
+                        {
+                            if (Model.CatererFilter == caterer)
+                            {
+                                <option value="@caterer" selected>@caterer</option>
+                            }
+                            else
+                            {
+                                <option value="@caterer">@caterer</option>
+                            }
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-3 mb-3">
+                    <label class="form-label">
+                        <strong>Listing Order</strong>
+                    </label>
+
+                    <select name="sortOrder"
+                            class="form-select"
+                            onchange="this.form.submit();">
+                        @if (Model.SortOrder == "Newest")
+                        {
+                            <option value="Newest" selected>Newest</option>
+                        }
+                        else
+                        {
+                            <option value="Newest">Newest</option>
+                        }
+
+                        @if (Model.SortOrder == "Closest")
+                        {
+                            <option value="Closest" selected>Closest to farthest</option>
+                        }
+                        else
+                        {
+                            <option value="Closest">Closest to farthest</option>
+                        }
+
+                        @if (Model.SortOrder == "Farthest")
+                        {
+                            <option value="Farthest" selected>Farthest to closest</option>
+                        }
+                        else
+                        {
+                            <option value="Farthest">Farthest to closest</option>
+                        }
+
+                        @if (Model.SortOrder == "PriceLowHigh")
+                        {
+                            <option value="PriceLowHigh" selected>Price: low to high</option>
+                        }
+                        else
+                        {
+                            <option value="PriceLowHigh">Price: low to high</option>
+                        }
+
+                        @if (Model.SortOrder == "PriceHighLow")
+                        {
+                            <option value="PriceHighLow" selected>Price: high to low</option>
+                        }
+                        else
+                        {
+                            <option value="PriceHighLow">Price: high to low</option>
+                        }
+
+                        @if (Model.SortOrder == "RatingHighLow")
+                        {
+                            <option value="RatingHighLow" selected>Highest rated</option>
+                        }
+                        else
+                        {
+                            <option value="RatingHighLow">Highest rated</option>
+                        }
+                    </select>
+
+                    <small class="text-muted">
+                        Selecting an option applies the order automatically.
+                    </small>
+                </div>
+
+                <div class="col-md-3 mb-3">
+                    <label class="form-label">
+                        <strong>Price Range</strong>
+                    </label>
+
+                    <div style="display:flex;gap:8px;">
+                        <input type="number"
+                               step="0.01"
+                               name="minPrice"
+                               value="@Model.MinPrice"
+                               class="form-control"
+                               placeholder="Min" />
+
+                        <input type="number"
+                               step="0.01"
+                               name="maxPrice"
+                               value="@Model.MaxPrice"
+                               class="form-control"
+                               placeholder="Max" />
+                    </div>
+                </div>
+            </div>
+
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <button type="submit"
+                        class="btn btn-primary"
+                        style="background:#c8a96a;border:none;">
+                    Apply Filters
+                </button>
+
+                <a asp-action="Index"
+                   class="btn btn-secondary">
+                    Reset Filters
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <div style="background:white;padding:30px;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,0.08);">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:20px;">
+            <div>
+                <h3 style="color:#1f2f46;font-weight:700;margin-bottom:4px;">Available Packages</h3>
+
+                <p style="color:#666;margin-bottom:0;">
+                    Total results: <strong>@Model.TotalItems</strong>
+                </p>
+            </div>
+
+            <div style="color:#666;">
+                Sort:
+                <strong>
+                    @if (Model.SortOrder == "Closest")
+                    {
+                        <span>Closest to farthest</span>
+                    }
+                    else if (Model.SortOrder == "Farthest")
+                    {
+                        <span>Farthest to closest</span>
+                    }
+                    else if (Model.SortOrder == "PriceLowHigh")
+                    {
+                        <span>Price low to high</span>
+                    }
+                    else if (Model.SortOrder == "PriceHighLow")
+                    {
+                        <span>Price high to low</span>
+                    }
+                    else if (Model.SortOrder == "RatingHighLow")
+                    {
+                        <span>Highest rated</span>
+                    }
+                    else
+                    {
+                        <span>Newest</span>
+                    }
+                </strong>
+            </div>
+        </div>
+
+        @if (Model.Menus.Count == 0)
+        {
+            <p>No menu packages found for the selected filters.</p>
+        }
+        else
+        {
+            <div class="row">
+                @foreach (var item in Model.Menus)
+                {
+                    <div class="col-md-4 mb-4">
+                        <div style="height:100%;border:1px solid #e5e5e5;border-radius:18px;overflow:hidden;background:#fff;box-shadow:0 6px 18px rgba(0,0,0,0.06);">
+                            <img src="@item.ImagePath"
+                                 alt="@item.Name"
+                                 style="width:100%;height:210px;object-fit:cover;"
+                                 onerror="this.src='/theme/assets/images/listing-01.jpg';" />
+
+                            <div style="padding:20px;">
+                                <h4 style="color:#1f2f46;font-weight:700;">@item.Name</h4>
+
+                                <p style="color:#c8a96a;font-weight:700;margin-bottom:6px;">
+                                    @item.CatererName
+                                </p>
+
+                                <p style="color:#666;font-size:14px;margin-bottom:8px;">
+                                    <strong>Location:</strong> @item.CatererAddress
+                                </p>
+
+                                @if (item.DistanceKm.HasValue)
+                                {
+                                    <p style="color:#1f2f46;font-size:14px;margin-bottom:8px;">
+                                        <strong>Driving distance:</strong>
+                                        @(string.IsNullOrWhiteSpace(item.DistanceText)
+                                            ? $"{item.DistanceKm.Value:0.0} km"
+                                            : item.DistanceText)
+
+                                        @if (!string.IsNullOrWhiteSpace(item.DurationText))
+                                        {
+                                            <span> / @item.DurationText</span>
+                                        }
+                                    </p>
+                                }
+                                else if (Model.UserHasLocation)
+                                {
+                                    <p style="color:#999;font-size:14px;margin-bottom:8px;">
+                                        <strong>Driving distance:</strong> unavailable
+                                    </p>
+                                }
+
+                                <p style="color:#555;min-height:70px;">
+                                    @item.Description
+                                </p>
+
+                                <p style="margin-bottom:6px;">
+                                    <strong>Price:</strong> @item.BasePrice.ToString("0.00") TL per guest
+                                </p>
+
+                                <p style="margin-bottom:6px;">
+                                    <strong>Minimum:</strong>
+                                    <span class="badge bg-warning text-dark">
+                                        @item.MinimumOrderQuantity guests
+                                    </span>
+                                </p>
+
+                                <p style="margin-bottom:6px;">
+                                    <strong>Menu Rating:</strong>
+
+                                    @if (item.AverageMenuRating.HasValue)
+                                    {
+                                        <span>@item.AverageMenuRating.Value.ToString("0.0") / 5 (@item.MenuRatingCount)</span>
+                                    }
+                                    else
+                                    {
+                                        <span>No ratings yet</span>
+                                    }
+                                </p>
+
+                                <p style="margin-bottom:14px;">
+                                    <strong>Caterer Rating:</strong>
+
+                                    @if (item.AverageCatererRating.HasValue)
+                                    {
+                                        <span>@item.AverageCatererRating.Value.ToString("0.0") / 5 (@item.CatererRatingCount)</span>
+                                    }
+                                    else
+                                    {
+                                        <span>No ratings yet</span>
+                                    }
+                                </p>
+
+                                <a asp-action="Details"
+                                   asp-route-id="@item.MenuItemId"
+                                   class="btn btn-primary w-100"
+                                   style="background:#1f2f46;border:none;">
+                                    View Details & Choose Options
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-top:20px;">
+                <div>
+                    Page @Model.CurrentPage of @(Model.TotalPages == 0 ? 1 : Model.TotalPages)
+                </div>
+
+                <div>
+                    @if (Model.CurrentPage > 1)
+                    {
+                        <a asp-action="Index"
+                           asp-route-page="@(Model.CurrentPage - 1)"
+                           asp-route-searchTerm="@Model.SearchTerm"
+                           asp-route-catererFilter="@Model.CatererFilter"
+                           asp-route-minPrice="@Model.MinPrice"
+                           asp-route-maxPrice="@Model.MaxPrice"
+                           asp-route-sortOrder="@Model.SortOrder"
+                           class="btn btn-secondary">
+                            Previous
+                        </a>
+                    }
+
+                    @if (Model.CurrentPage < Model.TotalPages)
+                    {
+                        <a asp-action="Index"
+                           asp-route-page="@(Model.CurrentPage + 1)"
+                           asp-route-searchTerm="@Model.SearchTerm"
+                           asp-route-catererFilter="@Model.CatererFilter"
+                           asp-route-minPrice="@Model.MinPrice"
+                           asp-route-maxPrice="@Model.MaxPrice"
+                           asp-route-sortOrder="@Model.SortOrder"
+                           class="btn btn-secondary">
+                            Next
+                        </a>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    @if (!string.IsNullOrWhiteSpace(Model.GoogleMapsApiKey))
+    {
+        <script>
+            const menuMapMarkers = @Html.Raw(mapMarkersJson);
+            const userLocation = @Html.Raw(userLocationJson);
+
+            function escapeHtml(value) {
+                if (value === null || value === undefined) {
+                    return "";
+                }
+
+                return String(value)
+                    .replaceAll("&", "&amp;")
+                    .replaceAll("<", "&lt;")
+                    .replaceAll(">", "&gt;")
+                    .replaceAll('"', "&quot;")
+                    .replaceAll("'", "&#039;");
+            }
+
+            function createPinIcon(fillColor, strokeColor) {
+                const svg = `
+                    <svg xmlns="http://www.w3.org/2000/svg" width="42" height="42" viewBox="0 0 42 42">
+                        <path d="M21 2C13.27 2 7 8.27 7 16c0 10.5 14 24 14 24s14-13.5 14-24C35 8.27 28.73 2 21 2z"
+                              fill="${fillColor}"
+                              stroke="${strokeColor}"
+                              stroke-width="2"/>
+                        <circle cx="21" cy="16" r="6" fill="white" opacity="0.95"/>
+                    </svg>
+                `;
+
+                return {
+                    url: "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg),
+                    scaledSize: new google.maps.Size(42, 42),
+                    anchor: new google.maps.Point(21, 40),
+                    labelOrigin: new google.maps.Point(21, 16)
+                };
+            }
+
+            function initMenuLocationMap() {
+                const defaultCenter = {
+                    lat: 39.9208,
+                    lng: 32.8541
+                };
+
+                const mapElement = document.getElementById("menu-location-map");
+
+                if (!mapElement) {
+                    return;
+                }
+
+                const userHasValidLocation =
+                    userLocation.hasLocation === true &&
+                    userLocation.latitude !== null &&
+                    userLocation.longitude !== null &&
+                    !Number.isNaN(Number(userLocation.latitude)) &&
+                    !Number.isNaN(Number(userLocation.longitude));
+
+                const mapCenter = userHasValidLocation
+                    ? {
+                        lat: Number(userLocation.latitude),
+                        lng: Number(userLocation.longitude)
+                    }
+                    : defaultCenter;
+
+                const map = new google.maps.Map(mapElement, {
+                    center: mapCenter,
+                    zoom: userHasValidLocation ? 11 : 10,
+                    mapTypeControl: false,
+                    streetViewControl: false,
+                    fullscreenControl: true
+                });
+
+                const bounds = new google.maps.LatLngBounds();
+                const infoWindow = new google.maps.InfoWindow();
+
+                const blueUserIcon = createPinIcon("#1a73e8", "#ffffff");
+                const redCatererIcon = createPinIcon("#d93025", "#ffffff");
+
+                if (userHasValidLocation) {
+                    const userPosition = {
+                        lat: Number(userLocation.latitude),
+                        lng: Number(userLocation.longitude)
+                    };
+
+                    const userMarker = new google.maps.Marker({
+                        position: userPosition,
+                        map: map,
+                        title: "Your Saved Location",
+                        icon: blueUserIcon,
+                        label: {
+                            text: "U",
+                            color: "#ffffff",
+                            fontWeight: "700",
+                            fontSize: "13px"
+                        },
+                        zIndex: 9999
+                    });
+
+                    userMarker.addListener("click", () => {
+                        infoWindow.setContent(`
+                            <div style="max-width:260px;">
+                                <strong>Your Saved Location</strong>
+                                <br />
+                                ${escapeHtml(userLocation.address)}
+                                <br />
+                                <small>Maximum distance: ${escapeHtml(userLocation.maxDistanceKm)} km</small>
+                            </div>
+                        `);
+
+                        infoWindow.open(map, userMarker);
+                    });
+
+                    bounds.extend(userPosition);
+                }
+
+                menuMapMarkers.forEach(marker => {
+                    const markerLatitude = Number(marker.Latitude);
+                    const markerLongitude = Number(marker.Longitude);
+
+                    if (Number.isNaN(markerLatitude) || Number.isNaN(markerLongitude)) {
+                        return;
+                    }
+
+                    const markerPosition = {
+                        lat: markerLatitude,
+                        lng: markerLongitude
+                    };
+
+                    const catererMarker = new google.maps.Marker({
+                        position: markerPosition,
+                        map: map,
+                        title: marker.CatererName,
+                        icon: redCatererIcon,
+                        label: {
+                            text: "C",
+                            color: "#ffffff",
+                            fontWeight: "700",
+                            fontSize: "13px"
+                        },
+                        zIndex: 100
+                    });
+
+                    catererMarker.addListener("click", () => {
+                        let distanceLine = "";
+
+                        if (marker.DistanceText) {
+                            distanceLine = `<div>Distance: ${escapeHtml(marker.DistanceText)}`;
+
+                            if (marker.DurationText) {
+                                distanceLine += ` / ${escapeHtml(marker.DurationText)}`;
+                            }
+
+                            distanceLine += `</div>`;
+                        }
+
+                        infoWindow.setContent(`
+                            <div style="max-width:300px;">
+                                <strong>${escapeHtml(marker.CatererName)}</strong>
+                                <br />
+                                <span>${escapeHtml(marker.MenuItemName)}</span>
+                                <br />
+                                <small>${escapeHtml(marker.Address)}</small>
+                                <hr style="margin:8px 0;" />
+                                ${distanceLine}
+                                <div>Price: ${escapeHtml(marker.BasePrice)} TL per guest</div>
+                                <div>Minimum: ${escapeHtml(marker.MinimumOrderQuantity)} guests</div>
+                                <br />
+                                <a href="${escapeHtml(marker.DetailsUrl)}">
+                                    View package details
+                                </a>
+                            </div>
+                        `);
+
+                        infoWindow.open(map, catererMarker);
+                    });
+
+                    bounds.extend(markerPosition);
+                });
+
+                if (menuMapMarkers.length > 0 || userHasValidLocation) {
+                    map.fitBounds(bounds);
+
+                    google.maps.event.addListenerOnce(map, "bounds_changed", function () {
+                        if (map.getZoom() > 13) {
+                            map.setZoom(13);
+                        }
+                    });
+                }
+            }
+
+            window.initMenuLocationMap = initMenuLocationMap;
+        </script>
+
+        <script async
+                defer
+                src="https://maps.googleapis.com/maps/api/js?key=@Model.GoogleMapsApiKey&callback=initMenuLocationMap">
+        </script>
+    }
+}

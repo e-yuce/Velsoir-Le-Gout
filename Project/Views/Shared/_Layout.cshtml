@@ -1,0 +1,393 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>@ViewData["Title"] - Velsoir Le Goût</title>
+
+    <link rel="stylesheet" href="~/theme/vendor/bootstrap/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/theme/assets/css/fontawesome.css" />
+    <link rel="stylesheet" href="~/theme/assets/css/animated.css" />
+    <link rel="stylesheet" href="~/theme/assets/css/owl.css" />
+    <link rel="stylesheet" href="~/theme/assets/css/templatemo-plot-listing.css" />
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #f8f8f8;
+            margin: 0;
+            color: #1f2f46;
+        }
+
+        .velsoir-header {
+            background: #ffffff;
+            border-bottom: 1px solid rgba(31, 47, 70, 0.08);
+            box-shadow: 0 3px 16px rgba(0, 0, 0, 0.06);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .velsoir-navbar {
+            min-height: 76px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+            padding-top: 10px;
+            padding-bottom: 10px;
+        }
+
+        .velsoir-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            flex-shrink: 0;
+            min-width: 230px;
+        }
+
+        .velsoir-brand-logo-wrap {
+            width: 58px;
+            height: 58px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            overflow: hidden;
+            background: transparent;
+            border: none;
+            box-shadow: none;
+            border-radius: 0;
+            padding: 0;
+        }
+
+        .velsoir-brand-logo {
+            width: 54px;
+            height: 54px;
+            object-fit: contain;
+            object-position: center;
+            display: block;
+            background: transparent;
+        }
+
+        .velsoir-brand-text {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            line-height: 1.05;
+        }
+
+        .velsoir-brand-title {
+            color: #1f2f46;
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: 0.2px;
+            white-space: nowrap;
+        }
+
+        .velsoir-brand-title span {
+            color: #c8a96a;
+            font-weight: 700;
+        }
+
+        .velsoir-brand-subtitle {
+            margin-top: 4px;
+            color: #7d8794;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 1.4px;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .velsoir-nav-links {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 8px;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+            flex-wrap: wrap;
+        }
+
+        .velsoir-nav-links li {
+            display: flex;
+            align-items: center;
+            margin: 0;
+            padding: 0;
+        }
+
+        .velsoir-nav-links a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 38px;
+            padding: 8px 13px;
+            border-radius: 11px;
+            color: #1f2f46 !important;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 700;
+            line-height: 1;
+            transition: 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .velsoir-nav-links a:hover {
+            background: #fff8ec;
+            color: #c8a96a !important;
+        }
+
+        .velsoir-nav-links .cart-link {
+            background: #c8a96a;
+            color: #ffffff !important;
+            box-shadow: 0 8px 18px rgba(200, 169, 106, 0.25);
+        }
+
+        .velsoir-nav-links .cart-link:hover {
+            background: #1f2f46;
+            color: #ffffff !important;
+        }
+
+        .velsoir-nav-links .logout-link {
+            border: 1px solid rgba(31, 47, 70, 0.12);
+        }
+
+        .page-content-wrapper {
+            min-height: 70vh;
+            padding-top: 40px;
+            padding-bottom: 60px;
+        }
+
+        .site-footer {
+            background: #1f2f46;
+            color: #ffffff;
+            padding: 25px 0;
+            margin-top: 40px;
+        }
+
+        .site-footer p {
+            margin: 0;
+            color: #d9d9d9;
+        }
+
+        .site-footer .brand-highlight {
+            color: #c8a96a;
+            font-weight: 700;
+        }
+
+        @@media (max-width: 991px) {
+            .velsoir-navbar {
+                flex-direction: column;
+                align-items: stretch;
+                justify-content: center;
+                gap: 12px;
+                padding-top: 14px;
+                padding-bottom: 14px;
+            }
+
+            .velsoir-brand {
+                min-width: 0;
+                justify-content: center;
+            }
+
+            .velsoir-nav-links {
+                justify-content: center;
+            }
+        }
+
+        @@media (max-width: 576px) {
+            .velsoir-brand-title {
+                font-size: 19px;
+            }
+
+            .velsoir-brand-subtitle {
+                font-size: 10px;
+            }
+
+            .velsoir-brand-logo-wrap {
+                width: 52px;
+                height: 52px;
+            }
+
+            .velsoir-brand-logo {
+                width: 48px;
+                height: 48px;
+            }
+
+            .velsoir-nav-links {
+                gap: 6px;
+            }
+
+            .velsoir-nav-links a {
+                font-size: 13px;
+                padding: 8px 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="velsoir-header">
+    <div class="container">
+        <nav class="velsoir-navbar">
+            @if (User.Identity != null && User.Identity.IsAuthenticated && User.IsInRole("Admin"))
+            {
+                <a asp-controller="Admin" asp-action="Index" class="velsoir-brand">
+                    <div class="velsoir-brand-logo-wrap">
+                        <img src="~/images/logo_amblem.png"
+                             alt="Velsoir Le Goût"
+                             class="velsoir-brand-logo"
+                             onerror="this.src='/logo_amblem.png';" />
+                    </div>
+
+                    <div class="velsoir-brand-text">
+                        <div class="velsoir-brand-title">Velsoir <span>Le Goût</span></div>
+                        <div class="velsoir-brand-subtitle">Admin Panel</div>
+                    </div>
+                </a>
+            }
+            else
+            {
+                <a asp-controller="Home" asp-action="Index" class="velsoir-brand">
+                    <div class="velsoir-brand-logo-wrap">
+                        <img src="~/images/logo_amblem.png"
+                             alt="Velsoir Le Goût"
+                             class="velsoir-brand-logo"
+                             onerror="this.src='/logo_amblem.png';" />
+                    </div>
+
+                    <div class="velsoir-brand-text">
+                        <div class="velsoir-brand-title">Velsoir <span>Le Goût</span></div>
+                        <div class="velsoir-brand-subtitle">Catering Marketplace</div>
+                    </div>
+                </a>
+            }
+
+            <ul class="velsoir-nav-links">
+                @if (User.Identity != null && User.Identity.IsAuthenticated)
+                {
+                    @if (User.IsInRole("User"))
+                    {
+                        <li>
+                            <a asp-controller="Home" asp-action="Index">Home</a>
+                        </li>
+
+                        <li>
+                            <a asp-controller="Menu" asp-action="Index">Menu</a>
+                        </li>
+
+                        <li>
+                            <a asp-controller="Profile" asp-action="Edit">Profile</a>
+                        </li>
+
+                        <li>
+                            <a asp-controller="Cart" asp-action="Index" class="cart-link">Cart</a>
+                        </li>
+
+                        <li>
+                            <a asp-controller="Orders" asp-action="MyOrders">Orders</a>
+                        </li>
+                    }
+
+                    @if (User.IsInRole("Caterer"))
+                    {
+                        <li>
+                            <a asp-controller="Home" asp-action="Index">Home</a>
+                        </li>
+
+                        <li>
+                            <a asp-controller="Caterer" asp-action="Dashboard">Dashboard</a>
+                        </li>
+
+                        <li>
+                            <a asp-controller="Caterer" asp-action="CreateMenu">Create Menu</a>
+                        </li>
+
+                        <li>
+                            <a asp-controller="Caterer" asp-action="MyMenus">My Menus</a>
+                        </li>
+
+                        <li>
+                            <a asp-controller="CatererOrders" asp-action="Index">Orders</a>
+                        </li>
+
+                        <li>
+                            <a asp-controller="Profile" asp-action="Edit">Profile</a>
+                        </li>
+                    }
+
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <li>
+                            <a asp-controller="Admin" asp-action="Index">Admin Dashboard</a>
+                        </li>
+
+                        <li>
+                            <a asp-controller="Admin" asp-action="Menus">Manage Menus</a>
+                        </li>
+
+                        <li>
+                            <a asp-controller="Admin" asp-action="Logs">Logs</a>
+                        </li>
+                    }
+
+                    <li>
+                        <a asp-controller="Account" asp-action="Logout" class="logout-link">Logout</a>
+                    </li>
+                }
+                else
+                {
+                    <li>
+                        <a asp-controller="Home" asp-action="Index">Home</a>
+                    </li>
+
+                    <li>
+                        <a asp-controller="Account" asp-action="Login">Login</a>
+                    </li>
+
+                    <li>
+                        <a asp-controller="Account" asp-action="Register" class="cart-link">Register</a>
+                    </li>
+                }
+            </ul>
+        </nav>
+    </div>
+</header>
+
+<div class="page-content-wrapper">
+    <div class="container">
+        <main role="main">
+            @RenderBody()
+        </main>
+    </div>
+</div>
+
+<footer class="site-footer">
+    <div class="container text-center">
+        <p>
+            © 2026 <span class="brand-highlight">Velsoir Le Goût</span> -
+            Luxury Catering Marketplace
+        </p>
+    </div>
+</footer>
+
+<script src="~/theme/vendor/jquery/jquery.min.js"></script>
+<script src="~/theme/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script src="~/theme/assets/js/owl-carousel.js"></script>
+<script src="~/theme/assets/js/animation.js"></script>
+<script src="~/theme/assets/js/imagesloaded.js"></script>
+<script src="~/theme/assets/js/custom.js"></script>
+
+@await RenderSectionAsync("Scripts", required: false)
+
+</body>
+</html>

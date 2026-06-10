@@ -1,0 +1,311 @@
+﻿@model Project.ViewModels.HomeIndexViewModel
+
+@{
+    ViewData["Title"] = "Home";
+}
+
+<style>
+    .home-section {
+        margin-bottom: 36px;
+    }
+
+    .home-card {
+        background: #ffffff;
+        border-radius: 18px;
+        padding: 28px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    }
+
+    .hero-section {
+        background: linear-gradient(rgba(20, 31, 49, 0.76), rgba(20, 31, 49, 0.76)), url('/theme/assets/images/banner-bg.jpg');
+        background-size: cover;
+        background-position: center;
+        border-radius: 20px;
+        padding: 80px 45px;
+        color: white;
+    }
+
+    .hero-section h6 {
+        color: #d4b06a;
+        font-size: 15px;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        margin-bottom: 14px;
+        font-weight: 700;
+    }
+
+    .hero-section h1 {
+        font-size: 46px;
+        font-weight: 800;
+        margin-bottom: 18px;
+        color: #ffffff;
+    }
+
+    .hero-section p {
+        font-size: 18px;
+        max-width: 760px;
+        color: #f3f3f3;
+        margin-bottom: 24px;
+    }
+
+    .section-title {
+        color: #1f2f46;
+        font-weight: 800;
+        margin-bottom: 10px;
+    }
+
+    .section-subtitle {
+        color: #666;
+        margin-bottom: 22px;
+    }
+
+    .process-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 18px;
+    }
+
+    .process-step {
+        background: #ffffff;
+        border: 1px solid #e5e5e5;
+        border-radius: 16px;
+        padding: 22px;
+        height: 100%;
+    }
+
+    .process-number {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: #c8a96a;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        margin-bottom: 12px;
+    }
+
+    .process-step h4 {
+        color: #1f2f46;
+        font-weight: 800;
+        margin-bottom: 10px;
+    }
+
+    .process-step p {
+        color: #666;
+        margin-bottom: 0;
+    }
+
+    .menu-card {
+        background: #ffffff;
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        margin-bottom: 30px;
+        height: 100%;
+    }
+
+    .menu-card img {
+        width: 100%;
+        height: 220px;
+        object-fit: contain;
+        background: #fafafa;
+        padding: 10px;
+    }
+
+    .menu-card-body {
+        padding: 24px;
+    }
+
+    .caterer-name {
+        color: #c8a96a;
+        font-weight: 700;
+        font-size: 13px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 10px;
+    }
+
+    .menu-card h4 {
+        color: #1f2f46;
+        font-weight: 800;
+        font-size: 20px;
+        margin-bottom: 10px;
+    }
+
+    .price-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 18px;
+    }
+
+    .price {
+        font-size: 22px;
+        font-weight: 800;
+        color: #1f2f46;
+    }
+
+    @@media (max-width: 991px) {
+        .process-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .hero-section h1 {
+            font-size: 36px;
+        }
+    }
+</style>
+
+<div class="home-section hero-section">
+    <h6>Welcome to Velsoir Le Goût</h6>
+
+    <h1>Luxury catering for private and corporate events</h1>
+
+    <p>
+        Velsoir Le Goût connects users with premium caterers. Browse catering packages,
+        compare service styles, customise menu selections, and complete the ordering process
+        from one platform.
+    </p>
+
+    @if (User.Identity != null && User.Identity.IsAuthenticated && User.IsInRole("User"))
+    {
+        <a asp-controller="Menu" asp-action="Index" class="btn btn-success">
+            Browse Catering Packages
+        </a>
+    }
+    else if (User.Identity != null && User.Identity.IsAuthenticated && User.IsInRole("Caterer"))
+    {
+        <a asp-controller="Caterer" asp-action="Dashboard" class="btn btn-success">
+            Go to Caterer Dashboard
+        </a>
+    }
+    else
+    {
+        <a asp-controller="Account" asp-action="Login" class="btn btn-success">
+            Login to Continue
+        </a>
+    }
+</div>
+
+<div class="home-section home-card">
+    <h2 class="section-title">The Seamless Execution Process</h2>
+
+    <p class="section-subtitle">
+        High-net-worth individuals and corporate event planners value time above all else.
+        Velsoir Le Goût keeps the event planning process simple.
+    </p>
+
+    <div class="process-grid">
+        <div class="process-step">
+            <div class="process-number">1</div>
+
+            <h4>Select Your Atelier</h4>
+
+            <p>
+                Choose a catering house that aligns with your event’s design DNA.
+            </p>
+        </div>
+
+        <div class="process-step">
+            <div class="process-number">2</div>
+
+            <h4>Tailor the Menu</h4>
+
+            <p>
+                Collaborate directly with executive chefs to customize a bespoke menu.
+            </p>
+        </div>
+
+        <div class="process-step">
+            <div class="process-number">3</div>
+
+            <h4>Flawless Execution</h4>
+
+            <p>
+                The collective handles white-glove staffing, visual styling, and elite gastronomy on-site.
+            </p>
+        </div>
+    </div>
+</div>
+
+<div class="home-section">
+    <h2 class="section-title">Featured Catering Packages</h2>
+
+    <p class="section-subtitle">
+        Recent catering packages available from approved caterers.
+    </p>
+
+    @if (Model.FeaturedMenus != null && Model.FeaturedMenus.Count > 0)
+    {
+        <div class="row">
+            @foreach (var item in Model.FeaturedMenus)
+            {
+                var imagePath = string.IsNullOrWhiteSpace(item.ImagePath)
+                    ? "/theme/assets/images/listing-01.jpg"
+                    : item.ImagePath;
+
+                var catererName = item.CatererProfile != null
+                    ? item.CatererProfile.BrandName
+                    : "Catering Partner";
+
+                <div class="col-lg-6 mb-4">
+                    <div class="menu-card">
+                        <img src="@imagePath"
+                             alt="@item.Name"
+                             onerror="this.src='/theme/assets/images/listing-01.jpg';" />
+
+                        <div class="menu-card-body">
+                            <div class="caterer-name">@catererName</div>
+
+                            <h4>@item.Name</h4>
+
+                            <p style="color:#666;">
+                                @item.Description
+                            </p>
+
+                            <p style="color:#666;margin-bottom:0;">
+                                <strong>Minimum Guest Count:</strong>
+                                @item.MinimumOrderQuantity
+                            </p>
+
+                            <div class="price-row">
+                                <div class="price">
+                                    @item.BasePrice.ToString("0.00") TL
+                                </div>
+
+                                @if (User.Identity != null && User.Identity.IsAuthenticated && User.IsInRole("User"))
+                                {
+                                    <a asp-controller="Menu"
+                                       asp-action="Details"
+                                       asp-route-id="@item.MenuItemId"
+                                       class="btn btn-success">
+                                        View Package
+                                    </a>
+                                }
+                                else
+                                {
+                                    <a asp-controller="Account"
+                                       asp-action="Login"
+                                       class="btn btn-secondary">
+                                        Login to Order
+                                    </a>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="home-card">
+            <h4>No catering packages available yet.</h4>
+            <p>Caterers will appear here after they create menus.</p>
+        </div>
+    }
+</div>
