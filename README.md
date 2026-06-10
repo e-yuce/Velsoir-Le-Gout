@@ -1,4 +1,4 @@
-# Velsoir Le Goût - CENG 382 Web Project
+# Velsoir Le Goût 
 
 Velsoir Le Goût is an ASP.NET Core MVC catering marketplace demo project with three roles: Admin, Caterer, and User.
 
