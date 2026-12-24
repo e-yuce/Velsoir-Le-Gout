@@ -1,0 +1,139 @@
+using System.Net;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Project.Models;
+using Project.Services;
+
+namespace Velsoir.Tests;
+
+/// <summary>The real app against a throwaway SQL Server database.</summary>
+public sealed class App : WebApplicationFactory<Program>
+{
+    private readonly bool _twoFactor;
+    private readonly string _webRoot = Directory.CreateTempSubdirectory("velsoir-web-").FullName;
+
+    public App(bool twoFactor = false)
+    {
+        _twoFactor = twoFactor;
+
+        string server = Environment.GetEnvironmentVariable("VELSOIR_TEST_SQL")
+            ?? @"Server=(localdb)\MSSQLLocalDB;Trusted_Connection=True;TrustServerCertificate=True";
+
+        ConnectionString = new SqlConnectionStringBuilder(server)
+        {
+            InitialCatalog = $"VelsoirTest_{Guid.NewGuid():N}"
+        }.ConnectionString;
+    }
+
+    public string ConnectionString { get; }
+    public string WebRoot => _webRoot;
+    public World World { get; private set; } = null!;
+    public FakeEmail Email { get; } = new();
+    public TestClock Clock { get; } = new();
+
+    public async Task CreateDatabaseAsync()
+    {
+        using var scope = Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<VelsoirLeGoutContext>();
+
+        await db.Database.EnsureCreatedAsync();
+        World = await World.SeedAsync(db);
+    }
+
+    public async Task<T> DbAsync<T>(Func<VelsoirLeGoutContext, Task<T>> query)
+    {
+        using var scope = Services.CreateScope();
+        return await query(scope.ServiceProvider.GetRequiredService<VelsoirLeGoutContext>());
+    }
+
+    public HttpClient Browser() => CreateClient(new WebApplicationFactoryClientOptions
+    {
+        BaseAddress = new Uri("https://localhost"),
+        AllowAutoRedirect = false
+    });
+
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
+        builder.UseEnvironment("Testing");
+        builder.UseWebRoot(_webRoot);
+        builder.UseSetting("ConnectionStrings:DefaultConnection", ConnectionString);
+        builder.UseSetting("Security:EnableTwoFactor", _twoFactor ? "true" : "false");
+        builder.ConfigureLogging(logging => logging.ClearProviders());
+
+        builder.ConfigureTestServices(services =>
+        {
+            services.AddSingleton<IEmailService>(Email);
+            services.AddSingleton<TimeProvider>(Clock);
+            services.AddSingleton<IStartupFilter, FixedRemoteIp>();
+        });
+    }
+
+    public override async ValueTask DisposeAsync()
+    {
+        using (var scope = Services.CreateScope())
+        {
+            await scope.ServiceProvider.GetRequiredService<VelsoirLeGoutContext>().Database.EnsureDeletedAsync();
+        }
+
+        await base.DisposeAsync();
+        Directory.Delete(_webRoot, recursive: true);
+    }
+
+    // TestServer has no client address, and without one forwarded headers are trusted.
+    private sealed class FixedRemoteIp : IStartupFilter
+    {
+        public Action<IApplicationBuilder> Configure(Action<IApplicationBuilder> next) => app =>
+        {
+            app.Use((context, proceed) =>
+            {
+                context.Connection.RemoteIpAddress = IPAddress.Parse("203.0.113.10");
+                return proceed(context);
+            });
+
+            next(app);
+        };
+    }
+}
+
+public sealed class FakeEmail : IEmailService
+{
+    public List<(string To, string Subject, string Body)> Sent { get; } = [];
+
+    public Task SendAsync(string toEmail, string subject, string body)
+    {
+        lock (Sent)
+        {
+            Sent.Add((toEmail, subject, body));
+        }
+
+        return Task.CompletedTask;
+    }
+}
+
+public sealed class TestClock : TimeProvider
+{
+    public TimeSpan Offset { get; set; }
+
+    public override DateTimeOffset GetUtcNow() => DateTimeOffset.UtcNow + Offset;
+}
+
+public abstract class AppTest : IAsyncLifetime
+{
+    protected App App { get; private set; } = null!;
+    protected World World => App.World;
+    protected virtual bool TwoFactor => false;
+
+    public async ValueTask InitializeAsync()
+    {
+        App = new App(TwoFactor);
+        await App.CreateDatabaseAsync();
+    }
+
+    public async ValueTask DisposeAsync() => await App.DisposeAsync();
+}
