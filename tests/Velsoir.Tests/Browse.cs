@@ -50,10 +50,13 @@ public static class Browse
             ($"optionQuantities[{world.Lamb.CustomizationOptionId}]", guests));
 
     // The card fields are what the old form sent. A safe server ignores them.
-    public static Task<HttpResponseMessage> CheckoutAsync(this HttpClient client) =>
+    public static Task<HttpResponseMessage> CheckoutAsync(this HttpClient client, decimal? expectedTotal = null) =>
         client.PostAsync("/Payment/Checkout",
-            ("CardHolderName", "Test Person"),
-            ("CardNumber", "4242424242424242"),
-            ("ExpiryDate", "12/30"),
-            ("Cvv", "123"));
+            [
+                ("CardHolderName", "Test Person"),
+                ("CardNumber", "4242424242424242"),
+                ("ExpiryDate", "12/30"),
+                ("Cvv", "123"),
+                .. expectedTotal is { } total ? [("expectedTotal", (object)total)] : Array.Empty<(string, object)>()
+            ]);
 }

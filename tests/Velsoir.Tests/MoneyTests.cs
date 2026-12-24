@@ -157,6 +157,19 @@ public class MoneyTests : AppTest
     }
 
     [Fact]
+    public async Task A_price_that_changed_since_checkout_was_shown_needs_confirming_again()
+    {
+        var customer = await App.SignInAsync(World.Customer.Email);
+        await customer.AddAlphaAsync(World);
+        await App.DbAsync(db => db.MenuItems.Where(m => m.MenuItemId == World.Alpha.MenuItemId)
+            .ExecuteUpdateAsync(s => s.SetProperty(m => m.BasePrice, 150m)));
+
+        await customer.CheckoutAsync(expectedTotal: AlphaTotal);
+
+        Assert.Equal(0, await App.DbAsync(db => db.Orders.CountAsync()));
+    }
+
+    [Fact]
     public async Task An_absurd_guest_count_is_refused()
     {
         var customer = await App.SignInAsync(World.Customer.Email);
@@ -191,6 +204,7 @@ public class SchemaTests
         await using var app = new App();
         using var scope = app.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<VelsoirLeGoutContext>();
+        App.EnsureThrowaway(db);
 
         await db.Database.MigrateAsync();
 

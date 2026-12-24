@@ -41,9 +41,21 @@ public sealed class App : WebApplicationFactory<Program>
     {
         using var scope = Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<VelsoirLeGoutContext>();
+        EnsureThrowaway(db);
 
         await db.Database.EnsureCreatedAsync();
         World = await World.SeedAsync(db);
+    }
+
+    // These tests create and delete databases, so never let them touch a real one.
+    public static void EnsureThrowaway(VelsoirLeGoutContext db)
+    {
+        string name = db.Database.GetDbConnection().Database;
+
+        if (!name.StartsWith("VelsoirTest_", StringComparison.Ordinal))
+        {
+            throw new InvalidOperationException($"Refusing to run tests against database '{name}'.");
+        }
     }
 
     public async Task<T> DbAsync<T>(Func<VelsoirLeGoutContext, Task<T>> query)
@@ -78,7 +90,9 @@ public sealed class App : WebApplicationFactory<Program>
     {
         using (var scope = Services.CreateScope())
         {
-            await scope.ServiceProvider.GetRequiredService<VelsoirLeGoutContext>().Database.EnsureDeletedAsync();
+            var db = scope.ServiceProvider.GetRequiredService<VelsoirLeGoutContext>();
+            EnsureThrowaway(db);
+            await db.Database.EnsureDeletedAsync();
         }
 
         await base.DisposeAsync();
