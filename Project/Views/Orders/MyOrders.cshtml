@@ -132,7 +132,7 @@
                         <h4>Order #@order.OrderId</h4>
 
                         <p>
-                            Date: @order.CreatedAt.ToString("dd.MM.yyyy HH:mm") |
+                            Date: @order.CreatedAt.ToIstanbul().ToString("dd.MM.yyyy HH:mm") |
                             Status: <strong>@order.OrderStatus</strong> |
                             Payment: <strong>@order.PaymentStatus</strong>
                         </p>

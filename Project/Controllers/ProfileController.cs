@@ -234,7 +234,7 @@ namespace Project.Controllers
             foreach (var menu in catererMenus)
             {
                 menu.ImagePath = profileImagePath;
-                menu.UpdatedAt = DateTime.Now;
+                menu.UpdatedAt = DateTime.UtcNow;
             }
 
             await _context.SaveChangesAsync();

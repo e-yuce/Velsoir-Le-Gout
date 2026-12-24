@@ -24,7 +24,7 @@ namespace Project.Services
                 UserId = userId,
                 UserEmail = userEmail,
                 IpAddress = ipAddress,
-                CreatedAt = DateTime.Now
+                CreatedAt = DateTime.UtcNow
             };
 
             _context.SystemLogs.Add(log);

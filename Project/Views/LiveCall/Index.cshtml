@@ -35,7 +35,7 @@
 
                         <p>
                             Customer: <strong>@order.User?.FullName</strong> |
-                            Date: @order.CreatedAt.ToString("dd.MM.yyyy HH:mm")
+                            Date: @order.CreatedAt.ToIstanbul().ToString("dd.MM.yyyy HH:mm")
                         </p>
 
                         <p>

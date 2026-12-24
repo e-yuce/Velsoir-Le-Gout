@@ -30,12 +30,7 @@ namespace Project.Controllers
         {
             var order = await _context.Orders
                 .Include(o => o.User)
-                .Include(o => o.OrderItems)
-                    .ThenInclude(oi => oi.OrderItemCustomizations)
-                .Include(o => o.OrderItems)
-                    .ThenInclude(oi => oi.MenuItem)
-                        .ThenInclude(mi => mi.CatererProfile)
-                            .ThenInclude(cp => cp.User)
+                .Include(o => o.CatererProfile)
                 .FirstOrDefaultAsync(o => o.OrderId == orderId);
 
             if (order == null)
@@ -84,14 +79,6 @@ namespace Project.Controllers
 
             string roomName = _liveCallService.GenerateRoomName(order);
 
-            string catererNames = string.Join(", ",
-                order.OrderItems
-                    .Where(i => i.MenuItem?.CatererProfile != null)
-                    .Select(i => i.MenuItem!.CatererProfile.BrandName)
-                    .Distinct()
-                    .OrderBy(name => name)
-            );
-
             var viewModel = new LiveCallRoomViewModel
             {
                 OrderId = order.OrderId,
@@ -99,9 +86,7 @@ namespace Project.Controllers
                 DisplayName = GetDisplayName(),
                 UserRole = currentRole,
                 CustomerName = order.User?.FullName ?? "Customer",
-                CatererNames = string.IsNullOrWhiteSpace(catererNames)
-                    ? "Catering Partner"
-                    : catererNames,
+                CatererNames = order.CatererProfile.BrandName,
                 OrderStatus = order.OrderStatus,
                 PaymentStatus = order.PaymentStatus
             };
@@ -120,46 +105,37 @@ namespace Project.Controllers
         {
             string customerName = order.User?.FullName ?? "Customer";
 
-            var catererProfiles = order.OrderItems
-                .Where(i => i.MenuItem?.CatererProfile != null)
-                .Select(i => i.MenuItem!.CatererProfile)
-                .DistinctBy(c => c.CatererProfileId)
-                .ToList();
+            var existingNotification = await _context.CatererNotifications
+                .FirstOrDefaultAsync(n =>
+                    n.CatererProfileId == order.CatererProfileId &&
+                    n.OrderId == order.OrderId &&
+                    n.NotificationType == "LiveCallRequested");
 
-            foreach (var catererProfile in catererProfiles)
+            string message = $"{customerName} wants a live call for Order #{order.OrderId}.";
+
+            if (existingNotification == null)
             {
-                var existingNotification = await _context.CatererNotifications
-                    .FirstOrDefaultAsync(n =>
-                        n.CatererProfileId == catererProfile.CatererProfileId &&
-                        n.OrderId == order.OrderId &&
-                        n.NotificationType == "LiveCallRequested");
-
-                string message = $"{customerName} wants a live call for Order #{order.OrderId}.";
-
-                if (existingNotification == null)
+                var notification = new CatererNotification
                 {
-                    var notification = new CatererNotification
-                    {
-                        CatererProfileId = catererProfile.CatererProfileId,
-                        OrderId = order.OrderId,
-                        SenderUserId = userId,
-                        NotificationType = "LiveCallRequested",
-                        Title = "Live call requested",
-                        Message = message,
-                        IsRead = false,
-                        CreatedAt = DateTime.Now,
-                        ActionUrl = $"/LiveCall/Room?orderId={order.OrderId}"
-                    };
+                    CatererProfileId = order.CatererProfileId,
+                    OrderId = order.OrderId,
+                    SenderUserId = userId,
+                    NotificationType = "LiveCallRequested",
+                    Title = "Live call requested",
+                    Message = message,
+                    IsRead = false,
+                    CreatedAt = DateTime.UtcNow,
+                    ActionUrl = $"/LiveCall/Room?orderId={order.OrderId}"
+                };
 
-                    _context.CatererNotifications.Add(notification);
-                }
-                else
-                {
-                    existingNotification.Message = message;
-                    existingNotification.IsRead = false;
-                    existingNotification.CreatedAt = DateTime.Now;
-                    existingNotification.ActionUrl = $"/LiveCall/Room?orderId={order.OrderId}";
-                }
+                _context.CatererNotifications.Add(notification);
+            }
+            else
+            {
+                existingNotification.Message = message;
+                existingNotification.IsRead = false;
+                existingNotification.CreatedAt = DateTime.UtcNow;
+                existingNotification.ActionUrl = $"/LiveCall/Room?orderId={order.OrderId}";
             }
 
             await _context.SaveChangesAsync();

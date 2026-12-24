@@ -1,36 +1,12 @@
-using System.Security.Cryptography;
-using System.Text;
 using Project.Models;
 
 namespace Project.Services
 {
     public class LiveCallService : ILiveCallService
     {
-        private readonly IConfiguration _configuration;
-
-        public LiveCallService(IConfiguration configuration)
-        {
-            _configuration = configuration;
-        }
-
         public string GenerateRoomName(Order order)
         {
-            string secret = _configuration["LiveCall:RoomSecret"]
-                ?? "VelsoirLocalDevelopmentSecretChangeMe";
-
-            string rawValue = $"VelsoirLeGout-Order-{order.OrderId}-{secret}";
-
-            using var sha256 = SHA256.Create();
-
-            byte[] hashBytes = sha256.ComputeHash(
-                Encoding.UTF8.GetBytes(rawValue)
-            );
-
-            string shortHash = Convert.ToHexString(hashBytes)
-                .ToLowerInvariant()
-                .Substring(0, 12);
-
-            return $"velsoir-order-{order.OrderId}-{shortHash}";
+            return $"velsoir-order-{order.OrderId}-{order.RoomToken}";
         }
 
         public bool CanAccessLiveCall(Order order, int currentUserId, string currentRole)
@@ -56,10 +32,7 @@ namespace Project.Services
 
             if (string.Equals(currentRole, "Caterer", StringComparison.OrdinalIgnoreCase))
             {
-                return order.OrderItems.Any(item =>
-                    item.MenuItem != null &&
-                    item.MenuItem.CatererProfile != null &&
-                    item.MenuItem.CatererProfile.UserId == currentUserId);
+                return order.CatererProfile.UserId == currentUserId;
             }
 
             return false;

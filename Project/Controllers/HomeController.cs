@@ -14,6 +14,13 @@ namespace Project.Controllers
             _context = context;
         }
 
+        [ResponseCache(NoStore = true)]
+        [IgnoreAntiforgeryToken]
+        public IActionResult Error()
+        {
+            return View(new ErrorViewModel { RequestId = HttpContext.TraceIdentifier });
+        }
+
         public IActionResult Index()
         {
             if (User.Identity != null &&

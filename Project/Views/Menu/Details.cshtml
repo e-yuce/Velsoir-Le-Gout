@@ -101,8 +101,7 @@
                                style="max-width:220px;" />
 
                         <small class="text-muted">
-                            Starter, main course and dessert selections can be split by guest count.
-                            Side dishes, drinks and service style apply to the whole guest count.
+                            Some groups are split by guest count, others are served to every guest.
                         </small>
                     </div>
 
@@ -116,10 +115,12 @@
                     {
                         foreach (var group in Model.CustomizationGroups.OrderBy(g => g.DisplayOrder))
                         {
-                            bool isServiceStyleGroup = group.GroupName.Contains("Service", StringComparison.OrdinalIgnoreCase);
-                            bool isDrinkPackageGroup = group.GroupName.Contains("Drink", StringComparison.OrdinalIgnoreCase);
-                            bool isSideDishGroup = group.GroupName.Contains("Side", StringComparison.OrdinalIgnoreCase);
-                            bool isWholeGuestChoiceGroup = isServiceStyleGroup || isDrinkPackageGroup || isSideDishGroup;
+                            // The setting decides who gets a choice; the selection type only decides the control.
+                            bool isWholeGuestChoiceGroup = group.AppliesToAllGuests;
+                            bool isSingleChoice = isWholeGuestChoiceGroup && group.MaxSelection == 1;
+                            bool useDropDown = isSingleChoice && group.CustomizationOptions.All(o => string.IsNullOrWhiteSpace(o.Description));
+                            bool useCards = isSingleChoice && !useDropDown;
+                            bool useCheckboxes = isWholeGuestChoiceGroup && !isSingleChoice;
 
                             var availableOptions = group.CustomizationOptions
                                 .Where(o => o.IsAvailable)
@@ -149,16 +150,16 @@
                                         <span class="badge bg-secondary">Optional</span>
                                     }
 
-                                    @if (isDrinkPackageGroup || isServiceStyleGroup)
+                                    @if (isSingleChoice)
                                     {
                                         <span class="badge bg-primary">
-                                            Event-level choice
+                                            One choice for all guests
                                         </span>
                                     }
-                                    else if (isSideDishGroup)
+                                    else if (useCheckboxes)
                                     {
                                         <span class="badge bg-info text-dark">
-                                            Choose up to @group.MaxSelection side dish(es)
+                                            Choose up to @group.MaxSelection, for all guests
                                         </span>
                                     }
                                     else
@@ -169,10 +170,10 @@
                                     }
                                 </h5>
 
-                                @if (isDrinkPackageGroup)
+                                @if (useCards)
                                 {
                                     <p style="color:#777;margin-bottom:12px;">
-                                        Select one drinks package for the event. The drink package price is calculated per guest.
+                                        Choose one for the event. The price is per guest.
                                     </p>
 
                                     <div class="row">
@@ -187,9 +188,9 @@
                                             <div class="col-md-6 mb-3">
                                                 <label style="display:block;height:100%;cursor:pointer;">
                                                     <input type="radio"
-                                                           name="selectedCustomizationOptionIds"
+                                                           name="singleChoices[@group.CustomizationGroupId]"
                                                            value="@option.CustomizationOptionId"
-                                                           required="required"
+                                                           required="@group.IsRequired"
                                                            @(shouldCheck ? "checked" : "") />
 
                                                     <div style="height:100%;border:1px solid #ddd;border-radius:16px;background:white;padding:18px;margin-top:8px;">
@@ -219,16 +220,17 @@
                                         }
                                     </div>
                                 }
-                                else if (isServiceStyleGroup)
+                                else if (useDropDown)
                                 {
                                     <p style="color:#777;margin-bottom:10px;">
-                                        Select one service style for the whole event.
+                                        Choose one for the whole event.
                                     </p>
 
-                                    <select name="selectedCustomizationOptionIds"
+                                    <select name="singleChoices[@group.CustomizationGroupId]"
                                             class="form-select"
-                                            required="required">
-                                        <option value="">Select service style</option>
+                                            aria-label="@group.GroupName"
+                                            required="@group.IsRequired">
+                                        <option value="">Select an option</option>
 
                                         @foreach (var option in availableOptions)
                                         {
@@ -264,15 +266,11 @@
                                         }
                                     </select>
                                 }
-                                else if (isSideDishGroup)
+                                else if (useCheckboxes)
                                 {
                                     <p style="color:#777;margin-bottom:10px;">
-                                        Choose up to @group.MaxSelection side dish option(s). Each selected side dish applies to all guests.
+                                        Choose up to @group.MaxSelection option(s). Each one is served to all guests.
                                     </p>
-
-                                    <div class="alert alert-info py-2">
-                                        Example: if guest count is 20 and you choose 2 side dishes, both side dishes apply to all 20 guests.
-                                    </div>
 
                                     @foreach (var option in availableOptions)
                                     {
@@ -425,7 +423,7 @@
                 <div style="border:1px solid #ddd;border-radius:14px;padding:18px;margin-bottom:18px;background:#fafafa;">
                     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
                         <strong style="color:#1f2f46;">@comment.UserName</strong>
-                        <small style="color:#777;">@comment.CreatedAt.ToString("dd.MM.yyyy HH:mm")</small>
+                        <small style="color:#777;">@comment.CreatedAt.ToIstanbul().ToString("dd.MM.yyyy HH:mm")</small>
                     </div>
 
                     <p style="margin-bottom:8px;color:#555;">
@@ -558,7 +556,7 @@
 
             if (checkedBoxes.length > maxSelection) {
                 changedCheckbox.checked = false;
-                alert(`You can select at most ${maxSelection} side dish option(s).`);
+                alert(`You can select at most ${maxSelection} option(s).`);
             }
         }
 

@@ -106,6 +106,7 @@ public sealed class World
 
         var main = Group(alpha, "Main Course", required: true, max: 2);
         var side = Group(alpha, "Side Dish", required: false, max: 2);
+        side.AppliesToAllGuests = true;
         var betaMain = Group(beta, "Main Course", required: true, max: 2);
 
         var world = new World

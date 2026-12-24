@@ -90,8 +90,8 @@ namespace Project.Services
 
                             info.Item().PaddingTop(6).Text($"Agreement No: {agreementNo}");
                             info.Item().Text($"Related Order ID: #{order.OrderId}");
-                            info.Item().Text($"Generated Date: {DateTime.Now:dd.MM.yyyy HH:mm}");
-                            info.Item().Text($"Order Date: {order.CreatedAt:dd.MM.yyyy HH:mm}");
+                            info.Item().Text($"Generated Date: {DateTime.UtcNow.ToIstanbul():dd.MM.yyyy HH:mm}");
+                            info.Item().Text($"Order Date: {order.CreatedAt.ToIstanbul():dd.MM.yyyy HH:mm}");
                             info.Item().Text($"Order Status: {order.OrderStatus}");
                             info.Item().Text($"Payment Status: {order.PaymentStatus}");
                             info.Item().Text($"Total Agreement Amount: {totalAmount:0.00} TL").Bold();
@@ -223,32 +223,31 @@ namespace Project.Services
 
                             payment.Item().PaddingTop(6).Text($"4.1. Total Order Amount: {totalAmount:0.00} TL").Bold();
                             payment.Item().Text($"4.2. Subtotal: {orderSubtotal:0.00} TL");
-                            payment.Item().Text($"4.3. Payment Method: {order.PaymentMethod ?? "Simulated Card"}");
+                            payment.Item().Text($"4.3. Payment Method: {order.PaymentMethod ?? "Demo (no real payment)"}");
                             payment.Item().Text($"4.4. Payment Status: {order.PaymentStatus}");
-                            payment.Item().Text($"4.5. Card Last Four: **** **** **** {order.CardLastFour}");
 
                             payment.Item().PaddingTop(6).Text(
-                                "4.6. In this academic project, payment processing is simulated. No real card transaction is processed by the system."
+                                "4.5. This is a demonstration system. No real payment is processed and no card details are collected."
                             );
 
                             payment.Item().Text(
-                                "4.7. In a real commercial use case, the Customer would be responsible for paying the full order amount shown in this Agreement using the payment method accepted by the platform or the caterer."
+                                "4.6. In a real commercial use case, the Customer would be responsible for paying the full order amount shown in this Agreement using the payment method accepted by the platform or the caterer."
                             );
 
                             payment.Item().Text(
-                                "4.8. The platform may collect the order amount from the Customer on behalf of the relevant Caterer and record the order as paid after payment confirmation."
+                                "4.7. The platform may collect the order amount from the Customer on behalf of the relevant Caterer and record the order as paid after payment confirmation."
                             );
 
                             payment.Item().Text(
-                                "4.9. If the Customer fails to pay an amount that is due, the Caterer and/or the platform may suspend preparation, cancel the order, restrict access to services, or request payment by written notice."
+                                "4.8. If the Customer fails to pay an amount that is due, the Caterer and/or the platform may suspend preparation, cancel the order, restrict access to services, or request payment by written notice."
                             );
 
                             payment.Item().Text(
-                                "4.10. If the unpaid amount remains unpaid after written notice, the outstanding amount may be subject to legal collection proceedings. The non-paying party may be responsible for collection costs, reasonable legal expenses, court fees, and other damages caused by non-payment, to the extent permitted by applicable law."
+                                "4.9. If the unpaid amount remains unpaid after written notice, the outstanding amount may be subject to legal collection proceedings. The non-paying party may be responsible for collection costs, reasonable legal expenses, court fees, and other damages caused by non-payment, to the extent permitted by applicable law."
                             );
 
                             payment.Item().Text(
-                                "4.11. The system records, order logs, payment logs, generated receipt, and this Agreement may be used as supporting evidence for order confirmation, payment status, and the parties' obligations."
+                                "4.10. The system records, order logs, payment logs, generated receipt, and this Agreement may be used as supporting evidence for order confirmation, payment status, and the parties' obligations."
                             );
                         });
 
@@ -328,7 +327,7 @@ namespace Project.Services
                             );
 
                             platformRole.Item().Text(
-                                "7.3. The platform provides system functions such as menu listing, order flow, payment simulation, receipt generation, agreement generation, email notification, ratings, logging, and location-based filtering."
+                                "7.3. The platform provides system functions such as menu listing, order flow, demo checkout, receipt generation, agreement generation, email notification, ratings, logging, and location-based filtering."
                             );
 
                             platformRole.Item().Text(
@@ -336,7 +335,7 @@ namespace Project.Services
                             );
 
                             platformRole.Item().Text(
-                                "7.5. The platform may keep system logs and order records for security, dispute review, technical troubleshooting, and academic project demonstration."
+                                "7.5. The platform may keep system logs and order records for security, dispute review, technical troubleshooting, and demonstration."
                             );
                         });
 
@@ -464,7 +463,7 @@ namespace Project.Services
                                 .FontColor("#1f2f46");
 
                             dispute.Item().PaddingTop(6).Text(
-                                "13.1. This academic project is prepared for demonstration purposes. In a real deployment, the applicable law and competent courts would be defined according to the business location and legal requirements."
+                                "13.1. This system is prepared for demonstration purposes. In a real deployment, the applicable law and competent courts would be defined according to the business location and legal requirements."
                             );
 
                             dispute.Item().Text(
@@ -517,7 +516,7 @@ namespace Project.Services
                     page.Footer().AlignCenter().Text(text =>
                     {
                         text.Span("Generated dynamically by Velsoir Le Gout | ");
-                        text.Span(DateTime.Now.ToString("dd.MM.yyyy HH:mm"));
+                        text.Span(DateTime.UtcNow.ToIstanbul().ToString("dd.MM.yyyy HH:mm"));
                     });
                 });
             }).GeneratePdf();

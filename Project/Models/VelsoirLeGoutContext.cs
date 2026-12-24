@@ -15,6 +15,8 @@ public partial class VelsoirLeGoutContext : DbContext
     {
     }
 
+    public virtual DbSet<CartLine> CartLines { get; set; }
+
     public virtual DbSet<CatererNotification> CatererNotifications { get; set; }
 
     public virtual DbSet<CatererProfile> CatererProfiles { get; set; }
@@ -49,6 +51,13 @@ public partial class VelsoirLeGoutContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.Entity<CartLine>(entity =>
+        {
+            entity.HasIndex(e => e.UserId, "IX_CartLines_UserId");
+            entity.HasOne<User>().WithMany().HasForeignKey(e => e.UserId).OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne<MenuItem>().WithMany().HasForeignKey(e => e.MenuItemId).OnDelete(DeleteBehavior.Cascade);
+        });
+
         modelBuilder.Entity<CatererNotification>(entity =>
         {
             entity.HasKey(e => e.CatererNotificationId).HasName("PK__CatererN__87F78D19331435DB");
@@ -59,7 +68,7 @@ public partial class VelsoirLeGoutContext : DbContext
 
             entity.Property(e => e.ActionUrl).HasMaxLength(300);
             entity.Property(e => e.CreatedAt)
-                .HasDefaultValueSql("(getdate())", "DF_CatererNotifications_CreatedAt")
+                .HasDefaultValueSql("(getutcdate())", "DF_CatererNotifications_CreatedAt")
                 .HasColumnType("datetime");
             entity.Property(e => e.Message).HasMaxLength(1000);
             entity.Property(e => e.NotificationType).HasMaxLength(50);
@@ -140,7 +149,7 @@ public partial class VelsoirLeGoutContext : DbContext
 
             entity.Property(e => e.BasePrice).HasColumnType("decimal(10, 2)");
             entity.Property(e => e.CreatedAt)
-                .HasDefaultValueSql("(getdate())")
+                .HasDefaultValueSql("(getutcdate())")
                 .HasColumnType("datetime");
             entity.Property(e => e.Description).HasMaxLength(500);
             entity.Property(e => e.ImagePath).HasMaxLength(300);
@@ -159,9 +168,8 @@ public partial class VelsoirLeGoutContext : DbContext
         {
             entity.HasKey(e => e.OrderId).HasName("PK__Orders__C3905BCF4DC2EF17");
 
-            entity.Property(e => e.CardLastFour).HasMaxLength(4);
             entity.Property(e => e.CreatedAt)
-                .HasDefaultValueSql("(getdate())")
+                .HasDefaultValueSql("(getutcdate())")
                 .HasColumnType("datetime");
             entity.Property(e => e.OrderStatus)
                 .HasMaxLength(50)
@@ -169,7 +177,12 @@ public partial class VelsoirLeGoutContext : DbContext
             entity.Property(e => e.PaymentMethod).HasMaxLength(50);
             entity.Property(e => e.PaymentStatus)
                 .HasMaxLength(50)
-                .HasDefaultValue("Paid");
+                .HasDefaultValue("Unpaid");
+            entity.HasOne(d => d.CatererProfile).WithMany(p => p.Orders)
+                .HasForeignKey(d => d.CatererProfileId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_Orders_CatererProfiles");
+            entity.Property(e => e.RoomToken).HasMaxLength(48);
             entity.Property(e => e.TotalPrice).HasColumnType("decimal(10, 2)");
 
             entity.HasOne(d => d.User).WithMany(p => p.Orders)
@@ -181,8 +194,6 @@ public partial class VelsoirLeGoutContext : DbContext
         modelBuilder.Entity<OrderItem>(entity =>
         {
             entity.HasKey(e => e.OrderItemId).HasName("PK__OrderIte__57ED0681C8BB134C");
-
-            entity.ToTable(tb => tb.HasTrigger("TR_OrderItems_CreateCatererOrderNotification"));
 
             entity.Property(e => e.CustomizationTotal).HasColumnType("decimal(10, 2)");
             entity.Property(e => e.MenuItemName).HasMaxLength(150);
@@ -225,7 +236,7 @@ public partial class VelsoirLeGoutContext : DbContext
 
             entity.Property(e => e.Comment).HasMaxLength(1000);
             entity.Property(e => e.CreatedAt)
-                .HasDefaultValueSql("(getdate())")
+                .HasDefaultValueSql("(getutcdate())")
                 .HasColumnType("datetime");
 
             entity.HasOne(d => d.CatererProfile).WithMany(p => p.Ratings)
@@ -268,7 +279,7 @@ public partial class VelsoirLeGoutContext : DbContext
             entity.HasKey(e => e.SystemLogId).HasName("PK__SystemLo__D0588D3CA04966DF");
 
             entity.Property(e => e.CreatedAt)
-                .HasDefaultValueSql("(getdate())")
+                .HasDefaultValueSql("(getutcdate())")
                 .HasColumnType("datetime");
             entity.Property(e => e.EventType).HasMaxLength(100);
             entity.Property(e => e.IpAddress).HasMaxLength(100);
@@ -290,7 +301,7 @@ public partial class VelsoirLeGoutContext : DbContext
 
             entity.Property(e => e.Address).HasMaxLength(300);
             entity.Property(e => e.CreatedAt)
-                .HasDefaultValueSql("(getdate())")
+                .HasDefaultValueSql("(getutcdate())")
                 .HasColumnType("datetime");
             entity.Property(e => e.Email).HasMaxLength(150);
             entity.Property(e => e.FullName).HasMaxLength(150);

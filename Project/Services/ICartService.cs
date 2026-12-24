@@ -4,20 +4,12 @@ namespace Project.Services
 {
     public interface ICartService
     {
-        List<CartCookieItem> GetCartItems();
+        Task<CartViewModel> GetCartAsync(int userId);
 
-        void SaveCartItems(List<CartCookieItem> cartItems);
+        Task AddAsync(int userId, int menuItemId, int guests, IReadOnlyDictionary<int, int> selections);
 
-        void AddToCart(CartCookieItem item);
+        Task RemoveAsync(int userId, int cartLineId);
 
-        void AddItem(CartCookieItem item);
-
-        void UpdateQuantity(string cartItemId, int quantity);
-
-        void RemoveFromCart(string cartItemId);
-
-        void RemoveItem(string cartItemId);
-
-        void ClearCart();
+        Task ClearAsync(int userId);
     }
 }

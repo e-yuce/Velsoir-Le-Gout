@@ -1,0 +1,104 @@
+using System.Text;
+using Microsoft.EntityFrameworkCore;
+using Project.Models;
+
+namespace Project.Services
+{
+    /// <summary>Confirmation mail to the customer and to each caterer. A mail failure never undoes an order.</summary>
+    public class OrderEmails
+    {
+        private readonly VelsoirLeGoutContext _context;
+        private readonly IEmailService _emailService;
+        private readonly ILogService _logService;
+
+        public OrderEmails(VelsoirLeGoutContext context, IEmailService emailService, ILogService logService)
+        {
+            _context = context;
+            _emailService = emailService;
+            _logService = logService;
+        }
+
+        public async Task SendAsync(IReadOnlyCollection<int> orderIds)
+        {
+            var orders = await _context.Orders
+                .AsNoTracking()
+                .Include(o => o.User)
+                .Include(o => o.CatererProfile)
+                    .ThenInclude(c => c.User)
+                .Include(o => o.OrderItems)
+                    .ThenInclude(i => i.OrderItemCustomizations)
+                .Where(o => orderIds.Contains(o.OrderId))
+                .ToListAsync();
+
+            foreach (var order in orders)
+            {
+                await TrySendAsync(
+                    order,
+                    order.User,
+                    $"Velsoir Le Goût Order Confirmation #{order.OrderId}",
+                    Body(order, "Order Confirmation"));
+
+                await TrySendAsync(
+                    order,
+                    order.CatererProfile.User,
+                    $"New Velsoir Le Goût Order #{order.OrderId}",
+                    Body(order, "New Order Notification"));
+            }
+        }
+
+        private async Task TrySendAsync(Order order, User recipient, string subject, string body)
+        {
+            try
+            {
+                await _emailService.SendAsync(recipient.Email, subject, body);
+                await _logService.LogAsync(
+                    "EmailSent",
+                    $"Email sent for order #{order.OrderId}.",
+                    recipient.UserId,
+                    recipient.Email);
+            }
+            catch (Exception ex)
+            {
+                await _logService.LogAsync(
+                    "EmailError",
+                    $"Failed to send email for order #{order.OrderId}. Error: {ex.Message}",
+                    recipient.UserId,
+                    recipient.Email);
+            }
+        }
+
+        private static string Body(Order order, string heading)
+        {
+            var builder = new StringBuilder();
+
+            builder.AppendLine($"Velsoir Le Goût - {heading}");
+            builder.AppendLine("====================================");
+            builder.AppendLine($"Order ID: #{order.OrderId}");
+            builder.AppendLine($"Caterer: {order.CatererProfile.BrandName}");
+            builder.AppendLine($"Customer: {order.User.FullName}");
+            builder.AppendLine($"Customer Email: {order.User.Email}");
+            builder.AppendLine($"Order Time: {order.CreatedAt.ToIstanbul():dd.MM.yyyy HH:mm}");
+            builder.AppendLine($"Order Status: {order.OrderStatus}");
+            builder.AppendLine($"Payment: {order.PaymentStatus} - {order.PaymentMethod}");
+            builder.AppendLine($"Total: {order.TotalPrice:0.00} TL");
+            builder.AppendLine("------------------------------------");
+
+            foreach (var item in order.OrderItems)
+            {
+                builder.AppendLine($"Package: {item.MenuItemName}");
+                builder.AppendLine($"Guests: {item.Quantity}");
+                builder.AppendLine($"Subtotal: {item.Subtotal:0.00} TL");
+
+                foreach (var option in item.OrderItemCustomizations)
+                {
+                    builder.AppendLine(
+                        $"- {option.OptionName} | Guests: {option.Quantity} | Price Change: {option.PriceChange:0.00} TL");
+                }
+
+                builder.AppendLine("------------------------------------");
+            }
+
+            return builder.ToString();
+        }
+    }
+}

@@ -67,7 +67,7 @@
                                     </p>
 
                                     <small style="color:#777;">
-                                        @notification.CreatedAt.ToString("dd.MM.yyyy HH:mm")
+                                        @notification.CreatedAt.ToIstanbul().ToString("dd.MM.yyyy HH:mm")
                                     </small>
                                 </div>
 
@@ -180,7 +180,7 @@
                                 <strong>@order.User?.FullName</strong>
                                 |
                                 Date:
-                                @order.CreatedAt.ToString("dd.MM.yyyy HH:mm")
+                                @order.CreatedAt.ToIstanbul().ToString("dd.MM.yyyy HH:mm")
                             </p>
 
                             <p style="margin-bottom:5px;">

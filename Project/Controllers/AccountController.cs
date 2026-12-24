@@ -132,7 +132,7 @@ namespace Project.Controllers
                 Email = normalizedEmail,
                 Phone = string.IsNullOrWhiteSpace(model.Phone) ? null : model.Phone.Trim(),
                 RoleId = model.RoleId,
-                CreatedAt = DateTime.Now,
+                CreatedAt = DateTime.UtcNow,
                 IsActive = true
             };
 

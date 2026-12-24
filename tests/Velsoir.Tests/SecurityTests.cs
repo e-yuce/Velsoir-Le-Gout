@@ -195,7 +195,7 @@ public class SecurityTests : AppTest
             };
             var order = new Order
             {
-                UserId = World.OtherCustomer.UserId, TotalPrice = 1000,
+                UserId = World.OtherCustomer.UserId, CatererProfileId = World.CatererA.CatererProfileId, TotalPrice = 1000,
                 OrderStatus = "Completed", PaymentStatus = "Paid", OrderItems = [item]
             };
             db.Orders.Add(order);

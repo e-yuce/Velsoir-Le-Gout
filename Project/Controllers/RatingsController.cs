@@ -139,7 +139,7 @@ namespace Project.Controllers
                 MenuRating = model.MenuRating,
                 CatererRating = model.CatererRating,
                 Comment = model.Comment,
-                CreatedAt = DateTime.Now
+                CreatedAt = DateTime.UtcNow
             };
 
             _context.Ratings.Add(rating);

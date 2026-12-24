@@ -1,132 +1,78 @@
 using System.Text.Json;
+using Microsoft.EntityFrameworkCore;
+using Project.Models;
 using Project.ViewModels;
 
 namespace Project.Services
 {
     public class CartService : ICartService
     {
-        private const string CartCookieName = "VelsoirCart";
+        private readonly VelsoirLeGoutContext _context;
 
-        private readonly IHttpContextAccessor _httpContextAccessor;
-
-        public CartService(IHttpContextAccessor httpContextAccessor)
+        public CartService(VelsoirLeGoutContext context)
         {
-            _httpContextAccessor = httpContextAccessor;
+            _context = context;
         }
 
-        public List<CartCookieItem> GetCartItems()
+        public async Task<CartViewModel> GetCartAsync(int userId)
         {
-            var httpContext = _httpContextAccessor.HttpContext;
+            var lines = await _context.CartLines
+                .AsNoTracking()
+                .Where(l => l.UserId == userId)
+                .OrderBy(l => l.CartLineId)
+                .ToListAsync();
 
-            if (httpContext == null)
+            var menuIds = lines.Select(l => l.MenuItemId).ToList();
+
+            var menus = await _context.MenuItems
+                .AsNoTracking()
+                .Include(m => m.CatererProfile)
+                .Include(m => m.CustomizationGroups)
+                    .ThenInclude(g => g.CustomizationOptions)
+                .Where(m => menuIds.Contains(m.MenuItemId))
+                .ToDictionaryAsync(m => m.MenuItemId);
+
+            var cart = new CartViewModel();
+
+            foreach (var line in lines)
             {
-                return new List<CartCookieItem>();
+                var selections = JsonSerializer.Deserialize<Dictionary<int, int>>(line.Selections)!;
+                var item = PackagePricing.Price(menus[line.MenuItemId], line.Guests, selections);
+
+                item.CartItemId = line.CartLineId;
+                cart.Items.Add(item);
             }
 
-            string? cartJson = httpContext.Request.Cookies[CartCookieName];
+            cart.TotalPrice = cart.Items.Sum(i => i.Subtotal);
 
-            if (string.IsNullOrWhiteSpace(cartJson))
-            {
-                return new List<CartCookieItem>();
-            }
-
-            try
-            {
-                var cartItems = JsonSerializer.Deserialize<List<CartCookieItem>>(cartJson);
-                return cartItems ?? new List<CartCookieItem>();
-            }
-            catch
-            {
-                return new List<CartCookieItem>();
-            }
+            return cart;
         }
 
-        public void SaveCartItems(List<CartCookieItem> cartItems)
+        public async Task AddAsync(int userId, int menuItemId, int guests, IReadOnlyDictionary<int, int> selections)
         {
-            var httpContext = _httpContextAccessor.HttpContext;
-
-            if (httpContext == null)
+            _context.CartLines.Add(new CartLine
             {
-                return;
-            }
+                UserId = userId,
+                MenuItemId = menuItemId,
+                Guests = guests,
+                Selections = JsonSerializer.Serialize(selections)
+            });
 
-            string cartJson = JsonSerializer.Serialize(cartItems);
-
-            var cookieOptions = new CookieOptions
-            {
-                Expires = DateTimeOffset.Now.AddDays(7),
-                HttpOnly = true,
-                IsEssential = true,
-                SameSite = SameSiteMode.Strict,
-                Secure = httpContext.Request.IsHttps
-            };
-
-            httpContext.Response.Cookies.Append(CartCookieName, cartJson, cookieOptions);
+            await _context.SaveChangesAsync();
         }
 
-        public void AddToCart(CartCookieItem item)
+        public async Task RemoveAsync(int userId, int cartLineId)
         {
-            var cartItems = GetCartItems();
-
-            if (string.IsNullOrWhiteSpace(item.CartItemId))
-            {
-                item.CartItemId = Guid.NewGuid().ToString();
-            }
-
-            cartItems.Add(item);
-            SaveCartItems(cartItems);
+            await _context.CartLines
+                .Where(l => l.UserId == userId && l.CartLineId == cartLineId)
+                .ExecuteDeleteAsync();
         }
 
-        public void AddItem(CartCookieItem item)
+        public async Task ClearAsync(int userId)
         {
-            AddToCart(item);
-        }
-
-        public void UpdateQuantity(string cartItemId, int quantity)
-        {
-            var cartItems = GetCartItems();
-
-            var item = cartItems.FirstOrDefault(i => i.CartItemId == cartItemId);
-
-            if (item == null)
-            {
-                return;
-            }
-
-            item.Quantity = quantity;
-            SaveCartItems(cartItems);
-        }
-
-        public void RemoveFromCart(string cartItemId)
-        {
-            var cartItems = GetCartItems();
-
-            var item = cartItems.FirstOrDefault(i => i.CartItemId == cartItemId);
-
-            if (item == null)
-            {
-                return;
-            }
-
-            cartItems.Remove(item);
-            SaveCartItems(cartItems);
-        }
-
-        public void RemoveItem(string cartItemId)
-        {
-            RemoveFromCart(cartItemId);
-        }
-
-        public void ClearCart()
-        {
-            var httpContext = _httpContextAccessor.HttpContext;
-
-            if (httpContext == null)
-            {
-                return;
-            }
-
-            httpContext.Response.Cookies.Delete(CartCookieName);
+            await _context.CartLines
+                .Where(l => l.UserId == userId)
+                .ExecuteDeleteAsync();
         }
     }
 }
