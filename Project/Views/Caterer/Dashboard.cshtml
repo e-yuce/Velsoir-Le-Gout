@@ -59,6 +59,13 @@
         <h2>Caterer Dashboard</h2>
         <p>Welcome to your catering panel on Velsoir Le Goût. From here, you can create menu items and manage your listings.</p>
 
+        @if (ViewBag.IsApproved == false)
+        {
+            <div class="alert alert-warning">
+                Your kitchen is waiting for approval. Customers cannot see your packages yet.
+            </div>
+        }
+
         @if (TempData["SuccessMessage"] != null)
         {
             <div class="success-box">

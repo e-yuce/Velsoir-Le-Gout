@@ -1,6 +1,6 @@
+using System.Globalization;
 using System.Security.Claims;
 using System.Security.Cryptography;
-using System.Text;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
@@ -27,6 +27,7 @@ namespace Project.Controllers
         private readonly ILogService _logService;
         private readonly ILoginAttemptService _loginAttemptService;
         private readonly IConfiguration _configuration;
+        private readonly TimeProvider _clock;
 
         public AccountController(
             VelsoirLeGoutContext context,
@@ -34,8 +35,10 @@ namespace Project.Controllers
             IEmailService emailService,
             ILogService logService,
             ILoginAttemptService loginAttemptService,
-            IConfiguration configuration)
+            IConfiguration configuration,
+            TimeProvider clock)
         {
+            _clock = clock;
             _context = context;
             _passwordHasher = passwordHasher;
             _emailService = emailService;
@@ -150,8 +153,7 @@ namespace Project.Controllers
                     UserId = user.UserId,
                     BrandName = user.FullName,
                     Description = "New catering partner",
-                    Address = "Istanbul",
-                    IsApproved = true
+                    IsApproved = false
                 });
 
                 await _context.SaveChangesAsync();
@@ -166,7 +168,9 @@ namespace Project.Controllers
                 user.Email
             );
 
-            TempData["SuccessMessage"] = "Registration successful.";
+            TempData["SuccessMessage"] = role?.Name == "Caterer"
+                ? "Registration successful. Customers will see your kitchen once an admin approves it."
+                : "Registration successful.";
             return RedirectToAction("Login");
         }
 
@@ -274,7 +278,7 @@ namespace Project.Controllers
             }
 
             string code = RandomNumberGenerator.GetInt32(100000, 1000000).ToString();
-            string expires = DateTime.UtcNow.AddMinutes(TwoFactorCodeMinutes).ToString("O");
+            string expires = _clock.GetUtcNow().AddMinutes(TwoFactorCodeMinutes).ToString("O");
 
             HttpContext.Session.SetString("2FA_UserId", user.UserId.ToString());
             HttpContext.Session.SetString("2FA_Code", code);
@@ -369,7 +373,7 @@ namespace Project.Controllers
                 return View(model);
             }
 
-            if (DateTime.UtcNow > DateTime.Parse(expiresRaw))
+            if (_clock.GetUtcNow() > DateTimeOffset.Parse(expiresRaw, CultureInfo.InvariantCulture))
             {
                 await _logService.LogAsync(
                     "TwoFactorExpired",
@@ -427,6 +431,8 @@ namespace Project.Controllers
             return RedirectByRole(user);
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Logout()
         {
             string? email = User.FindFirst(ClaimTypes.Email)?.Value;
@@ -577,28 +583,11 @@ namespace Project.Controllers
                 return true;
             }
 
-            using var sha = SHA256.Create();
-            string legacyHash = Convert.ToBase64String(sha.ComputeHash(Encoding.UTF8.GetBytes(password)));
-
-            if (legacyHash == user.PasswordHash)
-            {
-                user.PasswordHash = _passwordHasher.HashPassword(user, password);
-                _context.SaveChanges();
-                return true;
-            }
-
             return false;
         }
 
         private string GetClientIpAddress()
         {
-            string? forwardedFor = HttpContext.Request.Headers["X-Forwarded-For"].FirstOrDefault();
-
-            if (!string.IsNullOrWhiteSpace(forwardedFor))
-            {
-                return forwardedFor.Split(',')[0].Trim();
-            }
-
             return HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
         }
 

@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
@@ -124,7 +124,11 @@
             padding: 0;
         }
 
-        .velsoir-nav-links a {
+        .velsoir-nav-links a,
+        .velsoir-nav-links button {
+            background: transparent;
+            border: 0;
+            cursor: pointer;
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -140,7 +144,8 @@
             white-space: nowrap;
         }
 
-        .velsoir-nav-links a:hover {
+        .velsoir-nav-links a:hover,
+        .velsoir-nav-links button:hover {
             background: #fff8ec;
             color: #c8a96a !important;
         }
@@ -226,7 +231,8 @@
                 gap: 6px;
             }
 
-            .velsoir-nav-links a {
+            .velsoir-nav-links a,
+            .velsoir-nav-links button {
                 font-size: 13px;
                 padding: 8px 10px;
             }
@@ -332,6 +338,10 @@
                         </li>
 
                         <li>
+                            <a asp-controller="Admin" asp-action="Caterers">Caterers</a>
+                        </li>
+
+                        <li>
                             <a asp-controller="Admin" asp-action="Menus">Manage Menus</a>
                         </li>
 
@@ -341,7 +351,9 @@
                     }
 
                     <li>
-                        <a asp-controller="Account" asp-action="Logout" class="logout-link">Logout</a>
+                        <form asp-controller="Account" asp-action="Logout" method="post" class="m-0">
+                            <button type="submit" class="logout-link">Logout</button>
+                        </form>
                     </li>
                 }
                 else

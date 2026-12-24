@@ -97,7 +97,7 @@ public partial class VelsoirLeGoutContext : DbContext
             entity.Property(e => e.Address).HasMaxLength(300);
             entity.Property(e => e.BrandName).HasMaxLength(150);
             entity.Property(e => e.Description).HasMaxLength(500);
-            entity.Property(e => e.IsApproved).HasDefaultValue(true);
+            entity.Property(e => e.IsApproved).HasDefaultValue(false);
             entity.Property(e => e.Latitude).HasColumnType("decimal(9, 6)");
             entity.Property(e => e.Longitude).HasColumnType("decimal(9, 6)");
             entity.Property(e => e.ProfileImagePath).HasMaxLength(300);

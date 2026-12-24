@@ -44,6 +44,46 @@ namespace Project.Controllers
             return View();
         }
 
+        public async Task<IActionResult> Caterers()
+        {
+            var caterers = await _context.CatererProfiles
+                .AsNoTracking()
+                .Include(c => c.User)
+                .OrderBy(c => c.IsApproved)
+                .ThenBy(c => c.BrandName)
+                .ToListAsync();
+
+            return View(caterers);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> SetCatererApproval(int id, bool approved)
+        {
+            var caterer = await _context.CatererProfiles.FirstOrDefaultAsync(c => c.CatererProfileId == id);
+
+            if (caterer == null)
+            {
+                return NotFound();
+            }
+
+            caterer.IsApproved = approved;
+            await _context.SaveChangesAsync();
+
+            await _logService.LogAsync(
+                approved ? "CatererApproved" : "CatererApprovalRemoved",
+                $"Admin set caterer #{caterer.CatererProfileId} ({caterer.BrandName}) approved = {approved}.",
+                GetCurrentAdminUserId(),
+                GetCurrentAdminEmail()
+            );
+
+            TempData["SuccessMessage"] = approved
+                ? $"{caterer.BrandName} is approved and visible to customers."
+                : $"{caterer.BrandName} is no longer visible to customers.";
+
+            return RedirectToAction("Caterers");
+        }
+
         public IActionResult Logs(
             string? searchTerm,
             string eventType = "All",
@@ -223,6 +263,13 @@ namespace Project.Controllers
         {
             model.CatererOptions = GetCatererOptions(model.CatererProfileId);
 
+            var photo = model.ImageFile is { Length: > 0 } ? model.ImageFile : null;
+
+            if (photo != null && !await ImageUploads.IsImageAsync(photo))
+            {
+                ModelState.AddModelError("ImageFile", ImageUploads.Rule);
+            }
+
             if (!ModelState.IsValid)
             {
                 return View(model);
@@ -258,7 +305,10 @@ namespace Project.Controllers
             menuItem.CatererProfileId = model.CatererProfileId;
             menuItem.IsAvailable = model.IsAvailable;
             menuItem.UpdatedAt = DateTime.UtcNow;
-            menuItem.ImagePath = await SaveMenuImageAsync(model.ImageFile, model.ExistingImagePath);
+            if (photo != null)
+            {
+                menuItem.ImagePath = await ImageUploads.SaveAsync(photo, _environment.WebRootPath, "menu");
+            }
 
             await _context.SaveChangesAsync();
 
@@ -552,43 +602,6 @@ namespace Project.Controllers
                     Selected = c.CatererProfileId == selectedCatererProfileId
                 })
                 .ToList();
-        }
-
-        private async Task<string> SaveMenuImageAsync(IFormFile? imageFile, string? existingImagePath)
-        {
-            if (imageFile == null || imageFile.Length == 0)
-            {
-                return string.IsNullOrWhiteSpace(existingImagePath)
-                    ? "/theme/assets/images/listing-01.jpg"
-                    : existingImagePath;
-            }
-
-            string[] allowedExtensions = { ".jpg", ".jpeg", ".png", ".webp" };
-            string extension = Path.GetExtension(imageFile.FileName).ToLowerInvariant();
-
-            if (!allowedExtensions.Contains(extension))
-            {
-                return string.IsNullOrWhiteSpace(existingImagePath)
-                    ? "/theme/assets/images/listing-01.jpg"
-                    : existingImagePath;
-            }
-
-            string uploadsFolder = Path.Combine(_environment.WebRootPath, "uploads", "menu");
-
-            if (!Directory.Exists(uploadsFolder))
-            {
-                Directory.CreateDirectory(uploadsFolder);
-            }
-
-            string fileName = $"{Guid.NewGuid()}{extension}";
-            string filePath = Path.Combine(uploadsFolder, fileName);
-
-            using (var stream = new FileStream(filePath, FileMode.Create))
-            {
-                await imageFile.CopyToAsync(stream);
-            }
-
-            return $"/uploads/menu/{fileName}";
         }
 
         private int? GetCurrentAdminUserId()

@@ -27,6 +27,8 @@ namespace Project.Controllers
                 return RedirectToAction("Login", "Account");
             }
 
+            ViewBag.IsApproved = catererProfile.IsApproved;
+
             ViewBag.TotalMenus = _context.MenuItems
                 .Count(m => m.CatererProfileId == catererProfile.CatererProfileId);
 
