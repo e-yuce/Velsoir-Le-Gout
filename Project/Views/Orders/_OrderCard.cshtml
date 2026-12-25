@@ -13,7 +13,7 @@
                 @(customer ? order.CatererProfile.BrandName : order.User?.FullName)
             </h2>
         </div>
-        <div class="ord-total">@Ui.T("Toplam", "Total") <strong>@order.TotalPrice.ToString("0.00") TL</strong></div>
+        <div class="ord-total">@Ui.T("Toplam", "Total") <strong>@Ui.Money(order.TotalPrice)</strong></div>
     </div>
     <p class="ord-status">
         <span>@Ui.T("Durum:", "Status:") <strong>@Ui.T(OrderPresentation.Status(order.OrderStatus), order.OrderStatus.Label())</strong></span>
@@ -64,14 +64,14 @@
                         }
                         @if (option.PriceChange > 0)
                         {
-                            <small>+@option.PriceChange.ToString("0.00") TL @Ui.T("/ kişi", "per guest")</small>
+                            <small>+@Ui.Money(option.PriceChange) @Ui.T("/ kişi", "per guest")</small>
                         }
                         <small>@Ui.T(OrderPresentation.Allergens(option.Allergens), AllergenText.Describe(option.Allergens))</small>
                     </div>
                 }
             </div>
             <div class="ord-item-end">
-                <div><small class="d-block">@Ui.T("Ara toplam", "Subtotal")</small><strong>@item.Subtotal.ToString("0.00") TL</strong></div>
+                <div><small class="d-block">@Ui.T("Ara toplam", "Subtotal")</small><strong>@Ui.Money(item.Subtotal)</strong></div>
                 @if (Model.RatedItems is { } ratings)
                 {
                     @if (order.OrderStatus == OrderStatus.Completed)

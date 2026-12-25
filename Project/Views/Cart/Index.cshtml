@@ -54,9 +54,9 @@
                         }
                         <partial name="_Selections" model="item" />
                         <dl class="ord-prices">
-                            <div><dt>@Ui.T("Menü", "Base total") · @item.BasePrice.ToString("0.00") TL × @item.Quantity</dt><dd>@item.BaseTotal.ToString("0.00") TL</dd></div>
-                            <div><dt>@Ui.T("Ek seçimler", "Option total")</dt><dd>@item.CustomizationTotal.ToString("0.00") TL</dd></div>
-                            <div><dt>@Ui.T("Ara toplam", "Subtotal")</dt><dd>@item.Subtotal.ToString("0.00") TL</dd></div>
+                            <div><dt>@Ui.T("Menü", "Base total") · @Ui.Money(item.BasePrice) × @item.Quantity</dt><dd>@Ui.Money(item.BaseTotal)</dd></div>
+                            <div><dt>@Ui.T("Ek seçimler", "Option total")</dt><dd>@Ui.Money(item.CustomizationTotal)</dd></div>
+                            <div><dt>@Ui.T("Ara toplam", "Subtotal")</dt><dd>@Ui.Money(item.Subtotal)</dd></div>
                         </dl>
                     </article>
                 }
@@ -73,10 +73,10 @@
                 {
                     <div class="ord-between ord-line">
                         <div>@MenuPresentation.Title(item.MenuItemName, Ui.English)<small class="d-block">@item.Quantity @Ui.T("kişi", "guests")</small></div>
-                        <strong>@item.Subtotal.ToString("0.00") TL</strong>
+                        <strong>@Ui.Money(item.Subtotal)</strong>
                     </div>
                 }
-                <div class="ord-total">@Ui.T("Toplam", "Total") <strong>@Model.TotalPrice.ToString("0.00") TL</strong></div>
+                <div class="ord-total">@Ui.T("Toplam", "Total") <strong>@Ui.Money(Model.TotalPrice)</strong></div>
                 @if (Model.CanCheckout)
                 {
                     <a asp-controller="Payment" asp-action="Checkout" class="btn btn-primary w-100">@Ui.T("Etkinlik bilgilerine geç", "Proceed to Checkout") <span aria-hidden="true">→</span></a>

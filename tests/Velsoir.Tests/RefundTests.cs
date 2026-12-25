@@ -30,7 +30,7 @@ public class RefundTests : AppTest
             await (await App.SignInAsync(CatererEmail)).GetStringAsync("/Caterer/Dashboard")
         })
         {
-            Assert.Contains("1999.50 TL", page);
+            Assert.Contains("1,999.50 TL", page);
             Assert.Contains("199.95 TL", page);
         }
 

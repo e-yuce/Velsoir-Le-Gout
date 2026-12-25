@@ -32,7 +32,7 @@
             }
         </div>
         <div class="mg-menu-price">
-            <div class="mg-price"><strong>@item.BasePrice.ToString("0.00") TL</strong> / @Ui.T("kişi", "guest")</div>
+            <div class="mg-price"><strong>@Ui.Money(item.BasePrice)</strong> / @Ui.T("kişi", "guest")</div>
             <span>@Ui.T("En az", "Minimum") @item.MinimumOrderQuantity @Ui.T("kişi", "guests")</span>
         </div>
         <div class="mg-actions" role="group" aria-labelledby="menu-@item.MenuItemId">

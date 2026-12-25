@@ -14,7 +14,7 @@
                         <span class="ord-portions">@option.Quantity @Ui.T("kişi", "guests")</span>
                         @if (option.PriceChange != 0)
                         {
-                            <small>@option.PriceChange.ToString("0.00") TL × @option.Quantity = @option.LineTotal.ToString("0.00") TL</small>
+                            <small>@Ui.Money(option.PriceChange) × @option.Quantity = @Ui.Money(option.LineTotal)</small>
                         }
                         <small>@Ui.T(OrderPresentation.Allergens(option.Allergens), AllergenText.Describe(option.Allergens))</small>
                     </div>

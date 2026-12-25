@@ -87,7 +87,7 @@
                         <small class="mg-help">@Ui.T(OrderPresentation.Allergens(option.Allergens), AllergenText.Describe(option.Allergens))</small>
                     </div>
                     <div class="mg-price">
-                        <strong>@(option.PriceChange > 0 ? "+" : "")@option.PriceChange.ToString("0.00") TL</strong> / @Ui.T("kişi", "guest")
+                        <strong>@(option.PriceChange > 0 ? "+" : "")@Ui.Money(option.PriceChange)</strong> / @Ui.T("kişi", "guest")
                     </div>
                     <div class="mg-meta">
                         @if (option.IsDefault)

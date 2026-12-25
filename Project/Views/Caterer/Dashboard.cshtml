@@ -24,11 +24,11 @@
     <dl class="mg-finances">
         <div>
             <dt>@Ui.T("İadeler sonrası ödemeler", "Paid, after refunds")</dt>
-            <dd>@(((decimal)ViewBag.TotalRevenue).ToString("0.00")) TL</dd>
+            <dd>@Ui.Money((decimal)ViewBag.TotalRevenue)</dd>
         </div>
         <div>
             <dt>@Ui.T("Tamamlanan siparişlerde Velsoir komisyonu", "Velsoir commission on completed orders")</dt>
-            <dd>@(((decimal)ViewBag.Commission).ToString("0.00")) TL</dd>
+            <dd>@Ui.Money((decimal)ViewBag.Commission)</dd>
         </div>
     </dl>
 

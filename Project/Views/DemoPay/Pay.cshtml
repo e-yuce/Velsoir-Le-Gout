@@ -22,7 +22,7 @@
         <p>@Ui.T("Bu bir ödeme simülasyonudur. Kart bilgisi istenmez ve gerçek bir ödeme yapılmaz.", "This is a simulated payment. No money moves and no card details are requested.")</p>
         <div class="ord-demo-amount">
             <small>Velsoir Le Goût · @Ui.T("Ödeme", "Payment") #@Model.PaymentId</small>
-            <strong>@Model.Amount.ToString("0.00") TL</strong>
+            <strong>@Ui.Money(Model.Amount)</strong>
             @if (Model.IsPaid)
             {
                 <p role="status">@Ui.T("Ödeme alındı. Velsoir Le Goût’a kısa süre içinde bildirilecek.", "This is already paid. Velsoir Le Goût will be notified shortly.")</p>

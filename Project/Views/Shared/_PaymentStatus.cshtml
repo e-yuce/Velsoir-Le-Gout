@@ -3,6 +3,6 @@
     @Ui.T("Ödeme:", "Payment:") <strong>@Ui.T(OrderPresentation.Status(Model.PaymentStatus), Model.PaymentStatus.Label())</strong>
     @if (Model.Refund is { } refund)
     {
-        <span>(@refund.Amount.ToString("0.00") TL @(refund.CompletedAt == null ? Ui.T("iade ediliyor", "on its way back") : Ui.T("iade edildi", "given back")))</span>
+        <span>(@Ui.Money(refund.Amount) @(refund.CompletedAt == null ? Ui.T("iade ediliyor", "on its way back") : Ui.T("iade edildi", "given back")))</span>
     }
 </span>

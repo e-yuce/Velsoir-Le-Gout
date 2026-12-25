@@ -87,13 +87,13 @@
                         </details>
                     }
                     <dl class="ord-prices">
-                        <div><dt>@Ui.T("Menü", "Base total")</dt><dd>@item.BaseTotal.ToString("0.00") TL</dd></div>
-                        <div><dt>@Ui.T("Ek seçimler", "Option total")</dt><dd>@item.CustomizationTotal.ToString("0.00") TL</dd></div>
-                        <div><dt>@Ui.T("Ara toplam", "Subtotal")</dt><dd>@item.Subtotal.ToString("0.00") TL</dd></div>
+                        <div><dt>@Ui.T("Menü", "Base total")</dt><dd>@Ui.Money(item.BaseTotal)</dd></div>
+                        <div><dt>@Ui.T("Ek seçimler", "Option total")</dt><dd>@Ui.Money(item.CustomizationTotal)</dd></div>
+                        <div><dt>@Ui.T("Ara toplam", "Subtotal")</dt><dd>@Ui.Money(item.Subtotal)</dd></div>
                     </dl>
                 </div>
             }
-            <div class="ord-total">@Ui.T("Toplam", "Total") <strong>@Model.Cart.TotalPrice.ToString("0.00") TL</strong></div>
+            <div class="ord-total">@Ui.T("Toplam", "Total") <strong>@Ui.Money(Model.Cart.TotalPrice)</strong></div>
             <p class="ord-note">@Ui.T("Sonraki adım demo ödemesidir. Kart bilgisi istenmez, hesabınızdan para çekilmez.", "The next step is a demo payment. No card details are needed and no money moves.")</p>
             <button type="submit" form="event-form" class="btn btn-primary w-100">@Ui.T("Ödemeye geç", "Continue to payment") <span aria-hidden="true">→</span></button>
         </aside>
