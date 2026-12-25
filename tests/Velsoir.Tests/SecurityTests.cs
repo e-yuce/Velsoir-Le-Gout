@@ -11,6 +11,41 @@ namespace Velsoir.Tests;
 public class SecurityTests : AppTest
 {
     [Fact]
+    public async Task Old_room_links_are_hidden_in_log_results_and_search()
+    {
+        const string token = "example-private-room-token";
+        await App.DbAsync(async db =>
+        {
+            db.SystemLogs.Add(new SystemLog
+            {
+                EventType = "LiveCallOpened", CreatedAt = DateTime.UtcNow,
+                Message = $"Live call room opened for order #1. Room: velsoir-order-1-{token}. Role: User."
+            });
+            return await db.SaveChangesAsync();
+        });
+        var admin = await App.SignInAsync(World.Admin.Email);
+        string logs = await admin.GetStringAsync("/Admin/Logs?eventType=LiveCallOpened");
+        Assert.Contains("order #1", logs);
+        Assert.DoesNotContain(token, logs);
+        Assert.Contains("No logs found", await admin.GetStringAsync($"/Admin/Logs?searchTerm={token}"));
+    }
+
+    [Fact]
+    public async Task Opening_a_call_does_not_copy_its_room_token_into_the_activity_log()
+    {
+        var customer = await App.SignInAsync(World.Customer.Email);
+        await customer.AddAlphaAsync(World);
+        await customer.CheckoutAsync();
+        var order = await App.DbAsync(db => db.Orders.SingleAsync());
+        var page = await customer.GetStringAsync($"/LiveCall/Room?orderId={order.OrderId}");
+        Assert.Contains(order.RoomToken, page);
+        var message = await App.DbAsync(db => db.SystemLogs.Where(l => l.EventType == "LiveCallOpened")
+            .Select(l => l.Message).SingleAsync());
+        Assert.Contains($"order #{order.OrderId}", message);
+        Assert.DoesNotContain(order.RoomToken, message);
+    }
+
+    [Fact]
     public async Task Room_name_cannot_be_computed_from_the_public_source_code()
     {
         var customer = await App.SignInAsync(World.Customer.Email);
@@ -38,7 +73,7 @@ public class SecurityTests : AppTest
         var request = new HttpRequestMessage(HttpMethod.Get, "/Cart");
         var signedIn = await customer.GetAsync("/Cart");
         Assert.Equal(HttpStatusCode.OK, signedIn.StatusCode);
-        request.Headers.Add("Cookie", $"VelsoirCart={forged}");
+        request.Headers.Add("Cookie", $"VelsoirCart={forged}; Velsoir.Language=en");
 
         string page = await (await customer.SendAsync(request)).Content.ReadAsStringAsync();
 
