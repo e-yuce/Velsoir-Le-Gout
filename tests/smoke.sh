@@ -33,6 +33,12 @@ get "$photo" --output /dev/null
 
 echo "The site is healthy, signs in and shows packages with images."
 
+planner_token=$(get /Planner | sed -n 's/.*name="__RequestVerificationToken" type="hidden" value="\([^"]*\)".*/\1/p' | head -n 1)
+planner_html=$(get /Planner --data-urlencode "__RequestVerificationToken=$planner_token" --data-urlencode "Prompt=80 people, garden wedding, June, 15 vegetarians, 60,000 TL")
+grep -q 'class="planner-card"' <<< "$planner_html"
+grep -q '/Menu/Details/' <<< "$planner_html"
+echo "The event planner recommends real database packages without an API key."
+
 if [ -n "$mail" ]; then
   post /Account/ForgotPassword /Account/ForgotPassword --data-urlencode "Email=user@velsoir.com" > /dev/null
   message=$(curl --fail --silent --show-error --retry 10 --retry-delay 1 --retry-all-errors "$mail/view/latest.txt")

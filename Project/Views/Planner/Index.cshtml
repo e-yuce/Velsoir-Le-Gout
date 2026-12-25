@@ -59,6 +59,9 @@
     };
 
     var missingKinds = brief?.MissingDetails.Select(m => m.Kind).ToHashSet() ?? [];
+    var sampleFutureDate = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(30));
+    string sampleFutureTr = sampleFutureDate.ToString("d MMMM yyyy", CultureInfo.GetCultureInfo("tr-TR"));
+    string sampleFutureEn = sampleFutureDate.ToString("MMMM d yyyy", CultureInfo.GetCultureInfo("en-GB"));
 }
 
 @section Styles {
@@ -122,7 +125,7 @@
                     @Ui.T("30 kişi · kurumsal · fıstık alerjisi", "30 guests · corporate · peanut allergy")
                 </button>
                 <button type="button" class="planner-chip"
-                        data-example="@Ui.T("25 kişilik özel akşam yemeği, 18 Temmuz 2026 saat 19:30, Çankaya, 60.000 TL", "25 guests executive dinner, July 18 2026 at 19:30, Çankaya, 60,000 TL")">
+                        data-example="@Ui.T($"25 kişilik özel akşam yemeği, {sampleFutureTr} saat 19:30, Çankaya, 60.000 TL", $"25 guests executive dinner, {sampleFutureEn} at 19:30, Çankaya, 60,000 TL")">
                     @Ui.T("25 kişi · akşam yemeği · Çankaya", "25 guests · dinner · Çankaya")
                 </button>
             </div>
@@ -455,8 +458,8 @@
                     <h2 id="results-title">@Ui.T("Önerilen veritabanı paketleri", "Recommended database packages")</h2>
                     <p class="planner-muted">
                         @Ui.T(
-                            "Tüm tutarlar PackagePricing ile hesaplanır ve en düşük zorunlu içecek/servis seçimini içerir.",
-                            "All totals are calculated with PackagePricing and include the lowest required drink and service options.")
+                            "Tüm tutarlar veritabanı fiyatlarıyla hesaplanır ve en düşük zorunlu içecek/servis seçimini içerir.",
+                            "All totals are calculated from database prices and include the lowest required drink and service options.")
                     </p>
                 </div>
                 <span class="planner-muted-tag">@Ui.T($"{result.Recommendations.Count} paket", $"{result.Recommendations.Count} packages")</span>

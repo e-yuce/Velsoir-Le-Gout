@@ -296,7 +296,7 @@
     display: inline-flex;
     align-items: center;
     padding: 4px 10px;
-    border-radius: 999px;
+    border-radius: 16px;
     font-size: .8rem;
     font-weight: 620;
     line-height: 1.35;
@@ -523,10 +523,14 @@
     .planner-cards {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+
+    .planner-summary-grid:not(:has(.planner-followup)) .planner-dl {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
 }
 
 @media (min-width: 960px) {
-    .planner-summary-grid {
+    .planner-summary-grid:has(.planner-followup) {
         grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
         align-items: start;
     }
