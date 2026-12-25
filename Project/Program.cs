@@ -1,7 +1,13 @@
+using System.Globalization;
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.HttpLogging;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
+using Project.Data;
 using Project.Models;
 using Project.Services;
 using QuestPDF.Infrastructure;
@@ -38,7 +44,10 @@ builder.Services.AddScoped<IEmailService, EmailService>();
 builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 
 builder.Services.AddHttpContextAccessor();
+builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<ICartService, CartService>();
+builder.Services.AddScoped<CheckoutService>();
+builder.Services.AddScoped<OrderEmails>();
 builder.Services.AddScoped<ILogService, LogService>();
 builder.Services.AddSingleton<ILoginAttemptService, LoginAttemptService>();
 
@@ -65,6 +74,19 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         options.AccessDeniedPath = "/Account/AccessDenied";
         options.ExpireTimeSpan = TimeSpan.FromHours(8);
         options.SlidingExpiration = true;
+
+        // A deactivated or removed account must not keep working until its cookie expires.
+        options.Events.OnValidatePrincipal = async context =>
+        {
+            var db = context.HttpContext.RequestServices.GetRequiredService<VelsoirLeGoutContext>();
+
+            if (!int.TryParse(context.Principal?.FindFirstValue(ClaimTypes.NameIdentifier), out int userId) ||
+                !await db.Users.AnyAsync(u => u.UserId == userId && u.IsActive))
+            {
+                context.RejectPrincipal();
+                await context.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            }
+        };
     });
 
 builder.Services.AddAuthorization();
@@ -87,11 +109,49 @@ builder.Services.AddSession(options =>
     options.Cookie.SecurePolicy = cookieSecurePolicy;
 });
 
+builder.Services.AddHealthChecks().AddDbContextCheck<VelsoirLeGoutContext>();
+
+builder.Services.AddHsts(options =>
+{
+    options.MaxAge = TimeSpan.FromDays(365);
+    options.IncludeSubDomains = true;
+});
+
+// One line per page request. Query strings, headers and bodies stay out because they can hold personal data.
+builder.Services.AddHttpLogging(options =>
+{
+    options.CombineLogs = true;
+    options.LoggingFields =
+        HttpLoggingFields.RequestMethod |
+        HttpLoggingFields.RequestPath |
+        HttpLoggingFields.ResponseStatusCode |
+        HttpLoggingFields.Duration;
+});
+
 var app = builder.Build();
+
+// Creates the database with sample accounts whose passwords are public. For local use only.
+if (app.Configuration.GetValue<bool>("DemoDatabase"))
+{
+    await using var scope = app.Services.CreateAsyncScope();
+    var db = scope.ServiceProvider.GetRequiredService<VelsoirLeGoutContext>();
+
+    await db.Database.MigrateAsync();
+    await SampleData.AddAsync(db);
+}
 
 app.UseForwardedHeaders(new ForwardedHeadersOptions
 {
     ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
+});
+
+// Browsers post numbers with a decimal point, so never parse them with the server's own culture.
+app.UseRequestLocalization(new RequestLocalizationOptions
+{
+    DefaultRequestCulture = new RequestCulture(CultureInfo.InvariantCulture),
+    SupportedCultures = [CultureInfo.InvariantCulture],
+    SupportedUICultures = [CultureInfo.InvariantCulture],
+    RequestCultureProviders = []
 });
 
 if (!app.Environment.IsDevelopment())
@@ -171,9 +231,12 @@ app.Use(async (context, next) =>
             "https://meet.jit.si " +
             "https://*.jit.si " +
             "https://*.jitsi.net " +
-            "https://*.8x8.vc; " +
+            "https://*.8x8.vc;";
 
-            "upgrade-insecure-requests;";
+        if (context.Request.IsHttps)
+        {
+            csp += " upgrade-insecure-requests;";
+        }
 
         context.Response.Headers["Content-Security-Policy"] = csp;
         context.Response.Headers["X-Content-Type-Options"] = "nosniff";
@@ -188,15 +251,6 @@ app.Use(async (context, next) =>
             "display-capture=(self \"https://meet.jit.si\" \"https://*.jit.si\")";
 
         context.Response.Headers["X-Permitted-Cross-Domain-Policies"] = "none";
-
-        if (context.Request.IsHttps)
-        {
-            string hstsValue = app.Environment.IsDevelopment()
-                ? "max-age=86400"
-                : "max-age=31536000; includeSubDomains";
-
-            context.Response.Headers["Strict-Transport-Security"] = hstsValue;
-        }
 
         string requestPath = context.Request.Path.Value ?? string.Empty;
         bool isStaticFile = System.IO.Path.HasExtension(requestPath);
@@ -243,11 +297,14 @@ app.UseStaticFiles(new StaticFileOptions
 });
 
 app.UseRouting();
+app.UseHttpLogging();
 
 app.UseSession();
 
 app.UseAuthentication();
 app.UseAuthorization();
+
+app.MapHealthChecks("/health").ShortCircuit();
 
 app.MapControllerRoute(
     name: "default",

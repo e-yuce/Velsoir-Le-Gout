@@ -1,5 +1,6 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
+using System.Security.Cryptography;
 
 namespace Project.Models;
 
@@ -9,6 +10,13 @@ public partial class Order
 
     public int UserId { get; set; }
 
+    public int CatererProfileId { get; set; }
+
+    // Part of the video room name, so it has to be unguessable.
+    public string RoomToken { get; set; } = RandomNumberGenerator.GetHexString(24, lowercase: true);
+
+    public virtual CatererProfile CatererProfile { get; set; } = null!;
+
     public decimal TotalPrice { get; set; }
 
     public string OrderStatus { get; set; } = null!;
@@ -16,8 +24,6 @@ public partial class Order
     public string PaymentStatus { get; set; } = null!;
 
     public string? PaymentMethod { get; set; }
-
-    public string? CardLastFour { get; set; }
 
     public DateTime CreatedAt { get; set; }
 

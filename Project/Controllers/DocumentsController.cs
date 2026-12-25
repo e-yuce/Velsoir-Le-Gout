@@ -91,6 +91,7 @@ namespace Project.Controllers
         {
             return _context.Orders
                 .Include(o => o.User)
+                .Include(o => o.CatererProfile)
                 .Include(o => o.OrderItems)
                     .ThenInclude(oi => oi.OrderItemCustomizations)
                 .Include(o => o.OrderItems)
@@ -119,10 +120,7 @@ namespace Project.Controllers
 
             if (User.IsInRole("Caterer"))
             {
-                return order.OrderItems.Any(item =>
-                    item.MenuItem != null &&
-                    item.MenuItem.CatererProfile != null &&
-                    item.MenuItem.CatererProfile.UserId == currentUserId.Value);
+                return order.CatererProfile.UserId == currentUserId.Value;
             }
 
             return false;

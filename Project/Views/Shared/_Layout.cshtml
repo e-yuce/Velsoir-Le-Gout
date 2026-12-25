@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
@@ -7,11 +7,7 @@
 
     <title>@ViewData["Title"] - Velsoir Le Goût</title>
 
-    <link rel="stylesheet" href="~/theme/vendor/bootstrap/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/theme/assets/css/fontawesome.css" />
-    <link rel="stylesheet" href="~/theme/assets/css/animated.css" />
-    <link rel="stylesheet" href="~/theme/assets/css/owl.css" />
-    <link rel="stylesheet" href="~/theme/assets/css/templatemo-plot-listing.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
 
     <style>
         * {
@@ -124,7 +120,11 @@
             padding: 0;
         }
 
-        .velsoir-nav-links a {
+        .velsoir-nav-links a,
+        .velsoir-nav-links button {
+            background: transparent;
+            border: 0;
+            cursor: pointer;
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -140,7 +140,8 @@
             white-space: nowrap;
         }
 
-        .velsoir-nav-links a:hover {
+        .velsoir-nav-links a:hover,
+        .velsoir-nav-links button:hover {
             background: #fff8ec;
             color: #c8a96a !important;
         }
@@ -226,7 +227,8 @@
                 gap: 6px;
             }
 
-            .velsoir-nav-links a {
+            .velsoir-nav-links a,
+            .velsoir-nav-links button {
                 font-size: 13px;
                 padding: 8px 10px;
             }
@@ -245,8 +247,7 @@
                     <div class="velsoir-brand-logo-wrap">
                         <img src="~/images/logo_amblem.png"
                              alt="Velsoir Le Goût"
-                             class="velsoir-brand-logo"
-                             onerror="this.src='/logo_amblem.png';" />
+                             class="velsoir-brand-logo" />
                     </div>
 
                     <div class="velsoir-brand-text">
@@ -261,8 +262,7 @@
                     <div class="velsoir-brand-logo-wrap">
                         <img src="~/images/logo_amblem.png"
                              alt="Velsoir Le Goût"
-                             class="velsoir-brand-logo"
-                             onerror="this.src='/logo_amblem.png';" />
+                             class="velsoir-brand-logo" />
                     </div>
 
                     <div class="velsoir-brand-text">
@@ -332,6 +332,10 @@
                         </li>
 
                         <li>
+                            <a asp-controller="Admin" asp-action="Caterers">Caterers</a>
+                        </li>
+
+                        <li>
                             <a asp-controller="Admin" asp-action="Menus">Manage Menus</a>
                         </li>
 
@@ -341,7 +345,9 @@
                     }
 
                     <li>
-                        <a asp-controller="Account" asp-action="Logout" class="logout-link">Logout</a>
+                        <form asp-controller="Account" asp-action="Logout" method="post" class="m-0">
+                            <button type="submit" class="logout-link">Logout</button>
+                        </form>
                     </li>
                 }
                 else
@@ -380,12 +386,8 @@
     </div>
 </footer>
 
-<script src="~/theme/vendor/jquery/jquery.min.js"></script>
-<script src="~/theme/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
-<script src="~/theme/assets/js/owl-carousel.js"></script>
-<script src="~/theme/assets/js/animation.js"></script>
-<script src="~/theme/assets/js/imagesloaded.js"></script>
-<script src="~/theme/assets/js/custom.js"></script>
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
 
 @await RenderSectionAsync("Scripts", required: false)
 

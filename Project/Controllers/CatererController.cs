@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Project.Models;
+using Project.Services;
 using Project.ViewModels;
 
 namespace Project.Controllers
@@ -26,6 +27,8 @@ namespace Project.Controllers
                 return RedirectToAction("Login", "Account");
             }
 
+            ViewBag.IsApproved = catererProfile.IsApproved;
+
             ViewBag.TotalMenus = _context.MenuItems
                 .Count(m => m.CatererProfileId == catererProfile.CatererProfileId);
 
@@ -40,15 +43,12 @@ namespace Project.Controllers
             ViewBag.RatingCount = _context.Ratings
                 .Count(r => r.CatererProfileId == catererProfile.CatererProfileId);
 
-            ViewBag.TotalReceivedOrders = _context.OrderItems
-                .Include(oi => oi.MenuItem)
-                .Count(oi => oi.MenuItem.CatererProfileId == catererProfile.CatererProfileId);
+            ViewBag.TotalReceivedOrders = _context.Orders
+                .Count(o => o.CatererProfileId == catererProfile.CatererProfileId);
 
-            ViewBag.TotalRevenue = _context.OrderItems
-                .Include(oi => oi.MenuItem)
-                .Where(oi => oi.MenuItem.CatererProfileId == catererProfile.CatererProfileId)
-                .Select(oi => (decimal?)oi.Subtotal)
-                .Sum() ?? 0;
+            ViewBag.TotalRevenue = _context.Orders
+                .Where(o => o.CatererProfileId == catererProfile.CatererProfileId)
+                .Sum(o => (decimal?)o.TotalPrice) ?? 0;
 
             return View();
         }
@@ -158,7 +158,7 @@ namespace Project.Controllers
                 MinimumOrderQuantity = model.MinimumOrderQuantity,
                 ImagePath = imagePath,
                 IsAvailable = model.IsAvailable,
-                CreatedAt = DateTime.Now
+                CreatedAt = DateTime.UtcNow
             };
 
             _context.MenuItems.Add(menuItem);
@@ -225,7 +225,7 @@ namespace Project.Controllers
             menuItem.BasePrice = model.BasePrice;
             menuItem.MinimumOrderQuantity = model.MinimumOrderQuantity;
             menuItem.IsAvailable = model.IsAvailable;
-            menuItem.UpdatedAt = DateTime.Now;
+            menuItem.UpdatedAt = DateTime.UtcNow;
             menuItem.ImagePath = GetCatererProfileImageOrDefault(catererProfile);
 
             await _context.SaveChangesAsync();
@@ -246,7 +246,7 @@ namespace Project.Controllers
             }
 
             menuItem.IsAvailable = false;
-            menuItem.UpdatedAt = DateTime.Now;
+            menuItem.UpdatedAt = DateTime.UtcNow;
 
             await _context.SaveChangesAsync();
 
@@ -287,7 +287,8 @@ namespace Project.Controllers
             string selectionType,
             bool isRequired,
             int minSelection,
-            int maxSelection)
+            int maxSelection,
+            bool appliesToAllGuests)
         {
             var menuItem = GetOwnedMenuItem(menuItemId);
 
@@ -296,36 +297,10 @@ namespace Project.Controllers
                 return NotFound();
             }
 
-            if (string.IsNullOrWhiteSpace(groupName))
+            if (MenuRules.CheckGroupName(groupName) is { } groupProblem)
             {
-                TempData["ErrorMessage"] = "Group name is required.";
+                TempData["ErrorMessage"] = groupProblem;
                 return RedirectToAction("ManageCustomizations", new { id = menuItemId });
-            }
-
-            if (selectionType != "Single" && selectionType != "Multiple")
-            {
-                selectionType = "Single";
-            }
-
-            if (selectionType == "Single")
-            {
-                minSelection = isRequired ? 1 : 0;
-                maxSelection = 1;
-            }
-
-            if (minSelection < 0)
-            {
-                minSelection = 0;
-            }
-
-            if (maxSelection < 1)
-            {
-                maxSelection = 1;
-            }
-
-            if (minSelection > maxSelection)
-            {
-                minSelection = maxSelection;
             }
 
             int currentMaxOrder = _context.CustomizationGroups
@@ -333,16 +308,9 @@ namespace Project.Controllers
                 .Select(g => (int?)g.DisplayOrder)
                 .Max() ?? 0;
 
-            var group = new CustomizationGroup
-            {
-                MenuItemId = menuItemId,
-                GroupName = groupName.Trim(),
-                SelectionType = selectionType,
-                IsRequired = isRequired,
-                MinSelection = minSelection,
-                MaxSelection = maxSelection,
-                DisplayOrder = currentMaxOrder + 1
-            };
+            var group = MenuRules.NewGroup(
+                menuItemId, groupName, selectionType, isRequired,
+                minSelection, maxSelection, appliesToAllGuests, currentMaxOrder + 1);
 
             _context.CustomizationGroups.Add(group);
             await _context.SaveChangesAsync();
@@ -370,9 +338,9 @@ namespace Project.Controllers
                 return NotFound();
             }
 
-            if (string.IsNullOrWhiteSpace(optionName))
+            if (MenuRules.CheckOption(optionName, priceChange) is { } optionProblem)
             {
-                TempData["ErrorMessage"] = "Option name is required.";
+                TempData["ErrorMessage"] = optionProblem;
                 return RedirectToAction("ManageCustomizations", new { id = menuItemId });
             }
 
@@ -522,7 +490,7 @@ namespace Project.Controllers
         private static string GetCatererProfileImageOrDefault(CatererProfile catererProfile)
         {
             return string.IsNullOrWhiteSpace(catererProfile.ProfileImagePath)
-                ? "/theme/assets/images/listing-01.jpg"
+                ? "/images/no-photo.svg"
                 : catererProfile.ProfileImagePath;
         }
     }

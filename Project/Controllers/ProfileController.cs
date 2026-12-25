@@ -139,8 +139,8 @@ namespace Project.Controllers
                     BrandName = user.FullName,
                     Description = "New catering partner",
                     Address = null,
-                    IsApproved = true,
-                    ProfileImagePath = "/theme/assets/images/listing-01.jpg"
+                    IsApproved = false,
+                    ProfileImagePath = "/images/no-photo.svg"
                 };
 
                 _context.CatererProfiles.Add(catererProfile);
@@ -189,8 +189,8 @@ namespace Project.Controllers
                 {
                     UserId = user.UserId,
                     BrandName = model.BrandName,
-                    IsApproved = true,
-                    ProfileImagePath = "/theme/assets/images/listing-01.jpg"
+                    IsApproved = false,
+                    ProfileImagePath = "/images/no-photo.svg"
                 };
 
                 _context.CatererProfiles.Add(catererProfile);
@@ -200,9 +200,11 @@ namespace Project.Controllers
             model.GoogleMapsApiKey = _configuration["GoogleMaps:ApiKey"] ?? string.Empty;
             model.ProfileImagePath = catererProfile.ProfileImagePath;
 
-            if (!IsValidImageFile(model.ProfileImageFile))
+            var photo = model.ProfileImageFile is { Length: > 0 } ? model.ProfileImageFile : null;
+
+            if (photo != null && !await ImageUploads.IsImageAsync(photo))
             {
-                ModelState.AddModelError("ProfileImageFile", "Profile image must be .jpg, .jpeg, .png, or .webp and maximum 5 MB.");
+                ModelState.AddModelError("ProfileImageFile", ImageUploads.Rule);
             }
 
             if (!ModelState.IsValid)
@@ -219,11 +221,9 @@ namespace Project.Controllers
             catererProfile.Latitude = model.Latitude;
             catererProfile.Longitude = model.Longitude;
 
-            string profileImagePath = await SaveCatererProfileImageAsync(
-                model.ProfileImageFile,
-                catererProfile.ProfileImagePath,
-                user.UserId
-            );
+            string profileImagePath = photo != null
+                ? await ImageUploads.SaveAsync(photo, _environment.WebRootPath, "caterers/profile")
+                : catererProfile.ProfileImagePath ?? "/images/no-photo.svg";
 
             catererProfile.ProfileImagePath = profileImagePath;
 
@@ -234,7 +234,7 @@ namespace Project.Controllers
             foreach (var menu in catererMenus)
             {
                 menu.ImagePath = profileImagePath;
-                menu.UpdatedAt = DateTime.Now;
+                menu.UpdatedAt = DateTime.UtcNow;
             }
 
             await _context.SaveChangesAsync();
@@ -260,61 +260,6 @@ namespace Project.Controllers
             }
 
             return await _context.Users.FirstOrDefaultAsync(u => u.UserId == userId);
-        }
-
-        private bool IsValidImageFile(IFormFile? imageFile)
-        {
-            if (imageFile == null || imageFile.Length == 0)
-            {
-                return true;
-            }
-
-            if (imageFile.Length > 5 * 1024 * 1024)
-            {
-                return false;
-            }
-
-            string[] allowedExtensions = { ".jpg", ".jpeg", ".png", ".webp" };
-            string extension = Path.GetExtension(imageFile.FileName).ToLowerInvariant();
-
-            return allowedExtensions.Contains(extension);
-        }
-
-        private async Task<string> SaveCatererProfileImageAsync(
-            IFormFile? imageFile,
-            string? existingImagePath,
-            int userId)
-        {
-            if (imageFile == null || imageFile.Length == 0)
-            {
-                return string.IsNullOrWhiteSpace(existingImagePath)
-                    ? "/theme/assets/images/listing-01.jpg"
-                    : existingImagePath;
-            }
-
-            string extension = Path.GetExtension(imageFile.FileName).ToLowerInvariant();
-
-            string uploadsFolder = Path.Combine(
-                _environment.WebRootPath,
-                "uploads",
-                "caterers",
-                "profile"
-            );
-
-            if (!Directory.Exists(uploadsFolder))
-            {
-                Directory.CreateDirectory(uploadsFolder);
-            }
-
-            string fileName = $"caterer-{userId}-{Guid.NewGuid():N}{extension}";
-            string filePath = Path.Combine(uploadsFolder, fileName);
-
-            using (var stream = new FileStream(filePath, FileMode.Create))
-            {
-                await imageFile.CopyToAsync(stream);
-            }
-
-            return $"/uploads/caterers/profile/{fileName}";
         }
     }
 }

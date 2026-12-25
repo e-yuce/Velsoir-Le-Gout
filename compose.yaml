@@ -1,0 +1,44 @@
+# A local demo: docker compose up --build, then open http://localhost:8080
+# The passwords are public, so only this computer can reach the site and nothing outside can reach the database.
+name: velsoir
+
+services:
+  web:
+    build: .
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      DemoDatabase: "true"
+      ConnectionStrings__DefaultConnection: "Server=db;Database=VelsoirLeGout;User Id=sa;Password=${DB_PASSWORD:-Local-Demo-0nly};TrustServerCertificate=True"
+      Logging__Console__FormatterName: json
+    volumes:
+      - uploads:/app/wwwroot/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      # The image has no curl.
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /health HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q Healthy <&3"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+
+  db:
+    image: mcr.microsoft.com/mssql/server:2025-latest
+    platform: linux/amd64
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Express
+      MSSQL_SA_PASSWORD: "${DB_PASSWORD:-Local-Demo-0nly}"
+    volumes:
+      - database:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -b -Q 'SELECT 1'"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  database:
+  uploads:

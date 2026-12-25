@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 namespace Project.Models;
@@ -26,6 +26,8 @@ public partial class CatererProfile
     public virtual ICollection<CatererNotification> CatererNotifications { get; set; } = new List<CatererNotification>();
 
     public virtual ICollection<MenuItem> MenuItems { get; set; } = new List<MenuItem>();
+
+    public virtual ICollection<Order> Orders { get; set; } = new List<Order>();
 
     public virtual ICollection<Rating> Ratings { get; set; } = new List<Rating>();
 

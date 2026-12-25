@@ -56,9 +56,7 @@ namespace Project.Controllers
                 .Include(o => o.OrderItems)
                     .ThenInclude(oi => oi.MenuItem)
                         .ThenInclude(mi => mi.CatererProfile)
-                .Where(o => o.OrderItems.Any(oi =>
-                    oi.MenuItem != null &&
-                    oi.MenuItem.CatererProfileId == catererProfile.CatererProfileId))
+                .Where(o => o.CatererProfileId == catererProfile.CatererProfileId)
                 .OrderByDescending(o => o.CreatedAt)
                 .ToListAsync();
 

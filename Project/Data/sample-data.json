@@ -1,0 +1,774 @@
+{
+  "caterers": [
+    {
+      "brand": "Azure Plate Company",
+      "email": "azureplate@velsoir.com",
+      "phone": "05000000001",
+      "description": "Mediterranean-inspired catering with coastal refinement, polished service, and elegant event packages.",
+      "address": "Hacı Bayram Mahallesi, Altındağ, Ankara, Türkiye",
+      "latitude": 39.9411,
+      "longitude": 32.8602,
+      "logo": "/uploads/caterers/azure-plate-company.png",
+      "package": {
+        "name": "Azure Mediterranean Event Package",
+        "description": "A refined Mediterranean event package with coastal starters, elegant mains, fresh sides, dessert, drinks, and polished service.",
+        "pricePerGuest": 1050,
+        "minimumGuests": 20,
+        "starters": [
+          { "name": "Aegean Artichoke Tartlets", "price": 0 },
+          { "name": "Sun-Dried Tomato Labneh Cups", "price": 55 },
+          { "name": "Charred Aubergine Caviar Crostini", "price": 80 }
+        ],
+        "mains": [
+          { "name": "Lemon Oregano Chicken Souvlaki", "price": 0 },
+          { "name": "Sea Bass with Caper Olive Relish", "price": 210 },
+          { "name": "Rosemary Lamb Kofta Skewers", "price": 165 }
+        ],
+        "sides": [
+          { "name": "Olive Oil Baby Potatoes", "price": 0 },
+          { "name": "Herbed Bulgur with Pomegranate", "price": 45 },
+          { "name": "Zucchini Ribbon Salad", "price": 65 }
+        ],
+        "desserts": [
+          { "name": "Orange Blossom Revani Squares", "price": 0 },
+          { "name": "Fig Mascarpone Tartlets", "price": 70 },
+          { "name": "Almond Semolina Petit Cakes", "price": 60 }
+        ],
+        "drinks": [
+          {
+            "name": "AZURE COASTAL DRINKS PACKAGE A",
+            "price": 430,
+            "description": "Cucumber mint lemonade on arrival\nTwo glasses of chilled white or rosé per guest\nSparkling citrus toast service\nInc. service, chilling, glassware handling and disposal of empties"
+          },
+          {
+            "name": "AZURE AEGEAN DRINKS PACKAGE B",
+            "price": 459,
+            "description": "Pomegranate spritz on arrival\nTwo glasses of selected Mediterranean white or red wine per guest\nOrange blossom fizz for toast\nInc. service, chilling, glassware handling and disposal of empties"
+          }
+        ],
+        "services": [
+          { "name": "Azure Coastal Buffet", "price": 0 },
+          { "name": "Azure Mezze Table Service", "price": 180 },
+          { "name": "Azure Terrace Plated Service", "price": 280 }
+        ]
+      },
+      "reviews": [
+        { "by": "Charlotte Wellington", "menu": 5, "caterer": 5, "comment": "The service was exquisite; the lemon oregano chicken and Aegean artichoke tartlets gave the evening a thoroughly distinguished character." },
+        { "by": "Sebastian Harrington", "menu": 5, "caterer": 5, "comment": "We found the lemon oregano chicken and Aegean artichoke tartlets splendid, and the presentation was worthy of a private club dining room." },
+        { "by": "Victoria Beaumont", "menu": 5, "caterer": 5, "comment": "The staff moved with calm assurance, and the lemon oregano chicken and Aegean artichoke tartlets was impeccably composed from first plate to final service." },
+        { "by": "Theodore Cavendish", "menu": 5, "caterer": 5, "comment": "A very refined experience; the lemon oregano chicken and Aegean artichoke tartlets felt beautifully measured and entirely suited to an elegant gathering." },
+        { "by": "Isabella Fairfax", "menu": 5, "caterer": 5, "comment": "The menu was delivered with admirable poise. In particular, the lemon oregano chicken and Aegean artichoke tartlets was quietly magnificent." },
+        { "by": "Edward Montgomery", "menu": 5, "caterer": 5, "comment": "Every detail felt deliberate. The lemon oregano chicken and Aegean artichoke tartlets was polished to a rare standard, and our guests spoke of it long after dinner." },
+        { "by": "Genevieve Whitmore", "menu": 4, "caterer": 5, "comment": "The catering carried a contemporary aristocratic charm; the lemon oregano chicken and Aegean artichoke tartlets was graceful." },
+        { "by": "Frederick Pembroke", "menu": 5, "caterer": 5, "comment": "A polished and dependable service. The lemon oregano chicken and Aegean artichoke tartlets arrived distinguished, beautifully timed, and gracefully presented." },
+        { "by": "Arabella Ellington", "menu": 5, "caterer": 4, "comment": "The event felt elevated without being ostentatious. The lemon oregano chicken and Aegean artichoke tartlets was exceptionally refined." },
+        { "by": "Julian Ashbourne", "menu": 5, "caterer": 5, "comment": "An excellent performance from kitchen to service floor; the lemon oregano chicken and Aegean artichoke tartlets was wonderfully balanced." }
+      ]
+    },
+    {
+      "brand": "Bosphorus Table",
+      "email": "bosphorus@velsoir.com",
+      "phone": "05000000002",
+      "description": "Seafood-focused reception catering with refined table service and sophisticated Turkish hospitality.",
+      "address": "Tunalı Hilmi Caddesi, Çankaya, Ankara, Türkiye",
+      "latitude": 39.9086,
+      "longitude": 32.8597,
+      "logo": "/uploads/caterers/bosphorus-table.png",
+      "package": {
+        "name": "Bosphorus Seafood Reception Package",
+        "description": "A seafood-focused reception package for elegant events with fresh starters, premium seafood mains, drinks, and formal service.",
+        "pricePerGuest": 1650,
+        "minimumGuests": 25,
+        "starters": [
+          { "name": "Chilled Shrimp Cucumber Cups", "price": 0 },
+          { "name": "Smoked Mackerel Rye Bites", "price": 75 },
+          { "name": "Crab Dill Mini Tartlets", "price": 130 }
+        ],
+        "mains": [
+          { "name": "Black Sea Salmon Fillet", "price": 0 },
+          { "name": "Saffron Mussel Pilaf Bowls", "price": 170 },
+          { "name": "Lobster Butter Sea Bass", "price": 340 }
+        ],
+        "sides": [
+          { "name": "Fennel Citrus Salad", "price": 0 },
+          { "name": "Sesame Green Beans", "price": 55 },
+          { "name": "Lemon Herb Couscous", "price": 65 }
+        ],
+        "desserts": [
+          { "name": "Sea Salt Caramel Eclairs", "price": 0 },
+          { "name": "Lemon Posset Cups", "price": 70 },
+          { "name": "Pistachio Rose Meringues", "price": 90 }
+        ],
+        "drinks": [
+          {
+            "name": "BOSPHORUS MARINE DRINKS PACKAGE A",
+            "price": 470,
+            "description": "Elderflower tonic on arrival\nTwo glasses of crisp white wine per guest\nSparkling mineral toast service\nInc. service, chilling, glassware handling and disposal of empties"
+          },
+          {
+            "name": "BOSPHORUS SEAFOOD PAIRING PACKAGE B",
+            "price": 519,
+            "description": "Citrus marine mocktail on arrival\nTwo glasses of seafood-paired white or rosé per guest\nFizz for toast\nInc. service, chilling, glassware handling and disposal of empties"
+          }
+        ],
+        "services": [
+          { "name": "Bosphorus Pier Buffet", "price": 0 },
+          { "name": "Bosphorus Yacht Canape Pass", "price": 220 },
+          { "name": "Bosphorus Silver Plated Service", "price": 320 }
+        ]
+      },
+      "reviews": [
+        { "by": "Sebastian Harrington", "menu": 5, "caterer": 5, "comment": "The service was splendid; the black sea salmon and chilled shrimp cups gave the evening a thoroughly distinguished character." },
+        { "by": "Victoria Beaumont", "menu": 5, "caterer": 5, "comment": "We found the black sea salmon and chilled shrimp cups impeccably composed, and the presentation was worthy of a private club dining room." },
+        { "by": "Theodore Cavendish", "menu": 5, "caterer": 5, "comment": "The staff moved with calm assurance, and the black sea salmon and chilled shrimp cups was beautifully measured from first plate to final service." },
+        { "by": "Isabella Fairfax", "menu": 5, "caterer": 5, "comment": "A very refined experience; the black sea salmon and chilled shrimp cups felt quietly magnificent and entirely suited to an elegant gathering." },
+        { "by": "Edward Montgomery", "menu": 5, "caterer": 5, "comment": "The menu was delivered with admirable poise. In particular, the black sea salmon and chilled shrimp cups was polished to a rare standard." },
+        { "by": "Genevieve Whitmore", "menu": 4, "caterer": 5, "comment": "Every detail felt deliberate. The black sea salmon and chilled shrimp cups was graceful, and our guests spoke of it long after dinner." },
+        { "by": "Frederick Pembroke", "menu": 5, "caterer": 5, "comment": "The catering carried a contemporary aristocratic charm; the black sea salmon and chilled shrimp cups was distinguished." },
+        { "by": "Arabella Ellington", "menu": 5, "caterer": 4, "comment": "A polished and dependable service. The black sea salmon and chilled shrimp cups arrived exceptionally refined, beautifully timed, and gracefully presented." },
+        { "by": "Julian Ashbourne", "menu": 5, "caterer": 5, "comment": "The event felt elevated without being ostentatious. The black sea salmon and chilled shrimp cups was wonderfully balanced." },
+        { "by": "Cecilia Wellington", "menu": 5, "caterer": 5, "comment": "An excellent performance from kitchen to service floor; the black sea salmon and chilled shrimp cups was memorable." },
+        { "by": "Augustus Harrington", "menu": 5, "caterer": 5, "comment": "The company produced a remarkably composed service, with the black sea salmon and chilled shrimp cups proving elegant beyond expectation." }
+      ]
+    },
+    {
+      "brand": "Etoile Events Catering",
+      "email": "etoile@velsoir.com",
+      "phone": "05000000003",
+      "description": "Parisian-style event catering for cocktail receptions, launches, and elegant evening gatherings.",
+      "address": "Eryaman Mahallesi, Etimesgut, Ankara, Türkiye",
+      "latitude": 39.9716,
+      "longitude": 32.6317,
+      "logo": "/uploads/caterers/etoile-events-catering.png",
+      "package": {
+        "name": "Etoile Cocktail Reception Package",
+        "description": "A Parisian cocktail reception package with refined bites, elegant mains, sides, desserts, drinks, and reception service.",
+        "pricePerGuest": 1100,
+        "minimumGuests": 20,
+        "starters": [
+          { "name": "Goat Cheese Chive Profiteroles", "price": 0 },
+          { "name": "Duck Rillette Brioche Coins", "price": 115 },
+          { "name": "Pear Walnut Endive Boats", "price": 65 }
+        ],
+        "mains": [
+          { "name": "Mini Beef Bourguignon Cups", "price": 0 },
+          { "name": "Truffle Chicken Vol-au-Vent", "price": 155 },
+          { "name": "Seared Tuna Sesame Bites", "price": 220 }
+        ],
+        "sides": [
+          { "name": "Parmesan Polenta Cubes", "price": 0 },
+          { "name": "Asparagus Almond Spears", "price": 70 },
+          { "name": "Rosemary Potato Galettes", "price": 55 }
+        ],
+        "desserts": [
+          { "name": "Raspberry Opera Petit Fours", "price": 0 },
+          { "name": "Champagne Grape Panna Cotta", "price": 95 },
+          { "name": "Hazelnut Paris-Brest Bites", "price": 85 }
+        ],
+        "drinks": [
+          {
+            "name": "ETOILE PARISIAN DRINKS PACKAGE A",
+            "price": 455,
+            "description": "Lavender citrus cooler on arrival\nTwo glasses of French-style white or red wine per guest\nSparkling toast pour\nInc. service, chilling, glassware handling and disposal of empties"
+          },
+          {
+            "name": "ETOILE SIGNATURE COCKTAIL PACKAGE B",
+            "price": 530,
+            "description": "French orchard cocktail on arrival\nTwo glasses of red or white wine per guest\nChampagne-style fizz for toast\nInc. service, chilling, glassware handling and disposal of empties"
+          }
+        ],
+        "services": [
+          { "name": "Etoile Standing Reception", "price": 0 },
+          { "name": "Etoile Passed Canape Service", "price": 210 },
+          { "name": "Etoile Salon Presentation", "price": 300 }
+        ]
+      },
+      "reviews": [
+        { "by": "Victoria Beaumont", "menu": 5, "caterer": 5, "comment": "The service was impeccably composed; the truffle chicken vol-au-vent and raspberry opera petit fours gave the evening a thoroughly distinguished character." },
+        { "by": "Theodore Cavendish", "menu": 5, "caterer": 5, "comment": "We found the truffle chicken vol-au-vent and raspberry opera petit fours beautifully measured, and the presentation was worthy of a private club dining room." },
+        { "by": "Isabella Fairfax", "menu": 5, "caterer": 5, "comment": "The staff moved with calm assurance, and the truffle chicken vol-au-vent and raspberry opera petit fours was quietly magnificent from first plate to final service." },
+        { "by": "Edward Montgomery", "menu": 5, "caterer": 5, "comment": "A very refined experience; the truffle chicken vol-au-vent and raspberry opera petit fours felt polished to a rare standard and entirely suited to an elegant gathering." },
+        { "by": "Genevieve Whitmore", "menu": 4, "caterer": 5, "comment": "The menu was delivered with admirable poise. In particular, the truffle chicken vol-au-vent and raspberry opera petit fours was graceful." },
+        { "by": "Frederick Pembroke", "menu": 5, "caterer": 5, "comment": "Every detail felt deliberate. The truffle chicken vol-au-vent and raspberry opera petit fours was distinguished, and our guests spoke of it long after dinner." },
+        { "by": "Arabella Ellington", "menu": 5, "caterer": 4, "comment": "The catering carried a contemporary aristocratic charm; the truffle chicken vol-au-vent and raspberry opera petit fours was exceptionally refined." },
+        { "by": "Julian Ashbourne", "menu": 5, "caterer": 5, "comment": "A polished and dependable service. The truffle chicken vol-au-vent and raspberry opera petit fours arrived wonderfully balanced, beautifully timed, and gracefully presented." },
+        { "by": "Cecilia Wellington", "menu": 5, "caterer": 5, "comment": "The event felt elevated without being ostentatious. The truffle chicken vol-au-vent and raspberry opera petit fours was memorable." },
+        { "by": "Augustus Harrington", "menu": 5, "caterer": 5, "comment": "An excellent performance from kitchen to service floor; the truffle chicken vol-au-vent and raspberry opera petit fours was elegant beyond expectation." },
+        { "by": "Eleanor Beaumont", "menu": 5, "caterer": 5, "comment": "The company produced a remarkably composed service, with the truffle chicken vol-au-vent and raspberry opera petit fours proving superbly curated." },
+        { "by": "Lucian Cavendish", "menu": 4, "caterer": 5, "comment": "Our guests were genuinely pleased; the truffle chicken vol-au-vent and raspberry opera petit fours was rather faultless and the service beautifully disciplined." }
+      ]
+    },
+    {
+      "brand": "Golden Apron Events",
+      "email": "goldenapron@velsoir.com",
+      "phone": "05000000004",
+      "description": "Warm but premium catering for family celebrations, refined buffets, and polished social events.",
+      "address": "Kalaba Mahallesi, Keçiören, Ankara, Türkiye",
+      "latitude": 39.9816,
+      "longitude": 32.8663,
+      "logo": "/uploads/caterers/golden-apron-events.png",
+      "package": {
+        "name": "Golden Apron Family Celebration Buffet",
+        "description": "A warm yet premium celebration buffet with family-style dishes, elegant sides, desserts, drinks, and buffet service.",
+        "pricePerGuest": 950,
+        "minimumGuests": 20,
+        "starters": [
+          { "name": "Roasted Pepper Feta Pinwheels", "price": 0 },
+          { "name": "Mini Spinach Borek Parcels", "price": 55 },
+          { "name": "Honey Mustard Chicken Skewers", "price": 90 }
+        ],
+        "mains": [
+          { "name": "Apricot Glazed Roast Turkey", "price": 0 },
+          { "name": "Braised Beef with Garden Herbs", "price": 170 },
+          { "name": "Creamy Mushroom Chicken Bake", "price": 120 }
+        ],
+        "sides": [
+          { "name": "Buttered Sweet Corn Salad", "price": 0 },
+          { "name": "Garlic Herb Roast Potatoes", "price": 45 },
+          { "name": "Warm Couscous Vegetable Bowl", "price": 55 }
+        ],
+        "desserts": [
+          { "name": "Caramel Apple Crumble Cups", "price": 0 },
+          { "name": "Vanilla Custard Berry Pots", "price": 65 },
+          { "name": "Cinnamon Walnut Cake Slices", "price": 55 }
+        ],
+        "drinks": [
+          {
+            "name": "GOLDEN FAMILY DRINKS PACKAGE A",
+            "price": 399,
+            "description": "Homemade berry iced tea on arrival\nTwo glasses of house red or white wine per guest\nGentle sparkling toast service\nInc. service, chilling, glassware handling and disposal of empties"
+          },
+          {
+            "name": "GOLDEN CELEBRATION DRINKS PACKAGE B",
+            "price": 435,
+            "description": "Apple mint cooler on arrival\nTwo glasses of selected red or white wine per guest\nFamily celebration fizz for toast\nInc. service, chilling, glassware handling and disposal of empties"
+          }
+        ],
+        "services": [
+          { "name": "Golden Family Buffet", "price": 0 },
+          { "name": "Golden Warm Tray Service", "price": 130 },
+          { "name": "Golden Celebration Table Setup", "price": 220 }
+        ]
+      },
+      "reviews": [
+        { "by": "Theodore Cavendish", "menu": 5, "caterer": 5, "comment": "The service was beautifully measured; the apricot glazed roast turkey and caramel apple crumble cups gave the evening a thoroughly distinguished character." },
+        { "by": "Isabella Fairfax", "menu": 5, "caterer": 5, "comment": "We found the apricot glazed roast turkey and caramel apple crumble cups quietly magnificent, and the presentation was worthy of a private club dining room." },
+        { "by": "Edward Montgomery", "menu": 5, "caterer": 5, "comment": "The staff moved with calm assurance, and the apricot glazed roast turkey and caramel apple crumble cups was polished to a rare standard from first plate to final service." },
+        { "by": "Genevieve Whitmore", "menu": 4, "caterer": 5, "comment": "A very refined experience; the apricot glazed roast turkey and caramel apple crumble cups felt graceful and entirely suited to an elegant gathering." },
+        { "by": "Frederick Pembroke", "menu": 5, "caterer": 5, "comment": "The menu was delivered with admirable poise. In particular, the apricot glazed roast turkey and caramel apple crumble cups was distinguished." },
+        { "by": "Arabella Ellington", "menu": 5, "caterer": 4, "comment": "Every detail felt deliberate. The apricot glazed roast turkey and caramel apple crumble cups was exceptionally refined, and our guests spoke of it long after dinner." },
+        { "by": "Julian Ashbourne", "menu": 5, "caterer": 5, "comment": "The catering carried a contemporary aristocratic charm; the apricot glazed roast turkey and caramel apple crumble cups was wonderfully balanced." },
+        { "by": "Cecilia Wellington", "menu": 5, "caterer": 5, "comment": "A polished and dependable service. The apricot glazed roast turkey and caramel apple crumble cups arrived memorable, beautifully timed, and gracefully presented." },
+        { "by": "Augustus Harrington", "menu": 5, "caterer": 5, "comment": "The event felt elevated without being ostentatious. The apricot glazed roast turkey and caramel apple crumble cups was elegant beyond expectation." },
+        { "by": "Eleanor Beaumont", "menu": 5, "caterer": 5, "comment": "An excellent performance from kitchen to service floor; the apricot glazed roast turkey and caramel apple crumble cups was superbly curated." },
+        { "by": "Lucian Cavendish", "menu": 4, "caterer": 5, "comment": "The company produced a remarkably composed service, with the apricot glazed roast turkey and caramel apple crumble cups proving rather faultless." },
+        { "by": "Seraphina Fairfax", "menu": 5, "caterer": 5, "comment": "Our guests were genuinely pleased; the apricot glazed roast turkey and caramel apple crumble cups was admirably precise and the service beautifully disciplined." },
+        { "by": "Benedict Montgomery", "menu": 5, "caterer": 5, "comment": "The entire arrangement was tasteful, assured, and calm. The apricot glazed roast turkey and caramel apple crumble cups was luxurious without excess." }
+      ]
+    },
+    {
+      "brand": "Grand Saffron Catering",
+      "email": "saffron@velsoir.com",
+      "phone": "05000000005",
+      "description": "Regal Ottoman-inspired catering with rich spices, classic dishes, and grand banquet presentation.",
+      "address": "Dikimevi, Mamak, Ankara, Türkiye",
+      "latitude": 39.9282,
+      "longitude": 32.8838,
+      "logo": "/uploads/caterers/grand-saffron-catering.png",
+      "package": {
+        "name": "Grand Saffron Ottoman Celebration Package",
+        "description": "A grand Ottoman-inspired celebration package with regal starters, rich mains, traditional desserts, drinks, and banquet service.",
+        "pricePerGuest": 1250,
+        "minimumGuests": 20,
+        "starters": [
+          { "name": "Saffron Lentil Soup Cups", "price": 0 },
+          { "name": "Walnut Circassian Chicken Spoons", "price": 95 },
+          { "name": "Stuffed Vine Leaf Towers", "price": 70 }
+        ],
+        "mains": [
+          { "name": "Pomegranate Glazed Lamb Tandır", "price": 0 },
+          { "name": "Ottoman Almond Chicken Pilaf", "price": 135 },
+          { "name": "Royal Beef Hunkar Begendi", "price": 220 }
+        ],
+        "sides": [
+          { "name": "Saffron Rice with Currants", "price": 0 },
+          { "name": "Charred Eggplant Yoghurt Salad", "price": 60 },
+          { "name": "Sumac Onion Parsley Plate", "price": 40 }
+        ],
+        "desserts": [
+          { "name": "Pistachio Palace Baklava", "price": 0 },
+          { "name": "Rose Milk Pudding Cups", "price": 65 },
+          { "name": "Clotted Cream Semolina Bites", "price": 75 }
+        ],
+        "drinks": [
+          {
+            "name": "GRAND SAFFRON SHERBET PACKAGE A",
+            "price": 439,
+            "description": "Tamarind sherbet on arrival\nTwo glasses of selected red or white wine per guest\nRosewater fizz for toast\nInc. service, chilling, glassware handling and disposal of empties"
+          },
+          {
+            "name": "GRAND OTTOMAN DRINKS PACKAGE B",
+            "price": 495,
+            "description": "Ottoman rose cooler on arrival\nTwo glasses of premium red or white wine per guest\nSaffron sparkling toast service\nInc. service, chilling, glassware handling and disposal of empties"
+          }
+        ],
+        "services": [
+          { "name": "Grand Saffron Banquet Buffet", "price": 0 },
+          { "name": "Ottoman Courtyard Family Service", "price": 190 },
+          { "name": "Royal Ottoman Plated Service", "price": 320 }
+        ]
+      },
+      "reviews": [
+        { "by": "Isabella Fairfax", "menu": 5, "caterer": 5, "comment": "The service was quietly magnificent; the pomegranate glazed lamb tandır and pistachio palace baklava gave the evening a thoroughly distinguished character." },
+        { "by": "Edward Montgomery", "menu": 5, "caterer": 5, "comment": "We found the pomegranate glazed lamb tandır and pistachio palace baklava polished to a rare standard, and the presentation was worthy of a private club dining room." },
+        { "by": "Genevieve Whitmore", "menu": 4, "caterer": 5, "comment": "The staff moved with calm assurance, and the pomegranate glazed lamb tandır and pistachio palace baklava was graceful from first plate to final service." },
+        { "by": "Frederick Pembroke", "menu": 5, "caterer": 5, "comment": "A very refined experience; the pomegranate glazed lamb tandır and pistachio palace baklava felt distinguished and entirely suited to an elegant gathering." },
+        { "by": "Arabella Ellington", "menu": 5, "caterer": 4, "comment": "The menu was delivered with admirable poise. In particular, the pomegranate glazed lamb tandır and pistachio palace baklava was exceptionally refined." },
+        { "by": "Julian Ashbourne", "menu": 5, "caterer": 5, "comment": "Every detail felt deliberate. The pomegranate glazed lamb tandır and pistachio palace baklava was wonderfully balanced, and our guests spoke of it long after dinner." },
+        { "by": "Cecilia Wellington", "menu": 5, "caterer": 5, "comment": "The catering carried a contemporary aristocratic charm; the pomegranate glazed lamb tandır and pistachio palace baklava was memorable." },
+        { "by": "Augustus Harrington", "menu": 5, "caterer": 5, "comment": "A polished and dependable service. The pomegranate glazed lamb tandır and pistachio palace baklava arrived elegant beyond expectation, beautifully timed, and gracefully presented." },
+        { "by": "Eleanor Beaumont", "menu": 5, "caterer": 5, "comment": "The event felt elevated without being ostentatious. The pomegranate glazed lamb tandır and pistachio palace baklava was superbly curated." },
+        { "by": "Lucian Cavendish", "menu": 4, "caterer": 5, "comment": "An excellent performance from kitchen to service floor; the pomegranate glazed lamb tandır and pistachio palace baklava was rather faultless." },
+        { "by": "Seraphina Fairfax", "menu": 5, "caterer": 5, "comment": "The company produced a remarkably composed service, with the pomegranate glazed lamb tandır and pistachio palace baklava proving admirably precise." },
+        { "by": "Benedict Montgomery", "menu": 5, "caterer": 5, "comment": "Our guests were genuinely pleased; the pomegranate glazed lamb tandır and pistachio palace baklava was luxurious without excess and the service beautifully disciplined." },
+        { "by": "Ophelia Whitmore", "menu": 5, "caterer": 5, "comment": "The entire arrangement was tasteful, assured, and calm. The pomegranate glazed lamb tandır and pistachio palace baklava was delightfully poised." },
+        { "by": "Maximilian Pembroke", "menu": 5, "caterer": 4, "comment": "A very high standard of catering. The pomegranate glazed lamb tandır and pistachio palace baklava felt strikingly tasteful and the staff were quietly attentive." }
+      ]
+    },
+    {
+      "brand": "Luna Banquet House",
+      "email": "luna@velsoir.com",
+      "phone": "05000000006",
+      "description": "Modern banquet and corporate lunch catering with efficient service and refined presentation.",
+      "address": "Merkez Mahallesi, Pursaklar, Ankara, Türkiye",
+      "latitude": 40.0395,
+      "longitude": 32.8956,
+      "logo": "/uploads/caterers/luna-banquet-house.png",
+      "package": {
+        "name": "Luna Corporate Lunch Package",
+        "description": "A corporate lunch package designed for professional meetings, with starters, mains, practical sides, desserts, drinks, and service.",
+        "pricePerGuest": 850,
+        "minimumGuests": 15,
+        "starters": [
+          { "name": "Executive Lentil Cappuccino Cups", "price": 0 },
+          { "name": "Avocado Chickpea Toast Bites", "price": 60 },
+          { "name": "Smoked Turkey Mini Wraps", "price": 75 }
+        ],
+        "mains": [
+          { "name": "Boardroom Grilled Chicken Plate", "price": 0 },
+          { "name": "Teriyaki Beef Rice Bowls", "price": 140 },
+          { "name": "Lemon Thyme Salmon Lunch Box", "price": 210 }
+        ],
+        "sides": [
+          { "name": "Quinoa Office Salad", "price": 0 },
+          { "name": "Roasted Broccoli Almond Tray", "price": 55 },
+          { "name": "Mini Potato Herb Pots", "price": 45 }
+        ],
+        "desserts": [
+          { "name": "Espresso Brownie Squares", "price": 0 },
+          { "name": "Lemon Cheesecake Cubes", "price": 60 },
+          { "name": "Coconut Chia Dessert Cups", "price": 55 }
+        ],
+        "drinks": [
+          {
+            "name": "LUNA CORPORATE REFRESHMENT PACKAGE A",
+            "price": 339,
+            "description": "Still and sparkling water reception\nTwo glasses of fresh juice or soft drink per guest\nCold brew coffee finish\nInc. service, chilling, setup and disposal of empties"
+          },
+          {
+            "name": "LUNA EXECUTIVE DRINKS PACKAGE B",
+            "price": 410,
+            "description": "Fresh juice welcome service\nTwo glasses of selected wine or premium soft drink per guest\nSparkling non-alcoholic toast\nInc. service, chilling, setup and disposal of empties"
+          }
+        ],
+        "services": [
+          { "name": "Luna Office Drop-Off", "price": 0 },
+          { "name": "Luna Meeting Room Buffet", "price": 120 },
+          { "name": "Luna Executive Lunch Service", "price": 240 }
+        ]
+      },
+      "reviews": [
+        { "by": "Edward Montgomery", "menu": 5, "caterer": 5, "comment": "The service was polished to a rare standard; the boardroom grilled chicken and espresso brownie squares gave the evening a thoroughly distinguished character." },
+        { "by": "Genevieve Whitmore", "menu": 4, "caterer": 5, "comment": "We found the boardroom grilled chicken and espresso brownie squares graceful, and the presentation was worthy of a private club dining room." },
+        { "by": "Frederick Pembroke", "menu": 5, "caterer": 5, "comment": "The staff moved with calm assurance, and the boardroom grilled chicken and espresso brownie squares was distinguished from first plate to final service." },
+        { "by": "Arabella Ellington", "menu": 5, "caterer": 4, "comment": "A very refined experience; the boardroom grilled chicken and espresso brownie squares felt exceptionally refined and entirely suited to an elegant gathering." },
+        { "by": "Julian Ashbourne", "menu": 5, "caterer": 5, "comment": "The menu was delivered with admirable poise. In particular, the boardroom grilled chicken and espresso brownie squares was wonderfully balanced." },
+        { "by": "Cecilia Wellington", "menu": 5, "caterer": 5, "comment": "Every detail felt deliberate. The boardroom grilled chicken and espresso brownie squares was memorable, and our guests spoke of it long after dinner." },
+        { "by": "Augustus Harrington", "menu": 5, "caterer": 5, "comment": "The catering carried a contemporary aristocratic charm; the boardroom grilled chicken and espresso brownie squares was elegant beyond expectation." },
+        { "by": "Eleanor Beaumont", "menu": 5, "caterer": 5, "comment": "A polished and dependable service. The boardroom grilled chicken and espresso brownie squares arrived superbly curated, beautifully timed, and gracefully presented." },
+        { "by": "Lucian Cavendish", "menu": 4, "caterer": 5, "comment": "The event felt elevated without being ostentatious. The boardroom grilled chicken and espresso brownie squares was rather faultless." },
+        { "by": "Seraphina Fairfax", "menu": 5, "caterer": 5, "comment": "An excellent performance from kitchen to service floor; the boardroom grilled chicken and espresso brownie squares was admirably precise." },
+        { "by": "Benedict Montgomery", "menu": 5, "caterer": 5, "comment": "The company produced a remarkably composed service, with the boardroom grilled chicken and espresso brownie squares proving luxurious without excess." },
+        { "by": "Ophelia Whitmore", "menu": 5, "caterer": 5, "comment": "Our guests were genuinely pleased; the boardroom grilled chicken and espresso brownie squares was delightfully poised and the service beautifully disciplined." },
+        { "by": "Maximilian Pembroke", "menu": 5, "caterer": 4, "comment": "The entire arrangement was tasteful, assured, and calm. The boardroom grilled chicken and espresso brownie squares was strikingly tasteful." },
+        { "by": "Aurelia Ellington", "menu": 5, "caterer": 5, "comment": "A very high standard of catering. The boardroom grilled chicken and espresso brownie squares felt well-orchestrated and the staff were quietly attentive." },
+        { "by": "Alexander Ashbourne", "menu": 5, "caterer": 5, "comment": "The food and service possessed real polish. The boardroom grilled chicken and espresso brownie squares was most impressive, especially for a formal event." }
+      ]
+    },
+    {
+      "brand": "Maison Elise Catering",
+      "email": "maisonelise@velsoir.com",
+      "phone": "05000000007",
+      "description": "French-inspired luxury catering for weddings, romantic dinners, and high-end private events.",
+      "address": "Lale Meydanı, Sincan, Ankara, Türkiye",
+      "latitude": 39.9599,
+      "longitude": 32.5849,
+      "logo": "/uploads/caterers/maison-elise-catering.png",
+      "package": {
+        "name": "Maison Elise Wedding Dinner Package",
+        "description": "A French-inspired wedding dinner package with refined starters, graceful mains, elegant sides, desserts, drinks, and plated service.",
+        "pricePerGuest": 1450,
+        "minimumGuests": 25,
+        "starters": [
+          { "name": "Brie Fig Vol-au-Vent", "price": 0 },
+          { "name": "Champagne Pear Salad Cups", "price": 85 },
+          { "name": "Smoked Duck Cherry Canapes", "price": 140 }
+        ],
+        "mains": [
+          { "name": "Tarragon Cream Chicken Supreme", "price": 0 },
+          { "name": "Burgundy Braised Beef Medallions", "price": 240 },
+          { "name": "Dover Sole Almondine", "price": 310 }
+        ],
+        "sides": [
+          { "name": "Dauphinoise Potato Gratin", "price": 0 },
+          { "name": "French Bean Hazelnut Bundles", "price": 75 },
+          { "name": "Butter Glazed Baby Carrots", "price": 55 }
+        ],
+        "desserts": [
+          { "name": "Vanilla Mille-Feuille Slices", "price": 0 },
+          { "name": "Strawberry Macaron Towers", "price": 120 },
+          { "name": "Chocolate Praline Dome Cups", "price": 140 }
+        ],
+        "drinks": [
+          {
+            "name": "MAISON ELISE WEDDING DRINKS PACKAGE A",
+            "price": 499,
+            "description": "White peach mocktail on arrival\nTwo glasses of red or white wine per guest\nFizz for wedding toast\nInc. service, chilling, glassware handling and disposal of empties"
+          },
+          {
+            "name": "MAISON ELISE SIGNATURE WEDDING PACKAGE B",
+            "price": 570,
+            "description": "French garden cocktail on arrival\nTwo glasses of premium red or white wine per guest\nElegant sparkling toast service\nInc. service, chilling, glassware handling and disposal of empties"
+          }
+        ],
+        "services": [
+          { "name": "Maison Classic Wedding Buffet", "price": 0 },
+          { "name": "Maison Elise Plated Dinner", "price": 280 },
+          { "name": "Maison Grand Reception Service", "price": 420 }
+        ]
+      },
+      "reviews": [
+        { "by": "Genevieve Whitmore", "menu": 4, "caterer": 5, "comment": "The service was graceful; the tarragon cream chicken supreme and vanilla mille-feuille gave the evening a thoroughly distinguished character." },
+        { "by": "Frederick Pembroke", "menu": 5, "caterer": 5, "comment": "We found the tarragon cream chicken supreme and vanilla mille-feuille distinguished, and the presentation was worthy of a private club dining room." },
+        { "by": "Arabella Ellington", "menu": 5, "caterer": 4, "comment": "The staff moved with calm assurance, and the tarragon cream chicken supreme and vanilla mille-feuille was exceptionally refined from first plate to final service." },
+        { "by": "Julian Ashbourne", "menu": 5, "caterer": 5, "comment": "A very refined experience; the tarragon cream chicken supreme and vanilla mille-feuille felt wonderfully balanced and entirely suited to an elegant gathering." },
+        { "by": "Cecilia Wellington", "menu": 5, "caterer": 5, "comment": "The menu was delivered with admirable poise. In particular, the tarragon cream chicken supreme and vanilla mille-feuille was memorable." },
+        { "by": "Augustus Harrington", "menu": 5, "caterer": 5, "comment": "Every detail felt deliberate. The tarragon cream chicken supreme and vanilla mille-feuille was elegant beyond expectation, and our guests spoke of it long after dinner." },
+        { "by": "Eleanor Beaumont", "menu": 5, "caterer": 5, "comment": "The catering carried a contemporary aristocratic charm; the tarragon cream chicken supreme and vanilla mille-feuille was superbly curated." },
+        { "by": "Lucian Cavendish", "menu": 4, "caterer": 5, "comment": "A polished and dependable service. The tarragon cream chicken supreme and vanilla mille-feuille arrived rather faultless, beautifully timed, and gracefully presented." },
+        { "by": "Seraphina Fairfax", "menu": 5, "caterer": 5, "comment": "The event felt elevated without being ostentatious. The tarragon cream chicken supreme and vanilla mille-feuille was admirably precise." },
+        { "by": "Benedict Montgomery", "menu": 5, "caterer": 5, "comment": "An excellent performance from kitchen to service floor; the tarragon cream chicken supreme and vanilla mille-feuille was luxurious without excess." },
+        { "by": "Ophelia Whitmore", "menu": 5, "caterer": 5, "comment": "The company produced a remarkably composed service, with the tarragon cream chicken supreme and vanilla mille-feuille proving delightfully poised." },
+        { "by": "Maximilian Pembroke", "menu": 5, "caterer": 4, "comment": "Our guests were genuinely pleased; the tarragon cream chicken supreme and vanilla mille-feuille was strikingly tasteful and the service beautifully disciplined." },
+        { "by": "Aurelia Ellington", "menu": 5, "caterer": 5, "comment": "The entire arrangement was tasteful, assured, and calm. The tarragon cream chicken supreme and vanilla mille-feuille was well-orchestrated." },
+        { "by": "Alexander Ashbourne", "menu": 5, "caterer": 5, "comment": "A very high standard of catering. The tarragon cream chicken supreme and vanilla mille-feuille felt most impressive and the staff were quietly attentive." },
+        { "by": "Charlotte Wellington", "menu": 4, "caterer": 5, "comment": "The food and service possessed real polish. The tarragon cream chicken supreme and vanilla mille-feuille was exquisite, especially for a formal event." },
+        { "by": "Sebastian Harrington", "menu": 5, "caterer": 5, "comment": "The presentation was immaculate, and the tarragon cream chicken supreme and vanilla mille-feuille was splendid in both flavour and style." }
+      ]
+    },
+    {
+      "brand": "Noir Banquet Atelier",
+      "email": "noirbanquet@velsoir.com",
+      "phone": "05000000008",
+      "description": "Black-tie gala catering with dramatic presentation, artistic menus, and formal banquet service.",
+      "address": "Batıkent, Yenimahalle, Ankara, Türkiye",
+      "latitude": 39.9699,
+      "longitude": 32.7304,
+      "logo": "/uploads/caterers/noir-banquet-atelier.png",
+      "package": {
+        "name": "Noir Banquet Gala Dinner Package",
+        "description": "A dramatic black-tie gala package with sophisticated starters, statement mains, formal sides, desserts, drinks, and atelier service.",
+        "pricePerGuest": 1550,
+        "minimumGuests": 25,
+        "starters": [
+          { "name": "Black Truffle Mushroom Tartlets", "price": 0 },
+          { "name": "Charcoal Brioche Salmon Bites", "price": 135 },
+          { "name": "Gold Beet Carpaccio Plates", "price": 85 }
+        ],
+        "mains": [
+          { "name": "Noir Peppercorn Beef Tenderloin", "price": 0 },
+          { "name": "Black Garlic Glazed Chicken", "price": 165 },
+          { "name": "Miso Butter Cod Loin", "price": 270 }
+        ],
+        "sides": [
+          { "name": "Charred Asparagus with Sesame", "price": 0 },
+          { "name": "Black Rice Pilaf with Herbs", "price": 70 },
+          { "name": "Smoked Potato Puree Rosettes", "price": 90 }
+        ],
+        "desserts": [
+          { "name": "Dark Velvet Chocolate Cubes", "price": 0 },
+          { "name": "Blackcurrant Panna Cotta Glasses", "price": 95 },
+          { "name": "Espresso Gold Leaf Tiramisu", "price": 135 }
+        ],
+        "drinks": [
+          {
+            "name": "NOIR BLACK-TIE DRINKS PACKAGE A",
+            "price": 519,
+            "description": "Blackberry cooler on arrival\nTwo glasses of selected red or white wine per guest\nMidnight fizz for toast\nInc. service, chilling, glassware handling and disposal of empties"
+          },
+          {
+            "name": "NOIR GALA COCKTAIL PACKAGE B",
+            "price": 630,
+            "description": "Smoked citrus cocktail on arrival\nTwo glasses of premium red or white wine per guest\nGold-service sparkling toast\nInc. service, chilling, glassware handling and disposal of empties"
+          }
+        ],
+        "services": [
+          { "name": "Noir Formal Buffet", "price": 0 },
+          { "name": "Noir Gala Plated Service", "price": 320 },
+          { "name": "Noir Black-Tie Presentation", "price": 460 }
+        ]
+      },
+      "reviews": [
+        { "by": "Frederick Pembroke", "menu": 5, "caterer": 5, "comment": "The service was distinguished; the Noir peppercorn beef tenderloin and dark velvet chocolate cubes gave the evening a thoroughly distinguished character." },
+        { "by": "Arabella Ellington", "menu": 5, "caterer": 4, "comment": "We found the Noir peppercorn beef tenderloin and dark velvet chocolate cubes exceptionally refined, and the presentation was worthy of a private club dining room." },
+        { "by": "Julian Ashbourne", "menu": 5, "caterer": 5, "comment": "The staff moved with calm assurance, and the Noir peppercorn beef tenderloin and dark velvet chocolate cubes was wonderfully balanced from first plate to final service." },
+        { "by": "Cecilia Wellington", "menu": 5, "caterer": 5, "comment": "A very refined experience; the Noir peppercorn beef tenderloin and dark velvet chocolate cubes felt memorable and entirely suited to an elegant gathering." },
+        { "by": "Augustus Harrington", "menu": 5, "caterer": 5, "comment": "The menu was delivered with admirable poise. In particular, the Noir peppercorn beef tenderloin and dark velvet chocolate cubes was elegant beyond expectation." },
+        { "by": "Eleanor Beaumont", "menu": 5, "caterer": 5, "comment": "Every detail felt deliberate. The Noir peppercorn beef tenderloin and dark velvet chocolate cubes was superbly curated, and our guests spoke of it long after dinner." },
+        { "by": "Lucian Cavendish", "menu": 4, "caterer": 5, "comment": "The catering carried a contemporary aristocratic charm; the Noir peppercorn beef tenderloin and dark velvet chocolate cubes was rather faultless." },
+        { "by": "Seraphina Fairfax", "menu": 5, "caterer": 5, "comment": "A polished and dependable service. The Noir peppercorn beef tenderloin and dark velvet chocolate cubes arrived admirably precise, beautifully timed, and gracefully presented." },
+        { "by": "Benedict Montgomery", "menu": 5, "caterer": 5, "comment": "The event felt elevated without being ostentatious. The Noir peppercorn beef tenderloin and dark velvet chocolate cubes was luxurious without excess." },
+        { "by": "Ophelia Whitmore", "menu": 5, "caterer": 5, "comment": "An excellent performance from kitchen to service floor; the Noir peppercorn beef tenderloin and dark velvet chocolate cubes was delightfully poised." },
+        { "by": "Maximilian Pembroke", "menu": 5, "caterer": 4, "comment": "The company produced a remarkably composed service, with the Noir peppercorn beef tenderloin and dark velvet chocolate cubes proving strikingly tasteful." },
+        { "by": "Aurelia Ellington", "menu": 5, "caterer": 5, "comment": "Our guests were genuinely pleased; the Noir peppercorn beef tenderloin and dark velvet chocolate cubes was well-orchestrated and the service beautifully disciplined." },
+        { "by": "Alexander Ashbourne", "menu": 5, "caterer": 5, "comment": "The entire arrangement was tasteful, assured, and calm. The Noir peppercorn beef tenderloin and dark velvet chocolate cubes was most impressive." },
+        { "by": "Charlotte Wellington", "menu": 4, "caterer": 5, "comment": "A very high standard of catering. The Noir peppercorn beef tenderloin and dark velvet chocolate cubes felt exquisite and the staff were quietly attentive." },
+        { "by": "Sebastian Harrington", "menu": 5, "caterer": 5, "comment": "The food and service possessed real polish. The Noir peppercorn beef tenderloin and dark velvet chocolate cubes was splendid, especially for a formal event." },
+        { "by": "Victoria Beaumont", "menu": 5, "caterer": 5, "comment": "The presentation was immaculate, and the Noir peppercorn beef tenderloin and dark velvet chocolate cubes was impeccably composed in both flavour and style." },
+        { "by": "Theodore Cavendish", "menu": 5, "caterer": 5, "comment": "A cultivated event experience; the Noir peppercorn beef tenderloin and dark velvet chocolate cubes brought beautifully measured character to the table." }
+      ]
+    },
+    {
+      "brand": "Opal Garden Catering",
+      "email": "opalgarden@velsoir.com",
+      "phone": "05000000009",
+      "description": "Botanical and vegetarian-focused luxury catering for garden events and elegant outdoor receptions.",
+      "address": "Atatürk Mahallesi, Kahramankazan, Ankara, Türkiye",
+      "latitude": 40.1659,
+      "longitude": 32.6811,
+      "logo": "/uploads/caterers/opal-garden-catering.png",
+      "package": {
+        "name": "Opal Garden Vegetarian Package",
+        "description": "A botanical vegetarian event package with garden starters, vegetarian mains, fresh sides, desserts, drinks, and green service.",
+        "pricePerGuest": 900,
+        "minimumGuests": 15,
+        "starters": [
+          { "name": "Pea Mint Garden Veloute", "price": 0 },
+          { "name": "Beetroot Walnut Tartlets", "price": 60 },
+          { "name": "Cucumber Dill Yoghurt Cups", "price": 45 }
+        ],
+        "mains": [
+          { "name": "Wild Mushroom Barley Risotto", "price": 0 },
+          { "name": "Stuffed Courgette with Herbed Rice", "price": 90 },
+          { "name": "Roasted Cauliflower Tahini Steaks", "price": 110 }
+        ],
+        "sides": [
+          { "name": "Baby Spinach Citrus Bowl", "price": 0 },
+          { "name": "Grilled Halloumi Herb Plate", "price": 80 },
+          { "name": "Carrot Ginger Couscous", "price": 55 }
+        ],
+        "desserts": [
+          { "name": "Matcha Pear Verrines", "price": 0 },
+          { "name": "Opal Pistachio Date Bites", "price": 65 },
+          { "name": "Lavender Honey Cakelets", "price": 75 }
+        ],
+        "drinks": [
+          {
+            "name": "OPAL GARDEN BOTANICAL PACKAGE A",
+            "price": 419,
+            "description": "Garden basil lemonade on arrival\nTwo glasses of organic white or rosé per guest\nCucumber elderflower toast service\nInc. service, chilling, glassware handling and disposal of empties"
+          },
+          {
+            "name": "OPAL GREENHOUSE DRINKS PACKAGE B",
+            "price": 479,
+            "description": "Green apple mint spritz on arrival\nTwo glasses of botanical wine or premium soft drink per guest\nSparkling elderflower toast\nInc. service, chilling, glassware handling and disposal of empties"
+          }
+        ],
+        "services": [
+          { "name": "Opal Garden Buffet", "price": 0 },
+          { "name": "Opal Botanical Table Service", "price": 160 },
+          { "name": "Opal Greenhouse Presentation", "price": 260 }
+        ]
+      },
+      "reviews": [
+        { "by": "Arabella Ellington", "menu": 5, "caterer": 4, "comment": "The service was exceptionally refined; the wild mushroom barley risotto and garden basil lemonade gave the evening a thoroughly distinguished character." },
+        { "by": "Julian Ashbourne", "menu": 5, "caterer": 5, "comment": "We found the wild mushroom barley risotto and garden basil lemonade wonderfully balanced, and the presentation was worthy of a private club dining room." },
+        { "by": "Cecilia Wellington", "menu": 5, "caterer": 5, "comment": "The staff moved with calm assurance, and the wild mushroom barley risotto and garden basil lemonade was memorable from first plate to final service." },
+        { "by": "Augustus Harrington", "menu": 5, "caterer": 5, "comment": "A very refined experience; the wild mushroom barley risotto and garden basil lemonade felt elegant beyond expectation and entirely suited to an elegant gathering." },
+        { "by": "Eleanor Beaumont", "menu": 5, "caterer": 5, "comment": "The menu was delivered with admirable poise. In particular, the wild mushroom barley risotto and garden basil lemonade was superbly curated." },
+        { "by": "Lucian Cavendish", "menu": 4, "caterer": 5, "comment": "Every detail felt deliberate. The wild mushroom barley risotto and garden basil lemonade was rather faultless, and our guests spoke of it long after dinner." },
+        { "by": "Seraphina Fairfax", "menu": 5, "caterer": 5, "comment": "The catering carried a contemporary aristocratic charm; the wild mushroom barley risotto and garden basil lemonade was admirably precise." },
+        { "by": "Benedict Montgomery", "menu": 5, "caterer": 5, "comment": "A polished and dependable service. The wild mushroom barley risotto and garden basil lemonade arrived luxurious without excess, beautifully timed, and gracefully presented." },
+        { "by": "Ophelia Whitmore", "menu": 5, "caterer": 5, "comment": "The event felt elevated without being ostentatious. The wild mushroom barley risotto and garden basil lemonade was delightfully poised." },
+        { "by": "Maximilian Pembroke", "menu": 5, "caterer": 4, "comment": "An excellent performance from kitchen to service floor; the wild mushroom barley risotto and garden basil lemonade was strikingly tasteful." },
+        { "by": "Aurelia Ellington", "menu": 5, "caterer": 5, "comment": "The company produced a remarkably composed service, with the wild mushroom barley risotto and garden basil lemonade proving well-orchestrated." },
+        { "by": "Alexander Ashbourne", "menu": 5, "caterer": 5, "comment": "Our guests were genuinely pleased; the wild mushroom barley risotto and garden basil lemonade was most impressive and the service beautifully disciplined." },
+        { "by": "Charlotte Wellington", "menu": 4, "caterer": 5, "comment": "The entire arrangement was tasteful, assured, and calm. The wild mushroom barley risotto and garden basil lemonade was exquisite." },
+        { "by": "Sebastian Harrington", "menu": 5, "caterer": 5, "comment": "A very high standard of catering. The wild mushroom barley risotto and garden basil lemonade felt splendid and the staff were quietly attentive." },
+        { "by": "Victoria Beaumont", "menu": 5, "caterer": 5, "comment": "The food and service possessed real polish. The wild mushroom barley risotto and garden basil lemonade was impeccably composed, especially for a formal event." },
+        { "by": "Theodore Cavendish", "menu": 5, "caterer": 5, "comment": "The presentation was immaculate, and the wild mushroom barley risotto and garden basil lemonade was beautifully measured in both flavour and style." },
+        { "by": "Isabella Fairfax", "menu": 5, "caterer": 5, "comment": "A cultivated event experience; the wild mushroom barley risotto and garden basil lemonade brought quietly magnificent character to the table." },
+        { "by": "Edward Montgomery", "menu": 5, "caterer": 5, "comment": "Every course felt carefully considered. The wild mushroom barley risotto and garden basil lemonade was polished to a rare standard, with service to match." }
+      ]
+    },
+    {
+      "brand": "Pearl Feast Studio",
+      "email": "pearl@velsoir.com",
+      "phone": "05000000010",
+      "description": "Luminous premium brunch and event catering with polished displays and refined morning menus.",
+      "address": "Soğuksu Caddesi, Kızılcahamam, Ankara, Türkiye",
+      "latitude": 40.4709,
+      "longitude": 32.6506,
+      "logo": "/uploads/caterers/pearl-feast-studio.png",
+      "package": {
+        "name": "Pearl Feast Premium Brunch Package",
+        "description": "A luminous premium brunch package with refined morning bites, brunch mains, sides, desserts, drinks, and premium display service.",
+        "pricePerGuest": 780,
+        "minimumGuests": 15,
+        "starters": [
+          { "name": "Mini Croissant Smoked Turkey Bites", "price": 0 },
+          { "name": "Avocado Quail Egg Toasts", "price": 85 },
+          { "name": "Ricotta Honey Fig Spoons", "price": 70 }
+        ],
+        "mains": [
+          { "name": "Pearl Brioche French Toast Stack", "price": 0 },
+          { "name": "Eggs Florentine Brunch Plates", "price": 120 },
+          { "name": "Smoked Salmon Bagel Boards", "price": 180 }
+        ],
+        "sides": [
+          { "name": "Greek Yoghurt Granola Cups", "price": 0 },
+          { "name": "Breakfast Potato Herb Skillet", "price": 45 },
+          { "name": "Seasonal Fruit Pearl Platters", "price": 65 }
+        ],
+        "desserts": [
+          { "name": "Mini Pancake Berry Towers", "price": 0 },
+          { "name": "Pearl Cream Profiteroles", "price": 75 },
+          { "name": "Citrus Almond Tea Cakes", "price": 60 }
+        ],
+        "drinks": [
+          {
+            "name": "PEARL BRUNCH DRINKS PACKAGE A",
+            "price": 379,
+            "description": "Fresh orange juice carafes on arrival\nTwo glasses of brunch mimosa or iced coffee per guest\nSparkling citrus toast service\nInc. service, chilling, glassware handling and disposal of empties"
+          },
+          {
+            "name": "PEARL PREMIUM MORNING PACKAGE B",
+            "price": 450,
+            "description": "Strawberry basil mocktail on arrival\nTwo glasses of mimosa, iced coffee or premium soft drink per guest\nPearl brunch fizz for toast\nInc. service, chilling, glassware handling and disposal of empties"
+          }
+        ],
+        "services": [
+          { "name": "Pearl Brunch Buffet", "price": 0 },
+          { "name": "Pearl Morning Table Service", "price": 150 },
+          { "name": "Pearl Premium Brunch Display", "price": 250 }
+        ]
+      },
+      "reviews": [
+        { "by": "Julian Ashbourne", "menu": 5, "caterer": 5, "comment": "The service was wonderfully balanced; the smoked salmon bagel boards and mini pancake berry towers gave the evening a thoroughly distinguished character." },
+        { "by": "Cecilia Wellington", "menu": 5, "caterer": 5, "comment": "We found the smoked salmon bagel boards and mini pancake berry towers memorable, and the presentation was worthy of a private club dining room." },
+        { "by": "Augustus Harrington", "menu": 5, "caterer": 5, "comment": "The staff moved with calm assurance, and the smoked salmon bagel boards and mini pancake berry towers was elegant beyond expectation from first plate to final service." },
+        { "by": "Eleanor Beaumont", "menu": 5, "caterer": 5, "comment": "A very refined experience; the smoked salmon bagel boards and mini pancake berry towers felt superbly curated and entirely suited to an elegant gathering." },
+        { "by": "Lucian Cavendish", "menu": 4, "caterer": 5, "comment": "The menu was delivered with admirable poise. In particular, the smoked salmon bagel boards and mini pancake berry towers was rather faultless." },
+        { "by": "Seraphina Fairfax", "menu": 5, "caterer": 5, "comment": "Every detail felt deliberate. The smoked salmon bagel boards and mini pancake berry towers was admirably precise, and our guests spoke of it long after dinner." },
+        { "by": "Benedict Montgomery", "menu": 5, "caterer": 5, "comment": "The catering carried a contemporary aristocratic charm; the smoked salmon bagel boards and mini pancake berry towers was luxurious without excess." },
+        { "by": "Ophelia Whitmore", "menu": 5, "caterer": 5, "comment": "A polished and dependable service. The smoked salmon bagel boards and mini pancake berry towers arrived delightfully poised, beautifully timed, and gracefully presented." },
+        { "by": "Maximilian Pembroke", "menu": 5, "caterer": 4, "comment": "The event felt elevated without being ostentatious. The smoked salmon bagel boards and mini pancake berry towers was strikingly tasteful." },
+        { "by": "Aurelia Ellington", "menu": 5, "caterer": 5, "comment": "An excellent performance from kitchen to service floor; the smoked salmon bagel boards and mini pancake berry towers was well-orchestrated." },
+        { "by": "Alexander Ashbourne", "menu": 5, "caterer": 5, "comment": "The company produced a remarkably composed service, with the smoked salmon bagel boards and mini pancake berry towers proving most impressive." },
+        { "by": "Charlotte Wellington", "menu": 4, "caterer": 5, "comment": "Our guests were genuinely pleased; the smoked salmon bagel boards and mini pancake berry towers was exquisite and the service beautifully disciplined." },
+        { "by": "Sebastian Harrington", "menu": 5, "caterer": 5, "comment": "The entire arrangement was tasteful, assured, and calm. The smoked salmon bagel boards and mini pancake berry towers was splendid." },
+        { "by": "Victoria Beaumont", "menu": 5, "caterer": 5, "comment": "A very high standard of catering. The smoked salmon bagel boards and mini pancake berry towers felt impeccably composed and the staff were quietly attentive." },
+        { "by": "Theodore Cavendish", "menu": 5, "caterer": 5, "comment": "The food and service possessed real polish. The smoked salmon bagel boards and mini pancake berry towers was beautifully measured, especially for a formal event." },
+        { "by": "Isabella Fairfax", "menu": 5, "caterer": 5, "comment": "The presentation was immaculate, and the smoked salmon bagel boards and mini pancake berry towers was quietly magnificent in both flavour and style." },
+        { "by": "Edward Montgomery", "menu": 5, "caterer": 5, "comment": "A cultivated event experience; the smoked salmon bagel boards and mini pancake berry towers brought polished to a rare standard character to the table." },
+        { "by": "Genevieve Whitmore", "menu": 5, "caterer": 4, "comment": "Every course felt carefully considered. The smoked salmon bagel boards and mini pancake berry towers was graceful, with service to match." },
+        { "by": "Frederick Pembroke", "menu": 4, "caterer": 5, "comment": "The delivery was punctual, the staff composed, and the smoked salmon bagel boards and mini pancake berry towers was distinguished." }
+      ]
+    },
+    {
+      "brand": "Velvet Fork Catering",
+      "email": "velvetfork@velsoir.com",
+      "phone": "05000000011",
+      "description": "Exclusive executive dinner catering with velvet-rich presentation and refined private dining packages.",
+      "address": "Cumhuriyet Mahallesi, Polatlı, Ankara, Türkiye",
+      "latitude": 39.5842,
+      "longitude": 32.1472,
+      "logo": "/uploads/caterers/velvet-fork-catering.png",
+      "package": {
+        "name": "Velvet Fork Executive Dinner Package",
+        "description": "An executive private dining package with rich starters, refined mains, elegant sides, desserts, drinks, and private service.",
+        "pricePerGuest": 1350,
+        "minimumGuests": 20,
+        "starters": [
+          { "name": "Velvet Pumpkin Sage Soup", "price": 0 },
+          { "name": "Blue Cheese Pear Tartlets", "price": 85 },
+          { "name": "Beef Carpaccio Rocket Rolls", "price": 145 }
+        ],
+        "mains": [
+          { "name": "Velvet Red Wine Beef Cheeks", "price": 0 },
+          { "name": "Maple Dijon Duck Breast", "price": 230 },
+          { "name": "Herb Butter Halibut Fillet", "price": 280 }
+        ],
+        "sides": [
+          { "name": "Silken Potato Mousseline", "price": 0 },
+          { "name": "Charred Broccolini Almond Dust", "price": 70 },
+          { "name": "Wild Rice Cranberry Pilaf", "price": 85 }
+        ],
+        "desserts": [
+          { "name": "Velvet Chocolate Ganache Slices", "price": 0 },
+          { "name": "Pear Almond Frangipane Tartlets", "price": 90 },
+          { "name": "Espresso Mascarpone Glasses", "price": 95 }
+        ],
+        "drinks": [
+          {
+            "name": "VELVET EXECUTIVE DRINKS PACKAGE A",
+            "price": 490,
+            "description": "Velvet citrus cooler on arrival\nTwo glasses of selected red or white wine per guest\nSparkling toast service\nInc. service, chilling, glassware handling and disposal of empties"
+          },
+          {
+            "name": "VELVET PRIVATE DINING PACKAGE B",
+            "price": 599,
+            "description": "Blackberry mocktail on arrival\nTwo glasses of premium red or white wine per guest\nGinger pear fizz for toast\nInc. service, chilling, glassware handling and disposal of empties"
+          }
+        ],
+        "services": [
+          { "name": "Velvet Executive Buffet", "price": 0 },
+          { "name": "Velvet Boardroom Plated Service", "price": 280 },
+          { "name": "Velvet Private Dining Setup", "price": 420 }
+        ]
+      },
+      "reviews": [
+        { "by": "Cecilia Wellington", "menu": 5, "caterer": 5, "comment": "The service was memorable; the red wine beef cheeks and velvet chocolate ganache gave the evening a thoroughly distinguished character." },
+        { "by": "Augustus Harrington", "menu": 5, "caterer": 5, "comment": "We found the red wine beef cheeks and velvet chocolate ganache elegant beyond expectation, and the presentation was worthy of a private club dining room." },
+        { "by": "Eleanor Beaumont", "menu": 5, "caterer": 5, "comment": "The staff moved with calm assurance, and the red wine beef cheeks and velvet chocolate ganache was superbly curated from first plate to final service." },
+        { "by": "Lucian Cavendish", "menu": 4, "caterer": 5, "comment": "A very refined experience; the red wine beef cheeks and velvet chocolate ganache felt rather faultless and entirely suited to an elegant gathering." },
+        { "by": "Seraphina Fairfax", "menu": 5, "caterer": 5, "comment": "The menu was delivered with admirable poise. In particular, the red wine beef cheeks and velvet chocolate ganache was admirably precise." },
+        { "by": "Benedict Montgomery", "menu": 5, "caterer": 5, "comment": "Every detail felt deliberate. The red wine beef cheeks and velvet chocolate ganache was luxurious without excess, and our guests spoke of it long after dinner." },
+        { "by": "Ophelia Whitmore", "menu": 5, "caterer": 5, "comment": "The catering carried a contemporary aristocratic charm; the red wine beef cheeks and velvet chocolate ganache was delightfully poised." },
+        { "by": "Maximilian Pembroke", "menu": 5, "caterer": 4, "comment": "A polished and dependable service. The red wine beef cheeks and velvet chocolate ganache arrived strikingly tasteful, beautifully timed, and gracefully presented." },
+        { "by": "Aurelia Ellington", "menu": 5, "caterer": 5, "comment": "The event felt elevated without being ostentatious. The red wine beef cheeks and velvet chocolate ganache was well-orchestrated." },
+        { "by": "Alexander Ashbourne", "menu": 5, "caterer": 5, "comment": "An excellent performance from kitchen to service floor; the red wine beef cheeks and velvet chocolate ganache was most impressive." },
+        { "by": "Charlotte Wellington", "menu": 4, "caterer": 5, "comment": "The company produced a remarkably composed service, with the red wine beef cheeks and velvet chocolate ganache proving exquisite." },
+        { "by": "Sebastian Harrington", "menu": 5, "caterer": 5, "comment": "Our guests were genuinely pleased; the red wine beef cheeks and velvet chocolate ganache was splendid and the service beautifully disciplined." },
+        { "by": "Victoria Beaumont", "menu": 5, "caterer": 5, "comment": "The entire arrangement was tasteful, assured, and calm. The red wine beef cheeks and velvet chocolate ganache was impeccably composed." },
+        { "by": "Theodore Cavendish", "menu": 5, "caterer": 5, "comment": "A very high standard of catering. The red wine beef cheeks and velvet chocolate ganache felt beautifully measured and the staff were quietly attentive." },
+        { "by": "Isabella Fairfax", "menu": 5, "caterer": 5, "comment": "The food and service possessed real polish. The red wine beef cheeks and velvet chocolate ganache was quietly magnificent, especially for a formal event." },
+        { "by": "Edward Montgomery", "menu": 5, "caterer": 5, "comment": "The presentation was immaculate, and the red wine beef cheeks and velvet chocolate ganache was polished to a rare standard in both flavour and style." },
+        { "by": "Genevieve Whitmore", "menu": 5, "caterer": 4, "comment": "A cultivated event experience; the red wine beef cheeks and velvet chocolate ganache brought graceful character to the table." },
+        { "by": "Frederick Pembroke", "menu": 4, "caterer": 5, "comment": "Every course felt carefully considered. The red wine beef cheeks and velvet chocolate ganache was distinguished, with service to match." },
+        { "by": "Arabella Ellington", "menu": 5, "caterer": 5, "comment": "The delivery was punctual, the staff composed, and the red wine beef cheeks and velvet chocolate ganache was exceptionally refined." },
+        { "by": "Julian Ashbourne", "menu": 5, "caterer": 5, "comment": "Refined, generous, and well judged; the red wine beef cheeks and velvet chocolate ganache was wonderfully balanced throughout the evening." }
+      ]
+    }
+  ]
+}

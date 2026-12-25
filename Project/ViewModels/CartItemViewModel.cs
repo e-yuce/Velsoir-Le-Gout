@@ -1,12 +1,12 @@
-using Project.Models;
-
 namespace Project.ViewModels
 {
     public class CartItemViewModel
     {
-        public string CartItemId { get; set; } = string.Empty;
+        public int CartItemId { get; set; }
 
         public int MenuItemId { get; set; }
+
+        public int CatererProfileId { get; set; }
 
         public string MenuItemName { get; set; } = string.Empty;
 
@@ -30,7 +30,8 @@ namespace Project.ViewModels
 
         public decimal Subtotal { get; set; }
 
-        public List<CustomizationOption> SelectedOptions { get; set; } = new List<CustomizationOption>();
+        /// <summary>Why this line cannot be ordered, or null when it can.</summary>
+        public string? Problem { get; set; }
 
         public List<CartSelectedOptionViewModel> SelectedOptionDetails { get; set; } = new List<CartSelectedOptionViewModel>();
     }

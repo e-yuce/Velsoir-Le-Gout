@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 namespace Project.Models;
@@ -20,6 +20,9 @@ public partial class CustomizationGroup
     public int MaxSelection { get; set; }
 
     public int DisplayOrder { get; set; }
+
+    // True: each chosen option is served to every guest. False: guests are split between the options.
+    public bool AppliesToAllGuests { get; set; }
 
     public virtual ICollection<CustomizationOption> CustomizationOptions { get; set; } = new List<CustomizationOption>();
 

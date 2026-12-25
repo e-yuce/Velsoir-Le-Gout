@@ -6,11 +6,16 @@ namespace Project.Services
     {
         private readonly VelsoirLeGoutContext _context;
         private readonly IHttpContextAccessor _httpContextAccessor;
+        private readonly ILogger<LogService> _logger;
 
-        public LogService(VelsoirLeGoutContext context, IHttpContextAccessor httpContextAccessor)
+        public LogService(
+            VelsoirLeGoutContext context,
+            IHttpContextAccessor httpContextAccessor,
+            ILogger<LogService> logger)
         {
             _context = context;
             _httpContextAccessor = httpContextAccessor;
+            _logger = logger;
         }
 
         public async Task LogAsync(string eventType, string message, int? userId = null, string? userEmail = null)
@@ -24,11 +29,14 @@ namespace Project.Services
                 UserId = userId,
                 UserEmail = userEmail,
                 IpAddress = ipAddress,
-                CreatedAt = DateTime.Now
+                CreatedAt = DateTime.UtcNow
             };
 
             _context.SystemLogs.Add(log);
             await _context.SaveChangesAsync();
+
+            // The message and email address stay in the database, where only admins can read them.
+            _logger.LogInformation("{EventType} by user {UserId}", eventType, userId);
         }
     }
 }

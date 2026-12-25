@@ -190,7 +190,7 @@ namespace Project.Controllers
                         Name = m.Name,
                         Description = m.Description ?? string.Empty,
                         ImagePath = string.IsNullOrWhiteSpace(m.ImagePath)
-                            ? "/theme/assets/images/listing-01.jpg"
+                            ? "/images/no-photo.svg"
                             : m.ImagePath,
                         BasePrice = m.BasePrice,
                         MinimumOrderQuantity = m.MinimumOrderQuantity,
@@ -279,7 +279,7 @@ namespace Project.Controllers
                 .Include(m => m.CatererProfile)
                 .Include(m => m.CustomizationGroups)
                     .ThenInclude(g => g.CustomizationOptions)
-                .FirstOrDefault(m => m.MenuItemId == id && m.IsAvailable == true);
+                .FirstOrDefault(m => m.MenuItemId == id && m.IsAvailable && m.CatererProfile.IsApproved);
 
             if (menuItem == null)
             {
@@ -319,7 +319,20 @@ namespace Project.Controllers
                 })
                 .ToList();
 
+            foreach (var comment in (List<RatingCommentViewModel>)ViewBag.RatingComments)
+            {
+                comment.UserName = PublicName(comment.UserName);
+            }
+
             return View(menuItem);
+        }
+
+        // Reviews are public, so only the initial of the family name is shown.
+        private static string PublicName(string fullName)
+        {
+            var parts = fullName.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+
+            return parts.Length < 2 ? fullName : $"{string.Join(' ', parts[..^1])} {parts[^1][0]}.";
         }
 
         private async Task<Dictionary<int, CatererDistanceInfo>> BuildDistanceDictionaryAsync(

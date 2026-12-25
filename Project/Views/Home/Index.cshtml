@@ -17,9 +17,7 @@
     }
 
     .hero-section {
-        background: linear-gradient(rgba(20, 31, 49, 0.76), rgba(20, 31, 49, 0.76)), url('/theme/assets/images/banner-bg.jpg');
-        background-size: cover;
-        background-position: center;
+        background: #1f2f46;
         border-radius: 20px;
         padding: 80px 45px;
         color: white;
@@ -245,7 +243,7 @@
             @foreach (var item in Model.FeaturedMenus)
             {
                 var imagePath = string.IsNullOrWhiteSpace(item.ImagePath)
-                    ? "/theme/assets/images/listing-01.jpg"
+                    ? "/images/no-photo.svg"
                     : item.ImagePath;
 
                 var catererName = item.CatererProfile != null
@@ -256,7 +254,7 @@
                     <div class="menu-card">
                         <img src="@imagePath"
                              alt="@item.Name"
-                             onerror="this.src='/theme/assets/images/listing-01.jpg';" />
+                             onerror="this.src='/images/no-photo.svg';" />
 
                         <div class="menu-card-body">
                             <div class="caterer-name">@catererName</div>

@@ -1,0 +1,8 @@
+**/bin
+**/obj
+.git
+tests
+**/appsettings.Development.json
+**/appsettings.Local.json
+**/.env
+Project/wwwroot/uploads/caterers/profile

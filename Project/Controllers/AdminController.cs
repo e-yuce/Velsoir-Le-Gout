@@ -44,6 +44,46 @@ namespace Project.Controllers
             return View();
         }
 
+        public async Task<IActionResult> Caterers()
+        {
+            var caterers = await _context.CatererProfiles
+                .AsNoTracking()
+                .Include(c => c.User)
+                .OrderBy(c => c.IsApproved)
+                .ThenBy(c => c.BrandName)
+                .ToListAsync();
+
+            return View(caterers);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> SetCatererApproval(int id, bool approved)
+        {
+            var caterer = await _context.CatererProfiles.FirstOrDefaultAsync(c => c.CatererProfileId == id);
+
+            if (caterer == null)
+            {
+                return NotFound();
+            }
+
+            caterer.IsApproved = approved;
+            await _context.SaveChangesAsync();
+
+            await _logService.LogAsync(
+                approved ? "CatererApproved" : "CatererApprovalRemoved",
+                $"Admin set caterer #{caterer.CatererProfileId} ({caterer.BrandName}) approved = {approved}.",
+                GetCurrentAdminUserId(),
+                GetCurrentAdminEmail()
+            );
+
+            TempData["SuccessMessage"] = approved
+                ? $"{caterer.BrandName} is approved and visible to customers."
+                : $"{caterer.BrandName} is no longer visible to customers.";
+
+            return RedirectToAction("Caterers");
+        }
+
         public IActionResult Logs(
             string? searchTerm,
             string eventType = "All",
@@ -223,6 +263,13 @@ namespace Project.Controllers
         {
             model.CatererOptions = GetCatererOptions(model.CatererProfileId);
 
+            var photo = model.ImageFile is { Length: > 0 } ? model.ImageFile : null;
+
+            if (photo != null && !await ImageUploads.IsImageAsync(photo))
+            {
+                ModelState.AddModelError("ImageFile", ImageUploads.Rule);
+            }
+
             if (!ModelState.IsValid)
             {
                 return View(model);
@@ -257,8 +304,11 @@ namespace Project.Controllers
             menuItem.MinimumOrderQuantity = model.MinimumOrderQuantity;
             menuItem.CatererProfileId = model.CatererProfileId;
             menuItem.IsAvailable = model.IsAvailable;
-            menuItem.UpdatedAt = DateTime.Now;
-            menuItem.ImagePath = await SaveMenuImageAsync(model.ImageFile, model.ExistingImagePath);
+            menuItem.UpdatedAt = DateTime.UtcNow;
+            if (photo != null)
+            {
+                menuItem.ImagePath = await ImageUploads.SaveAsync(photo, _environment.WebRootPath, "menu");
+            }
 
             await _context.SaveChangesAsync();
 
@@ -285,7 +335,7 @@ namespace Project.Controllers
             }
 
             menuItem.IsAvailable = !menuItem.IsAvailable;
-            menuItem.UpdatedAt = DateTime.Now;
+            menuItem.UpdatedAt = DateTime.UtcNow;
 
             await _context.SaveChangesAsync();
 
@@ -315,7 +365,7 @@ namespace Project.Controllers
             }
 
             menuItem.IsAvailable = false;
-            menuItem.UpdatedAt = DateTime.Now;
+            menuItem.UpdatedAt = DateTime.UtcNow;
 
             await _context.SaveChangesAsync();
 
@@ -364,7 +414,8 @@ namespace Project.Controllers
             string selectionType,
             bool isRequired,
             int minSelection,
-            int maxSelection)
+            int maxSelection,
+            bool appliesToAllGuests)
         {
             var menuItem = _context.MenuItems.FirstOrDefault(m => m.MenuItemId == menuItemId);
 
@@ -373,36 +424,10 @@ namespace Project.Controllers
                 return NotFound();
             }
 
-            if (string.IsNullOrWhiteSpace(groupName))
+            if (MenuRules.CheckGroupName(groupName) is { } groupProblem)
             {
-                TempData["ErrorMessage"] = "Group name is required.";
+                TempData["ErrorMessage"] = groupProblem;
                 return RedirectToAction("ManageCustomizations", new { id = menuItemId });
-            }
-
-            if (selectionType != "Single" && selectionType != "Multiple")
-            {
-                selectionType = "Single";
-            }
-
-            if (minSelection < 0)
-            {
-                minSelection = 0;
-            }
-
-            if (maxSelection < 1)
-            {
-                maxSelection = 1;
-            }
-
-            if (selectionType == "Single")
-            {
-                minSelection = isRequired ? 1 : 0;
-                maxSelection = 1;
-            }
-
-            if (minSelection > maxSelection)
-            {
-                minSelection = maxSelection;
             }
 
             int currentMaxOrder = _context.CustomizationGroups
@@ -410,16 +435,9 @@ namespace Project.Controllers
                 .Select(g => (int?)g.DisplayOrder)
                 .Max() ?? 0;
 
-            var group = new CustomizationGroup
-            {
-                MenuItemId = menuItemId,
-                GroupName = groupName.Trim(),
-                SelectionType = selectionType,
-                IsRequired = isRequired,
-                MinSelection = minSelection,
-                MaxSelection = maxSelection,
-                DisplayOrder = currentMaxOrder + 1
-            };
+            var group = MenuRules.NewGroup(
+                menuItemId, groupName, selectionType, isRequired,
+                minSelection, maxSelection, appliesToAllGuests, currentMaxOrder + 1);
 
             _context.CustomizationGroups.Add(group);
             await _context.SaveChangesAsync();
@@ -454,9 +472,9 @@ namespace Project.Controllers
                 return NotFound();
             }
 
-            if (string.IsNullOrWhiteSpace(optionName))
+            if (MenuRules.CheckOption(optionName, priceChange) is { } optionProblem)
             {
-                TempData["ErrorMessage"] = "Option name is required.";
+                TempData["ErrorMessage"] = optionProblem;
                 return RedirectToAction("ManageCustomizations", new { id = menuItemId });
             }
 
@@ -584,43 +602,6 @@ namespace Project.Controllers
                     Selected = c.CatererProfileId == selectedCatererProfileId
                 })
                 .ToList();
-        }
-
-        private async Task<string> SaveMenuImageAsync(IFormFile? imageFile, string? existingImagePath)
-        {
-            if (imageFile == null || imageFile.Length == 0)
-            {
-                return string.IsNullOrWhiteSpace(existingImagePath)
-                    ? "/theme/assets/images/listing-01.jpg"
-                    : existingImagePath;
-            }
-
-            string[] allowedExtensions = { ".jpg", ".jpeg", ".png", ".webp" };
-            string extension = Path.GetExtension(imageFile.FileName).ToLowerInvariant();
-
-            if (!allowedExtensions.Contains(extension))
-            {
-                return string.IsNullOrWhiteSpace(existingImagePath)
-                    ? "/theme/assets/images/listing-01.jpg"
-                    : existingImagePath;
-            }
-
-            string uploadsFolder = Path.Combine(_environment.WebRootPath, "uploads", "menu");
-
-            if (!Directory.Exists(uploadsFolder))
-            {
-                Directory.CreateDirectory(uploadsFolder);
-            }
-
-            string fileName = $"{Guid.NewGuid()}{extension}";
-            string filePath = Path.Combine(uploadsFolder, fileName);
-
-            using (var stream = new FileStream(filePath, FileMode.Create))
-            {
-                await imageFile.CopyToAsync(stream);
-            }
-
-            return $"/uploads/menu/{fileName}";
         }
 
         private int? GetCurrentAdminUserId()

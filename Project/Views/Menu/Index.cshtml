@@ -44,9 +44,8 @@
 
         @if (string.IsNullOrWhiteSpace(Model.GoogleMapsApiKey))
         {
-            <div class="alert alert-danger">
-                Google Maps API key is missing. Set it with:
-                <code>dotnet user-secrets set "GoogleMaps:ApiKey" "YOUR_GOOGLE_MAPS_API_KEY"</code>
+            <div class="alert alert-secondary">
+                The map is switched off because no Google Maps key is set. See the README to turn it on.
             </div>
         }
         else
@@ -274,7 +273,7 @@
                             <img src="@item.ImagePath"
                                  alt="@item.Name"
                                  style="width:100%;height:210px;object-fit:cover;"
-                                 onerror="this.src='/theme/assets/images/listing-01.jpg';" />
+                                 onerror="this.src='/images/no-photo.svg';" />
 
                             <div style="padding:20px;">
                                 <h4 style="color:#1f2f46;font-weight:700;">@item.Name</h4>

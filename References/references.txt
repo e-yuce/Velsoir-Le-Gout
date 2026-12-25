@@ -51,7 +51,3 @@
 [26] Bootstrap, “Bootstrap 5.3 Documentation,” Bootstrap. [Online]. Available: https://getbootstrap.com/docs/5.3/getting-started/introduction/. [Accessed: May 16, 2026].
 
 [27] TemplateMo, “Plot Listing HTML Template,” TemplateMo. [Online]. Available: https://templatemo.com/tm-564-plot-listing. [Accessed: May 16, 2026].
-
-[28] OpenAI, “ChatGPT Project: web2,” ChatGPT. [Online]. Available: https://chatgpt.com/g/g-p-69f8f115b8c48191b4a180c22ec39437-webreferans/project. [Accessed: May 16, 2026].
-
-[29] OpenAI, “ChatGPT Web Project Workspace,” ChatGPT. [Online]. Available: https://chatgpt.com/g/g-p-69e4b93339748191bc339e8b32007c23-web/project. [Accessed: May 16, 2026].

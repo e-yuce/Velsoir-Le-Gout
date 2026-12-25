@@ -63,6 +63,14 @@
                 <input type="number" name="maxSelection" value="1" min="1" class="form-control" />
             </div>
 
+                <div class="col-md-4 mb-3">
+                    <label class="form-label" for="appliesToAllGuests">Who gets this choice?</label>
+                    <select name="appliesToAllGuests" id="appliesToAllGuests" class="form-select">
+                        <option value="false">Guests are split between options</option>
+                        <option value="true">Every guest gets each chosen option</option>
+                    </select>
+                </div>
+
             <div class="col-md-1 mb-2 d-flex align-items-end">
                 <button type="submit" class="btn btn-success">
                     Add
@@ -88,7 +96,8 @@
                             Type: <strong>@group.SelectionType</strong> |
                             Required: <strong>@group.IsRequired</strong> |
                             Min: <strong>@group.MinSelection</strong> |
-                            Max: <strong>@group.MaxSelection</strong>
+                            Max: <strong>@group.MaxSelection</strong> |
+                            For: <strong>@(group.AppliesToAllGuests ? "Every guest" : "Split between guests")</strong>
                         </p>
                     </div>
 
@@ -115,7 +124,7 @@
                     </div>
 
                     <div class="col-md-2 mb-2">
-                        <input type="number" name="priceChange" step="0.01" value="0.00" class="form-control" />
+                        <input type="number" name="priceChange" min="0" step="0.01" value="0.00" class="form-control" />
                     </div>
 
                     <div class="col-md-2 mb-2">

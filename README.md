@@ -1,91 +1,118 @@
-# Velsoir Le Goût 
+# Velsoir Le Goût
 
-Velsoir Le Goût is an ASP.NET Core MVC catering marketplace demo project with three roles: Admin, Caterer, and User.
+[![CI](https://github.com/e-yuce/Velsoir-Le-Gout/actions/workflows/ci.yml/badge.svg)](https://github.com/e-yuce/Velsoir-Le-Gout/actions/workflows/ci.yml)
 
-## Public Demo Setup
+A catering marketplace for Ankara. Customers pick a package, split the menu between their guests and place an order. Caterers manage their packages and orders, and an admin approves new caterers.
 
-This repository intentionally does not include real API keys, Gmail app passwords, or private database credentials.
+This is a portfolio project. It takes no real payments, and all caterers, customers and reviews are invented.
 
-The project is configured so a downloaded copy can still run as a demo:
+![Catering packages with prices and ratings](docs/screenshots/menu.png)
 
-- The default database connection uses LocalDB.
-- Two-factor authentication is disabled by default.
-- Google Maps key is empty by default. The site still runs, but map/distance features require a real key.
-- Email sending is disabled in practice unless SMTP settings are added.
+## Start it
 
-## Requirements
+You need [Docker](https://docs.docker.com/get-started/get-docker/) with at least 2 GB of memory free for SQL Server.
 
-- .NET SDK
-- SQL Server LocalDB or SQL Server Express
-- SQL Server Management Studio recommended
-
-## Database Setup
-
-Run the SQL files in the `Queries` folder in this order:
-
-1. `00_DropAndCreateDatabase.sql`
-2. `01_CreateSchema.sql`
-3. `02_SeedRolesUsersCaterersAnkara.sql`
-4. `03_SeedMenuPackages.sql`
-5. `04_SeedUniqueFoodAndServiceOptions.sql`
-6. `05_SeedUniqueDrinkPackagesTL.sql`
-7. `06_SeedCompletedOrdersRatingsAndComments.sql`
-8. `07_SeedSystemLogs.sql`
-9. `08_VerificationQueries.sql`
-
-You can also run `Run_All_SQLCMD_Mode.sql` in SSMS after enabling:
-
-`Query -> SQLCMD Mode`
-
-## Demo Login
-
-Admin account:
-
-- Email: `velsoirlegout@gmail.com`
-- Password: `admin123`
-
-Two-factor authentication is disabled by default for public demo stability.
-
-## Run the Project
-
-From the `Project` folder:
-
-```powershell
-dotnet restore
-dotnet run
+```
+docker compose up --build
 ```
 
-Then open the localhost URL shown in the terminal.
+Open <http://localhost:8080>. The database and sample data are created on the first start.
 
-## Local Secrets
+| Role | Email | Password |
+| --- | --- | --- |
+| Customer | `user@velsoir.com` | `user123` |
+| Caterer | `azureplate@velsoir.com` | `caterer123` |
+| Admin | `admin@velsoir.com` | `admin123` |
 
-For local private development, use .NET User Secrets instead of writing secrets into `appsettings.json`.
+These passwords are public, so run the demo only on your own computer. `docker compose down -v` removes it with its data.
 
-```powershell
-dotnet user-secrets init
+<details>
+<summary>Start it without Docker (Windows)</summary>
+
+You need the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) and [SQL Server LocalDB](https://learn.microsoft.com/en-us/sql/database-engine/configure-windows/sql-server-express-localdb).
+
+```
+dotnet run --project Project --launch-profile http
 ```
 
-Set a custom SQL Server Express connection string:
+Open <http://localhost:5023>.
 
-```powershell
-dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=.\SQLEXPRESS;Database=VelsoirLeGoutDB;Trusted_Connection=True;TrustServerCertificate=True;"
+</details>
+
+## What it does
+
+- **Customers** search packages, choose dishes per guest, order, download a PDF receipt and agreement, join a video call and leave a review.
+- **Caterers** create packages with their own option groups and prices, and see only their own orders.
+- **Admins** approve caterers, edit any package and read the activity log.
+
+| Split a menu between guests | Check the order |
+| --- | --- |
+| ![Choosing how many guests get each starter](docs/screenshots/customize.png) | ![Order summary with every option and the total](docs/screenshots/checkout.png) |
+
+| Caterer notifications | Caterer approval |
+| --- | --- |
+| ![A caterer's new orders and call requests](docs/screenshots/caterer-orders.png) | ![An admin's list of caterers](docs/screenshots/admin-caterers.png) |
+
+## Problems worth reading about
+
+The first version worked in a demo but had serious bugs. Each fix below has a test.
+
+| Problem | Fix | Tests |
+| --- | --- | --- |
+| A customer could edit the cart cookie and pay 600 TL for a 29,600 TL order | The server works out every price from the database | [SecurityTests](tests/Velsoir.Tests/SecurityTests.cs) |
+| A checkout that failed halfway left a paid order with items missing | Everything is saved in one transaction, or nothing is | [MoneyTests](tests/Velsoir.Tests/MoneyTests.cs) |
+| Renaming an option group changed the price | Each group stores how it is priced | [MoneyTests](tests/Velsoir.Tests/MoneyTests.cs) |
+| Sending a fake IP header avoided the login lockout | Forwarded headers are trusted only from a known proxy | [SecurityTests](tests/Velsoir.Tests/SecurityTests.cs) |
+| Video room names could be worked out from the source code | Each order has a random room token | [SecurityTests](tests/Velsoir.Tests/SecurityTests.cs) |
+
+[DECISIONS.md](DECISIONS.md) explains the choices behind the design.
+
+## How it is built
+
+ASP.NET Core MVC on .NET 10, EF Core, SQL Server, Razor, Bootstrap and QuestPDF.
+
+| Folder | Contents |
+| --- | --- |
+| `Project/Controllers`, `Project/Views` | Pages for each role |
+| `Project/Services` | Pricing, email, PDFs, maps and logging |
+| `Project/Data` | Sample data |
+| `Project/Migrations` | Database schema |
+| `tests/Velsoir.Tests` | Tests that run the real app against SQL Server |
+
+`/health` reports whether the app can reach its database.
+
+## Tests
+
+```
+dotnet test --solution Velsoir.sln
 ```
 
-Set a Google Maps API key:
+The tests use LocalDB. To use another server, set `VELSOIR_TEST_SQL` to its connection string. Each test creates its own database and deletes it afterwards.
 
-```powershell
-dotnet user-secrets set "GoogleMaps:ApiKey" "YOUR_REAL_GOOGLE_MAPS_API_KEY"
+GitHub Actions runs the tests on every push, then starts the Docker demo and signs in to it.
+
+## Optional settings
+
+Everything above works without these. Keep keys out of the repository by using [user secrets](https://learn.microsoft.com/en-us/aspnet/core/security/app-secrets):
+
+```
+dotnet user-secrets --project Project set "GoogleMaps:ApiKey" "<key>"
 ```
 
-Set Gmail SMTP and enable 2FA:
+| Setting | Turns on |
+| --- | --- |
+| `GoogleMaps:ApiKey` | The map and driving distances |
+| `EmailSettings:FromEmail`, `EmailSettings:Username`, `EmailSettings:Password` | Order emails (Gmail by default) |
+| `Security:EnableTwoFactor` = `true` | A sign-in code by email, which needs the email settings |
 
-```powershell
-dotnet user-secrets set "EmailSettings:FromEmail" "your-email@gmail.com"
-dotnet user-secrets set "EmailSettings:Username" "your-email@gmail.com"
-dotnet user-secrets set "EmailSettings:Password" "YOUR_GMAIL_APP_PASSWORD"
-dotnet user-secrets set "Security:EnableTwoFactor" "true"
-```
+User secrets apply when you start the app without Docker.
 
-## Important Security Note
+## Not finished yet
 
-Never commit real API keys, Gmail app passwords, private database connection strings, or production secrets.
+- Orders have no event date, address or allergen details, and are marked completed as soon as they are placed.
+- There is no cancellation, refund or password reset.
+- The site is in English only, and some pages scroll sideways on a phone.
+
+## License
+
+The code is under the [MIT License](LICENSE). Libraries in `Project/wwwroot/lib` keep their own licenses.
