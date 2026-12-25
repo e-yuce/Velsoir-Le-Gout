@@ -1,4 +1,6 @@
 using System.Net;
+using System.Text.RegularExpressions;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -189,12 +191,38 @@ public class SampleDataTests : IAsyncLifetime
         await db.Orders.CountAsync(),
         await db.Ratings.CountAsync()));
 
-    private static async Task AssertLoadsAsync(HttpClient client, params string[] pages)
+    private async Task AssertLoadsAsync(HttpClient client, params string[] pages)
     {
+        // The app under test has an empty web folder, so look in the one that ships.
+        string webFiles = Path.Join(_app.Services.GetRequiredService<IWebHostEnvironment>().ContentRootPath, "wwwroot");
+        var checkedFiles = new HashSet<string>();
+
         foreach (string page in pages)
         {
             var response = await client.GetAsync(page);
             Assert.True(response.StatusCode == HttpStatusCode.OK, $"{page} returned {(int)response.StatusCode}");
+
+            if (response.Content.Headers.ContentType?.MediaType != "text/html")
+            {
+                continue;
+            }
+
+            string html = await response.Content.ReadAsStringAsync();
+
+            foreach (Match match in LocalFile.Matches(html))
+            {
+                string file = match.Groups[1].Value;
+
+                if (checkedFiles.Add(file))
+                {
+                    Assert.True(File.Exists(Path.Join(webFiles, file)), $"{page} uses {file}, which does not exist");
+                }
+            }
         }
+
+        Assert.NotEmpty(checkedFiles);
     }
+
+    // Images, scripts, stylesheets and fallback images, but not links to other pages.
+    private static readonly Regex LocalFile = new(@"['""(](/[\w\-./]+\.(?:css|js|png|jpe?g|webp|svg|ico))\b");
 }

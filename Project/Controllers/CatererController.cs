@@ -490,7 +490,7 @@ namespace Project.Controllers
         private static string GetCatererProfileImageOrDefault(CatererProfile catererProfile)
         {
             return string.IsNullOrWhiteSpace(catererProfile.ProfileImagePath)
-                ? "/theme/assets/images/listing-01.jpg"
+                ? "/images/no-photo.svg"
                 : catererProfile.ProfileImagePath;
         }
     }

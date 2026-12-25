@@ -55,7 +55,7 @@ namespace Project.Services
                 MenuItemName = menu.Name,
                 Description = menu.Description,
                 ImagePath = string.IsNullOrWhiteSpace(menu.ImagePath)
-                    ? "/theme/assets/images/listing-01.jpg"
+                    ? "/images/no-photo.svg"
                     : menu.ImagePath,
                 CatererName = menu.CatererProfile.BrandName,
                 Quantity = guests,

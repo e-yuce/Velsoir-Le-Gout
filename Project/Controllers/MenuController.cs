@@ -190,7 +190,7 @@ namespace Project.Controllers
                         Name = m.Name,
                         Description = m.Description ?? string.Empty,
                         ImagePath = string.IsNullOrWhiteSpace(m.ImagePath)
-                            ? "/theme/assets/images/listing-01.jpg"
+                            ? "/images/no-photo.svg"
                             : m.ImagePath,
                         BasePrice = m.BasePrice,
                         MinimumOrderQuantity = m.MinimumOrderQuantity,

@@ -9,7 +9,7 @@ trap 'rm -f "$cookies"' EXIT
 get() { curl --fail --silent --show-error --cookie "$cookies" --cookie-jar "$cookies" "${@:2}" "$site$1"; }
 
 [ "$(get /health)" = Healthy ]
-get /theme/vendor/bootstrap/css/bootstrap.min.css --output /dev/null
+get /lib/bootstrap/dist/css/bootstrap.min.css --output /dev/null
 
 token=$(get /Account/Login | sed -n 's/.*name="__RequestVerificationToken" type="hidden" value="\([^"]*\)".*/\1/p' | head -n 1)
 curl --fail --silent --show-error --output /dev/null --cookie "$cookies" --cookie-jar "$cookies" \

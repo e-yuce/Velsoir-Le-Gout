@@ -4,7 +4,7 @@
     ViewData["Title"] = "Edit Caterer Profile";
 
     string currentProfileImage = string.IsNullOrWhiteSpace(Model.ProfileImagePath)
-        ? "/theme/assets/images/listing-01.jpg"
+        ? "/images/no-photo.svg"
         : Model.ProfileImagePath;
 }
 
@@ -46,7 +46,7 @@
                     <img src="@currentProfileImage"
                          alt="@Model.BrandName"
                          style="width:100%;height:220px;object-fit:contain;border-radius:12px;background:white;"
-                         onerror="this.src='/theme/assets/images/listing-01.jpg';" />
+                         onerror="this.src='/images/no-photo.svg';" />
                 </div>
 
                 <div class="mt-3">

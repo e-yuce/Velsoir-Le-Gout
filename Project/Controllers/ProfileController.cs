@@ -140,7 +140,7 @@ namespace Project.Controllers
                     Description = "New catering partner",
                     Address = null,
                     IsApproved = false,
-                    ProfileImagePath = "/theme/assets/images/listing-01.jpg"
+                    ProfileImagePath = "/images/no-photo.svg"
                 };
 
                 _context.CatererProfiles.Add(catererProfile);
@@ -190,7 +190,7 @@ namespace Project.Controllers
                     UserId = user.UserId,
                     BrandName = model.BrandName,
                     IsApproved = false,
-                    ProfileImagePath = "/theme/assets/images/listing-01.jpg"
+                    ProfileImagePath = "/images/no-photo.svg"
                 };
 
                 _context.CatererProfiles.Add(catererProfile);
@@ -223,7 +223,7 @@ namespace Project.Controllers
 
             string profileImagePath = photo != null
                 ? await ImageUploads.SaveAsync(photo, _environment.WebRootPath, "caterers/profile")
-                : catererProfile.ProfileImagePath ?? "/theme/assets/images/listing-01.jpg";
+                : catererProfile.ProfileImagePath ?? "/images/no-photo.svg";
 
             catererProfile.ProfileImagePath = profileImagePath;
 

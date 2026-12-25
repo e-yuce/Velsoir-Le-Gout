@@ -7,11 +7,7 @@
 
     <title>@ViewData["Title"] - Velsoir Le Goût</title>
 
-    <link rel="stylesheet" href="~/theme/vendor/bootstrap/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/theme/assets/css/fontawesome.css" />
-    <link rel="stylesheet" href="~/theme/assets/css/animated.css" />
-    <link rel="stylesheet" href="~/theme/assets/css/owl.css" />
-    <link rel="stylesheet" href="~/theme/assets/css/templatemo-plot-listing.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
 
     <style>
         * {
@@ -251,8 +247,7 @@
                     <div class="velsoir-brand-logo-wrap">
                         <img src="~/images/logo_amblem.png"
                              alt="Velsoir Le Goût"
-                             class="velsoir-brand-logo"
-                             onerror="this.src='/logo_amblem.png';" />
+                             class="velsoir-brand-logo" />
                     </div>
 
                     <div class="velsoir-brand-text">
@@ -267,8 +262,7 @@
                     <div class="velsoir-brand-logo-wrap">
                         <img src="~/images/logo_amblem.png"
                              alt="Velsoir Le Goût"
-                             class="velsoir-brand-logo"
-                             onerror="this.src='/logo_amblem.png';" />
+                             class="velsoir-brand-logo" />
                     </div>
 
                     <div class="velsoir-brand-text">
@@ -392,12 +386,8 @@
     </div>
 </footer>
 
-<script src="~/theme/vendor/jquery/jquery.min.js"></script>
-<script src="~/theme/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
-<script src="~/theme/assets/js/owl-carousel.js"></script>
-<script src="~/theme/assets/js/animation.js"></script>
-<script src="~/theme/assets/js/imagesloaded.js"></script>
-<script src="~/theme/assets/js/custom.js"></script>
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
 
 @await RenderSectionAsync("Scripts", required: false)
 
