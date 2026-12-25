@@ -12,6 +12,11 @@ services:
       DemoDatabase: "true"
       ConnectionStrings__DefaultConnection: "Server=db;Database=VelsoirLeGout;User Id=sa;Password=${DB_PASSWORD:-Local-Demo-0nly};TrustServerCertificate=True"
       Logging__Console__FormatterName: json
+      SiteUrl: http://localhost:8080
+      EmailSettings__Host: mail
+      EmailSettings__Port: "1025"
+      EmailSettings__EnableSsl: "false"
+      EmailSettings__FromEmail: hello@velsoir.example
     volumes:
       - uploads:/app/wwwroot/uploads
     depends_on:
@@ -38,6 +43,12 @@ services:
       interval: 5s
       timeout: 5s
       retries: 30
+
+  # Catches every email the site sends. Read them at http://localhost:8025
+  mail:
+    image: axllent/mailpit:v1.35
+    ports:
+      - "127.0.0.1:8025:8025"
 
 volumes:
   database:

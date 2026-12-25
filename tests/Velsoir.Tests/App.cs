@@ -75,6 +75,7 @@ public sealed class App : WebApplicationFactory<Program>
         builder.UseEnvironment("Testing");
         builder.UseWebRoot(_webRoot);
         builder.UseSetting("ConnectionStrings:DefaultConnection", ConnectionString);
+        builder.UseSetting("SiteUrl", "https://velsoir.test");
         builder.UseSetting("Security:EnableTwoFactor", _twoFactor ? "true" : "false");
         builder.ConfigureLogging(logging => logging.ClearProviders());
 
@@ -127,6 +128,28 @@ public sealed class FakeEmail : IEmailService
         }
 
         return Task.CompletedTask;
+    }
+
+    public int CountFor(string to)
+    {
+        lock (Sent)
+        {
+            return Sent.Count(m => m.To == to);
+        }
+    }
+
+    /// <summary>Account emails go out in the background, so they can arrive just after the page.</summary>
+    public async Task<(string To, string Subject, string Body)> WaitForAsync(string to)
+    {
+        for (int i = 0; i < 100 && CountFor(to) == 0; i++)
+        {
+            await Task.Delay(50);
+        }
+
+        lock (Sent)
+        {
+            return Sent.Last(m => m.To == to);
+        }
     }
 }
 

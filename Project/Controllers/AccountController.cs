@@ -14,6 +14,12 @@ namespace Project.Controllers
 {
     public class AccountController : Controller
     {
+        public const string StampClaim = "Velsoir.SecurityStamp";
+
+        // Checked when nobody has the email address, so that answer takes as long as a wrong password.
+        private static readonly string NobodysPasswordHash =
+            new PasswordHasher<User>().HashPassword(new User(), Guid.NewGuid().ToString());
+
         private const int TwoFactorCodeMinutes = 5;
         private const int MaxTwoFactorAttempts = 5;
 
@@ -26,6 +32,8 @@ namespace Project.Controllers
         private readonly IEmailService _emailService;
         private readonly ILogService _logService;
         private readonly ILoginAttemptService _loginAttemptService;
+        private readonly AccountLinks _accountLinks;
+        private readonly AccountEmails _accountEmails;
         private readonly IConfiguration _configuration;
         private readonly TimeProvider _clock;
         private readonly ILogger<AccountController> _logger;
@@ -36,6 +44,8 @@ namespace Project.Controllers
             IEmailService emailService,
             ILogService logService,
             ILoginAttemptService loginAttemptService,
+            AccountLinks accountLinks,
+            AccountEmails accountEmails,
             IConfiguration configuration,
             TimeProvider clock,
             ILogger<AccountController> logger)
@@ -47,6 +57,8 @@ namespace Project.Controllers
             _emailService = emailService;
             _logService = logService;
             _loginAttemptService = loginAttemptService;
+            _accountLinks = accountLinks;
+            _accountEmails = accountEmails;
             _configuration = configuration;
         }
 
@@ -119,35 +131,47 @@ namespace Project.Controllers
                 return View(model);
             }
 
-            bool emailExists = _context.Users.Any(u => u.Email.ToLower() == normalizedEmail);
-
-            if (emailExists)
-            {
-                ModelState.AddModelError("", "Email already exists.");
-
-                model.Password = string.Empty;
-                model.ConfirmPassword = string.Empty;
-                model.Website = string.Empty;
-
-                return View(model);
-            }
-
             var user = new User
             {
                 FullName = model.FullName.Trim(),
                 Email = normalizedEmail,
                 Phone = string.IsNullOrWhiteSpace(model.Phone) ? null : model.Phone.Trim(),
                 RoleId = model.RoleId,
-                CreatedAt = DateTime.UtcNow,
+                CreatedAt = _clock.GetUtcNow().UtcDateTime,
                 IsActive = true
             };
 
             user.PasswordHash = _passwordHasher.HashPassword(user, model.Password);
 
+            var role = await _context.Roles.FirstOrDefaultAsync(r => r.RoleId == model.RoleId);
+
+            // Same answer whether or not the address is taken. Only its owner learns more, by email.
+            TempData["SuccessMessage"] = "Check your email. We sent you a link to finish your registration." +
+                (role?.Name == "Caterer" ? " Customers will see your kitchen once an admin approves it." : "");
+
+            var existing = await _context.Users.FirstOrDefaultAsync(u => u.Email.ToLower() == normalizedEmail);
+
+            if (existing != null)
+            {
+                HttpContext.Session.Remove(RegisterFormLoadedSessionKey);
+
+                if (existing.IsActive)
+                {
+                    _accountEmails.SendLimited(
+                        existing.Email,
+                        "You already have a Velsoir Le Goût account",
+                        "Someone used this address to register, but you already have an account.\n\n" +
+                        "You can sign in as usual. If you don't know the password, choose a new one here within one hour:\n" +
+                        $"{_accountLinks.Create(AccountLink.ResetPassword, existing)}\n\n" +
+                        "If this wasn't you, you can ignore this email.",
+                        GetClientIpAddress());
+                }
+
+                return RedirectToAction("Login");
+            }
+
             _context.Users.Add(user);
             await _context.SaveChangesAsync();
-
-            var role = await _context.Roles.FirstOrDefaultAsync(r => r.RoleId == model.RoleId);
 
             if (role != null && role.Name == "Caterer")
             {
@@ -171,9 +195,7 @@ namespace Project.Controllers
                 user.Email
             );
 
-            TempData["SuccessMessage"] = role?.Name == "Caterer"
-                ? "Registration successful. Customers will see your kitchen once an admin approves it."
-                : "Registration successful.";
+            SendConfirmation(user);
             return RedirectToAction("Login");
         }
 
@@ -228,6 +250,11 @@ namespace Project.Controllers
                 .Include(u => u.Role)
                 .FirstOrDefaultAsync(u => u.Email.ToLower() == normalizedEmail && u.IsActive);
 
+            if (user == null)
+            {
+                _passwordHasher.VerifyHashedPassword(new User(), NobodysPasswordHash, model.Password);
+            }
+
             if (user == null || !VerifyPassword(user, model.Password))
             {
                 int failedAttempts = _loginAttemptService.RecordFailedAttempt(
@@ -264,6 +291,13 @@ namespace Project.Controllers
 
             _loginAttemptService.ResetAttempts(normalizedEmail, ipAddress);
 
+            if (!user.EmailConfirmed)
+            {
+                SendConfirmation(user);
+                ModelState.AddModelError("", "Please confirm your email first. Use the link we sent you, and check your spam folder too.");
+                return View(model);
+            }
+
             if (!twoFactorEnabled)
             {
                 Clear2FA();
@@ -284,6 +318,7 @@ namespace Project.Controllers
             string expires = _clock.GetUtcNow().AddMinutes(TwoFactorCodeMinutes).ToString("O");
 
             HttpContext.Session.SetString("2FA_UserId", user.UserId.ToString());
+            HttpContext.Session.SetString("2FA_Stamp", user.SecurityStamp.ToString());
             HttpContext.Session.SetString("2FA_Code", code);
             HttpContext.Session.SetString("2FA_Expires", expires);
             HttpContext.Session.SetInt32("2FA_Attempts", 0);
@@ -370,7 +405,7 @@ namespace Project.Controllers
                 .Include(u => u.Role)
                 .FirstOrDefaultAsync(u => u.UserId == int.Parse(userId));
 
-            if (user == null || !user.IsActive)
+            if (user == null || !user.IsActive || user.SecurityStamp.ToString() != HttpContext.Session.GetString("2FA_Stamp"))
             {
                 Clear2FA();
                 ModelState.AddModelError("", "Session expired.");
@@ -435,6 +470,109 @@ namespace Project.Controllers
             return RedirectByRole(user);
         }
 
+        /// <summary>Only shows a button, because mail scanners open every link.</summary>
+        [HttpGet]
+        public async Task<IActionResult> ConfirmEmail(string? token)
+        {
+            ViewBag.Token = await _accountLinks.FindUserAsync(AccountLink.ConfirmEmail, token) == null ? null : token;
+            return View();
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [ActionName("ConfirmEmail")]
+        public async Task<IActionResult> ConfirmEmailPost(string? token)
+        {
+            var user = await _accountLinks.FindUserAsync(AccountLink.ConfirmEmail, token);
+
+            if (user == null)
+            {
+                return View("ConfirmEmail");
+            }
+
+            user.EmailConfirmed = true;
+            await _context.SaveChangesAsync();
+            await _logService.LogAsync("EmailConfirmed", "Email address confirmed.", user.UserId, user.Email);
+
+            TempData["SuccessMessage"] = "Your email is confirmed. You can sign in now.";
+            return RedirectToAction("Login");
+        }
+
+        [HttpGet]
+        public IActionResult ForgotPassword()
+        {
+            return View(new ForgotPasswordViewModel());
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ForgotPassword(ForgotPasswordViewModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            string normalizedEmail = model.Email.Trim().ToLowerInvariant();
+            var user = await _context.Users.FirstOrDefaultAsync(u => u.Email.ToLower() == normalizedEmail && u.IsActive);
+
+            if (user != null)
+            {
+                _accountEmails.SendLimited(
+                    user.Email,
+                    "Choose a new Velsoir Le Goût password",
+                    "Someone asked for a new password for your account. Choose one here within one hour:\n" +
+                    $"{_accountLinks.Create(AccountLink.ResetPassword, user)}\n\n" +
+                    "If this wasn't you, you can ignore this email. Your password stays the same.",
+                    GetClientIpAddress());
+
+                await _logService.LogAsync("PasswordResetRequested", "Password reset requested.", user.UserId, user.Email);
+            }
+
+            ViewBag.Sent = true;
+            return View(model);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> ResetPassword(string? token)
+        {
+            ViewBag.LinkIsDead = await _accountLinks.FindUserAsync(AccountLink.ResetPassword, token) == null;
+            return View(new ResetPasswordViewModel { Token = token });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ResetPassword(ResetPasswordViewModel model)
+        {
+            var user = await _accountLinks.FindUserAsync(AccountLink.ResetPassword, model.Token);
+
+            if (user != null && !ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            if (user == null || !await ChangePasswordAsync(user, model.Password))
+            {
+                ViewBag.LinkIsDead = true;
+                return View(model);
+            }
+
+            _loginAttemptService.ResetAttempts(user.Email, GetClientIpAddress());
+            await HttpContext.SignOutAsync();
+            Clear2FA();
+
+            _accountEmails.Send(
+                user.Email,
+                "Your Velsoir Le Goût password was changed",
+                "Your password was changed and every device was signed out.\n\n" +
+                "If this wasn't you, use \"Forgot your password?\" on the login page right away.");
+
+            await _logService.LogAsync("PasswordReset", "Password changed with an emailed link.", user.UserId, user.Email);
+
+            TempData["SuccessMessage"] = "Your password is changed. Please sign in.";
+            return RedirectToAction("Login");
+        }
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Logout()
@@ -461,6 +599,32 @@ namespace Project.Controllers
             return View();
         }
 
+        /// <summary>Whoever has the link reads the mailbox, so this confirms the address too.</summary>
+        /// <returns>False when the same link was used a moment earlier.</returns>
+        private async Task<bool> ChangePasswordAsync(User user, string password)
+        {
+            string hash = _passwordHasher.HashPassword(user, password);
+            Guid newStamp = Guid.NewGuid();
+
+            return await _context.Users
+                .Where(u => u.UserId == user.UserId && u.SecurityStamp == user.SecurityStamp)
+                .ExecuteUpdateAsync(s => s
+                    .SetProperty(u => u.PasswordHash, hash)
+                    .SetProperty(u => u.SecurityStamp, newStamp)
+                    .SetProperty(u => u.EmailConfirmed, true)) == 1;
+        }
+
+        private void SendConfirmation(User user)
+        {
+            _accountEmails.SendLimited(
+                user.Email,
+                "Confirm your Velsoir Le Goût account",
+                "Welcome! Confirm your email within 24 hours to start using your account:\n" +
+                $"{_accountLinks.Create(AccountLink.ConfirmEmail, user)}\n\n" +
+                "If you didn't register, don't open the link.",
+                GetClientIpAddress());
+        }
+
         private bool IsTwoFactorEnabled()
         {
             string? value = _configuration["Security:EnableTwoFactor"];
@@ -480,7 +644,8 @@ namespace Project.Controllers
                 new Claim(ClaimTypes.NameIdentifier, user.UserId.ToString()),
                 new Claim(ClaimTypes.Name, user.FullName),
                 new Claim(ClaimTypes.Email, user.Email),
-                new Claim(ClaimTypes.Role, user.Role.Name)
+                new Claim(ClaimTypes.Role, user.Role.Name),
+                new Claim(StampClaim, user.SecurityStamp.ToString())
             };
 
             var authProperties = new AuthenticationProperties
@@ -523,7 +688,7 @@ namespace Project.Controllers
         {
             HttpContext.Session.SetString(
                 RegisterFormLoadedSessionKey,
-                DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString()
+                _clock.GetUtcNow().ToUnixTimeSeconds().ToString()
             );
         }
 
@@ -546,7 +711,7 @@ namespace Project.Controllers
                 return true;
             }
 
-            long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            long now = _clock.GetUtcNow().ToUnixTimeSeconds();
             long elapsed = now - loadedAt;
 
             if (elapsed < MinimumRegisterSeconds)
@@ -565,6 +730,7 @@ namespace Project.Controllers
         private void Clear2FA()
         {
             HttpContext.Session.Remove("2FA_UserId");
+            HttpContext.Session.Remove("2FA_Stamp");
             HttpContext.Session.Remove("2FA_Code");
             HttpContext.Session.Remove("2FA_Expires");
             HttpContext.Session.Remove("2FA_Attempts");

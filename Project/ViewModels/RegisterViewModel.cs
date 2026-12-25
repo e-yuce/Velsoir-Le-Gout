@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Project.ViewModels
 {
-    public class RegisterViewModel
+    public class RegisterViewModel : NewPasswordViewModel
     {
         [Required]
         [StringLength(150)]
@@ -19,20 +19,6 @@ namespace Project.ViewModels
 
         [Required]
         public int RoleId { get; set; }
-
-        [Required]
-        [DataType(DataType.Password)]
-        [MinLength(10, ErrorMessage = "Password must be at least 10 characters.")]
-        [RegularExpression(
-            @"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z\d]).{10,}$",
-            ErrorMessage = "Password must include uppercase, lowercase, number, and symbol."
-        )]
-        public string Password { get; set; } = string.Empty;
-
-        [Required]
-        [DataType(DataType.Password)]
-        [Compare("Password", ErrorMessage = "Passwords do not match.")]
-        public string ConfirmPassword { get; set; } = string.Empty;
 
         public string? Website { get; set; }
     }

@@ -35,7 +35,7 @@ public sealed class World
 
         User Account(string email, string name, Role role)
         {
-            var account = new User { Email = email, FullName = name, Role = role, IsActive = true };
+            var account = new User { Email = email, FullName = name, Role = role, IsActive = true, EmailConfirmed = true };
             account.PasswordHash = new PasswordHasher<User>().HashPassword(account, Password);
             db.Users.Add(account);
             return account;

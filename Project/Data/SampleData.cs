@@ -86,6 +86,7 @@ namespace Project.Data
                 Email = email,
                 Role = role,
                 IsActive = true,
+                EmailConfirmed = true,
                 CreatedAt = createdAt,
                 Phone = "05000000000",
                 Address = Home,

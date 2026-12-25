@@ -53,6 +53,10 @@ public class SchemaTests
         Assert.Empty(caterer.ServedDistricts);
         Assert.Equal(OrderStatus.Completed, order.OrderStatus);
         Assert.Equal(order.CreatedAt, order.EventAt);
+
+        var user = await db.Users.SingleAsync();
+        Assert.True(user.EmailConfirmed);
+        Assert.NotEqual(Guid.Empty, user.SecurityStamp);
     }
 }
 
@@ -145,7 +149,8 @@ public class SampleDataTests : IAsyncLifetime
     {
         var visitor = _app.Browser();
 
-        await AssertLoadsAsync(visitor, "/", "/Account/Login", "/Account/Register", "/Account/AccessDenied");
+        await AssertLoadsAsync(visitor, "/", "/Account/Login", "/Account/Register", "/Account/AccessDenied",
+            "/Account/ForgotPassword", "/Account/ResetPassword?token=wrong", "/Account/ConfirmEmail?token=wrong");
     }
 
     [Fact]

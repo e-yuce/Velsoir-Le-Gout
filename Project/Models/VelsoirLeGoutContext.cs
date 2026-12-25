@@ -364,6 +364,7 @@ public partial class VelsoirLeGoutContext : DbContext
                 .HasColumnType("decimal(10, 2)");
             entity.Property(e => e.PasswordHash).HasMaxLength(255);
             entity.Property(e => e.Phone).HasMaxLength(30);
+            entity.Property(e => e.SecurityStamp).HasDefaultValueSql("(newid())");
 
             entity.HasOne(d => d.Role).WithMany(p => p.Users)
                 .HasForeignKey(d => d.RoleId)

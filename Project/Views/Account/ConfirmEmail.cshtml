@@ -1,0 +1,22 @@
+@{
+    ViewData["Title"] = "Confirm your email";
+}
+
+<div style="max-width:560px;margin:60px auto;background:white;padding:35px;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,0.08);">
+    <h2 style="color:#1f2f46;font-weight:700;">Confirm your email</h2>
+
+    @if (ViewBag.Token is string token)
+    {
+        <p style="color:#666;">One click and your account is ready.</p>
+
+        <form asp-action="ConfirmEmail" method="post">
+            <input type="hidden" name="token" value="@token" />
+            <button type="submit" class="btn btn-primary" style="background:#c8a96a;border:none;">Confirm my email</button>
+        </form>
+    }
+    else
+    {
+        <p role="alert">This link no longer works. Sign in with your password and we will send a new one.</p>
+        <p class="mb-0"><a asp-action="Login">Go to login</a></p>
+    }
+</div>

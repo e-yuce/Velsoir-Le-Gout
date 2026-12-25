@@ -100,7 +100,7 @@ public class SecurityTests : AppTest
         int roleId = await App.DbAsync(db => db.Roles.Where(r => r.Name == "Caterer").Select(r => r.RoleId).SingleAsync());
         var visitor = App.Browser();
         await visitor.GetAsync("/Account/Register");
-        await Task.Delay(TimeSpan.FromSeconds(3.2));
+        App.Clock.Offset = TimeSpan.FromSeconds(4);
 
         var response = await visitor.PostAsync("/Account/Register",
             ("FullName", "Fresh Kitchen"), ("Email", "fresh@test.local"), ("RoleId", roleId),

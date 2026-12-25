@@ -21,6 +21,11 @@ public partial class User
 
     public bool IsActive { get; set; }
 
+    public bool EmailConfirmed { get; set; }
+
+    /// <summary>Changes with the password. Sessions and emailed links with an older value stop working.</summary>
+    public Guid SecurityStamp { get; set; } = Guid.NewGuid();
+
     public string? Address { get; set; }
 
     public decimal? Latitude { get; set; }

@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
+using Project.Controllers;
 using Project.Data;
 using Project.Models;
 using Project.Services;
@@ -51,6 +52,9 @@ builder.Services.AddScoped<OrderSteps>();
 builder.Services.AddScoped<OrderEmails>();
 builder.Services.AddScoped<ILogService, LogService>();
 builder.Services.AddSingleton<ILoginAttemptService, LoginAttemptService>();
+builder.Services.AddScoped<AccountLinks>();
+builder.Services.AddSingleton<AccountEmails>();
+builder.Services.AddHostedService(services => services.GetRequiredService<AccountEmails>());
 
 builder.Services.AddScoped<IReceiptPdfService, ReceiptPdfService>();
 builder.Services.AddScoped<IAgreementPdfService, AgreementPdfService>();
@@ -76,13 +80,14 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         options.ExpireTimeSpan = TimeSpan.FromHours(8);
         options.SlidingExpiration = true;
 
-        // A deactivated or removed account must not keep working until its cookie expires.
+        // A deactivated account or an old password must not keep working until the cookie expires.
         options.Events.OnValidatePrincipal = async context =>
         {
             var db = context.HttpContext.RequestServices.GetRequiredService<VelsoirLeGoutContext>();
 
             if (!int.TryParse(context.Principal?.FindFirstValue(ClaimTypes.NameIdentifier), out int userId) ||
-                !await db.Users.AnyAsync(u => u.UserId == userId && u.IsActive))
+                !Guid.TryParse(context.Principal.FindFirstValue(AccountController.StampClaim), out Guid stamp) ||
+                !await db.Users.AnyAsync(u => u.UserId == userId && u.SecurityStamp == stamp && u.IsActive))
             {
                 context.RejectPrincipal();
                 await context.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
@@ -130,6 +135,12 @@ builder.Services.AddHttpLogging(options =>
 });
 
 var app = builder.Build();
+
+if (!app.Environment.IsDevelopment() && string.IsNullOrWhiteSpace(app.Configuration["SiteUrl"]))
+{
+    throw new InvalidOperationException(
+        "SiteUrl is missing. Set it to the public address of the site, such as https://example.com. Links in emails start with it.");
+}
 
 // Creates the database with sample accounts whose passwords are public. For local use only.
 if (app.Configuration.GetValue<bool>("DemoDatabase"))
