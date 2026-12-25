@@ -59,7 +59,7 @@ The first version worked in a demo but had serious bugs. Each fix below has a te
 
 | Problem | Fix | Tests |
 | --- | --- | --- |
-| A customer could edit the cart cookie and pay 600 TL for a 29,600 TL order | The server works out every price from the database | [MoneyTests](tests/Velsoir.Tests/MoneyTests.cs) |
+| A customer could edit the cart cookie and pay 600 TL for a 29,600 TL order | The server works out every price from the database | [SecurityTests](tests/Velsoir.Tests/SecurityTests.cs) |
 | A checkout that failed halfway left a paid order with items missing | Everything is saved in one transaction, or nothing is | [MoneyTests](tests/Velsoir.Tests/MoneyTests.cs) |
 | Renaming an option group changed the price | Each group stores how it is priced | [MoneyTests](tests/Velsoir.Tests/MoneyTests.cs) |
 | Sending a fake IP header avoided the login lockout | Forwarded headers are trusted only from a known proxy | [SecurityTests](tests/Velsoir.Tests/SecurityTests.cs) |
