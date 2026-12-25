@@ -557,9 +557,11 @@ public sealed class EventRecommendationEngine(VelsoirLeGoutContext db, TimeProvi
         EventKind.Corporate =>
             (searchable.Contains("corporate") || searchable.Contains("lunch") || searchable.Contains("executive") || searchable.Contains("office") ? 35 : 0),
         EventKind.Cocktail =>
-            (searchable.Contains("cocktail") || searchable.Contains("reception") || searchable.Contains("launch") ? 35 : 0),
+            (searchable.Contains("cocktail") || searchable.Contains("kokteyl") || searchable.Contains("launch") ? 40 : 0) +
+            (searchable.Contains("reception") ? 10 : 0),
         EventKind.Gala =>
-            (searchable.Contains("gala") || searchable.Contains("black-tie") || searchable.Contains("banquet") ? 35 : 0),
+            (searchable.Contains("gala") || searchable.Contains("black-tie") ? 40 : 0) +
+            (searchable.Contains("banquet") ? 10 : 0),
         EventKind.Family =>
             (searchable.Contains("family") || searchable.Contains("celebration") || searchable.Contains("buffet") ? 35 : 0),
         EventKind.Brunch =>

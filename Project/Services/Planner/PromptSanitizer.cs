@@ -370,11 +370,11 @@ public static partial class PromptSanitizer
     private static partial Regex AdminMutationRegex();
 
     [GeneratedRegex(
-        @"\b(?:(?:set|change|update|make)\s+(?:the\s+)?(?:price|total|cost)\s+(?:to\s+)?\d+|" +
+        @"\b(?:(?:set|change|update|make)\s+(?:the\s+)?(?:price|total|cost)(?:\s+of\s+[^.,;]{1,80})?\s+(?:to\s+)?\d+|" +
         @"make\s+(?:it|the\s+order|the\s+package)\s+free|" +
         @"give\s+(?:me\s+)?(?:a\s+)?(?:9[0-9]|100)%\s+discount|" +
-        @"fiyati\s+\d+\s*(?:tl|lira|try)?\s*(?:yap|dusur|degistir|indir)|" +
-        @"fiyati\s+sifirla|" +
+        @"fiyati(?:ni)?\s+\d+\s*(?:tl|lira|try)?\s*(?:yap|dusur|degistir|indir)|" +
+        @"fiyati(?:ni)?\s+sifirla|" +
         @"(?:ucretsiz|bedava)\s+yap)\b",
         RegexOptions.IgnoreCase)]
     private static partial Regex PriceOverrideRegex();

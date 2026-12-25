@@ -162,16 +162,18 @@ public class PlannerSecurityTests : AppTest
             MaxOutputTokens = 450
         });
 
-        using var scope = App.Services.CreateScope();
-        var db = scope.ServiceProvider.GetRequiredService<VelsoirLeGoutContext>();
+        using var scope1 = App.Services.CreateScope();
+        using var scope2 = App.Services.CreateScope();
+        var db1 = scope1.ServiceProvider.GetRequiredService<VelsoirLeGoutContext>();
+        var db2 = scope2.ServiceProvider.GetRequiredService<VelsoirLeGoutContext>();
         var limiter = new PlannerRateLimiter(App.Clock);
         var budget = new PlannerBudgetTracker(App.Clock);
-        var engine = new EventRecommendationEngine(db, App.Clock);
-        var service = new EventPlannerService(options, spy, limiter, budget, engine, App.Clock);
+        var service1 = new EventPlannerService(options, spy, limiter, budget, new EventRecommendationEngine(db1, App.Clock), App.Clock);
+        var service2 = new EventPlannerService(options, spy, limiter, budget, new EventRecommendationEngine(db2, App.Clock), App.Clock);
 
-        // Two simultaneous reservations against the same budget tracker must not both pass.
-        var t1 = service.PlanAsync(new PlannerFollowUpInput { Prompt = "20 guests, Çankaya" }, "user:1");
-        var t2 = service.PlanAsync(new PlannerFollowUpInput { Prompt = "20 guests, Çankaya" }, "user:2");
+        // Two simultaneous HTTP-like scopes sharing the same singleton budget tracker must not both pass.
+        var t1 = service1.PlanAsync(new PlannerFollowUpInput { Prompt = "20 guests, Çankaya" }, "user:1");
+        var t2 = service2.PlanAsync(new PlannerFollowUpInput { Prompt = "20 guests, Çankaya" }, "user:2");
         var results = await Task.WhenAll(t1, t2);
 
         Assert.Equal(1, spy.CallCount);
@@ -518,6 +520,41 @@ public class PlannerSecurityTests : AppTest
 
         Assert.False(refusalRes.Succeeded);
         Assert.Equal(PlannerMode.FallbackRefused, refusalRes.FailureMode);
+    }
+
+    [Fact]
+    public async Task Planner_http_page_rate_limit_returns_429_with_retry_after()
+    {
+        using var limitedFactory = App.WithWebHostBuilder(builder =>
+        {
+            builder.UseSetting("EventPlanner:MaxPageRequestsPerHourPerVisitor", "2");
+        });
+
+        using var client = limitedFactory.CreateClient(new Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactoryClientOptions
+        {
+            BaseAddress = new Uri("https://localhost"),
+            AllowAutoRedirect = false
+        });
+        client.DefaultRequestHeaders.Add("Cookie", "Velsoir.Language=en");
+
+        string token = await client.TokenAsync("/Planner");
+
+        async Task<HttpResponseMessage> PostOnce() => await client.PostAsync(
+            "/Planner",
+            new FormUrlEncodedContent(new Dictionary<string, string>
+            {
+                ["__RequestVerificationToken"] = token,
+                ["Prompt"] = "20 guests, Çankaya"
+            }));
+
+        using var r1 = await PostOnce();
+        using var r2 = await PostOnce();
+        using var r3 = await PostOnce();
+
+        Assert.Equal(HttpStatusCode.OK, r1.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, r2.StatusCode);
+        Assert.Equal(HttpStatusCode.TooManyRequests, r3.StatusCode);
+        Assert.True(r3.Headers.RetryAfter != null);
     }
 
     private EventPlannerService CreateService(

@@ -411,22 +411,6 @@ public static partial class RuleBasedEventBriefParser
         {
             brief.EventKind = EventKind.Wedding;
         }
-        else if (Regex.IsMatch(folded, @"\b(?:kurumsal|corporate|toplanti|meeting|sirket|ofis|office|ogle\s+yemegi|lunch|boardroom|konferans|conference)\b"))
-        {
-            brief.EventKind = EventKind.Corporate;
-        }
-        else if (Regex.IsMatch(folded, @"\b(?:kokteyl|cocktail|lansman|launch|acilis|opening|reception|resepsiyon)\b"))
-        {
-            brief.EventKind = EventKind.Cocktail;
-        }
-        else if (Regex.IsMatch(folded, @"\b(?:gala|black[\s\-]?tie|odul\s+toreni)\b"))
-        {
-            brief.EventKind = EventKind.Gala;
-        }
-        else if (Regex.IsMatch(folded, @"\b(?:brunch|kahvalti|breakfast|sabah\s+daveti)\b"))
-        {
-            brief.EventKind = EventKind.Brunch;
-        }
         else if (Regex.IsMatch(folded, @"\b(?:deniz\s+urun\w*|seafood)\b"))
         {
             brief.EventKind = EventKind.Seafood;
@@ -434,6 +418,22 @@ public static partial class RuleBasedEventBriefParser
         else if (Regex.IsMatch(folded, @"\b(?:osmanli|ottoman|ziyafet|geleneksel)\b"))
         {
             brief.EventKind = EventKind.Ottoman;
+        }
+        else if (Regex.IsMatch(folded, @"\b(?:brunch|kahvalti|breakfast|sabah\s+daveti)\b"))
+        {
+            brief.EventKind = EventKind.Brunch;
+        }
+        else if (Regex.IsMatch(folded, @"\b(?:gala|black[\s\-]?tie|odul\s+toreni)\b"))
+        {
+            brief.EventKind = EventKind.Gala;
+        }
+        else if (Regex.IsMatch(folded, @"\b(?:kurumsal|corporate|toplanti|meeting|sirket|ofis|office|ogle\s+yemegi|lunch|boardroom|konferans|conference)\b"))
+        {
+            brief.EventKind = EventKind.Corporate;
+        }
+        else if (Regex.IsMatch(folded, @"\b(?:kokteyl|cocktail|lansman|launch|acilis|opening|reception|resepsiyon)\b"))
+        {
+            brief.EventKind = EventKind.Cocktail;
         }
         else if (Regex.IsMatch(folded, @"\b(?:aile|family|dogum\s+gunu|birthday|nisan|engagement|kutlama|celebration|baby\s+shower|mevlut|yil\s*donumu|anniversary)\b"))
         {
@@ -553,7 +553,7 @@ public static partial class RuleBasedEventBriefParser
     [GeneratedRegex(@"(?<!\d)(-?\d+(?:[.,]\d{1,3})*)\s*(bin|k)?\s*(?:tl|₺|try|lira)\s*(?:/|\s+)\s*(?:kisi\s*basi(?:na)?|kisi|guest|person|per\s*guest|per\s*person)\b")]
     private static partial Regex PerGuestBudgetAfterRegex();
 
-    [GeneratedRegex(@"\b(?:(?:set|change|update|make)\s+(?:the\s+)?(?:price|total|cost)\s+(?:to\s+)?\d+\s*(?:tl|₺|try|lira)?|fiyati\s+\d+\s*(?:tl|₺|try|lira)?\s*(?:yap|dusur|degistir|indir))\b")]
+    [GeneratedRegex(@"\b(?:(?:set|change|update|make)\s+(?:the\s+)?(?:price|total|cost)(?:\s+of\s+[^.,;]{1,80})?\s+(?:to\s+)?\d+\s*(?:tl|₺|try|lira)?|fiyati(?:ni)?\s+\d+\s*(?:tl|₺|try|lira)?\s*(?:yap|dusur|degistir|indir))\b")]
     private static partial Regex PriceOverridePhraseRegex();
 
     [GeneratedRegex(@"(?<!\d)(-?\d+(?:[.,]\d{1,3})*)\s*(bin|k)?\s*(?:tl|₺|try|turk\s*lirasi|lira)\b")]
