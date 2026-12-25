@@ -283,7 +283,7 @@ namespace Project.Data
                 CreatedAt = orderedAt,
                 EventAt = eventAt,
                 EventDistrict = "Çankaya",
-                EventAddress = Home,
+                EventAddress = "Kızılay Mahallesi, Örnek Sokak 1",
                 ContactName = customer.FullName,
                 ContactPhone = "05000000000",
                 OrderItems = [item]

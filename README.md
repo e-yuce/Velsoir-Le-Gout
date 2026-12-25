@@ -45,13 +45,13 @@ Open <http://localhost:5023>. Emails are written to the console instead of being
 - **Caterers** create packages with their own option groups, prices and allergens, set when and where they work, and move each order from accepted to delivered.
 - **Admins** approve caterers, settle disputes, edit any package and read the activity log.
 
-| Split a menu between guests | Check the order |
+| Split a menu between guests | Book the event |
 | --- | --- |
-| ![Choosing how many guests get each starter](docs/screenshots/customize.png) | ![Order summary with every option and the total](docs/screenshots/checkout.png) |
+| ![Choosing how many guests get each starter](docs/screenshots/customize.png) | ![Event details next to the order summary with allergens](docs/screenshots/checkout.png) |
 
-| Caterer notifications | Caterer approval |
+| Accept or decline a booking | Caterer approval |
 | --- | --- |
-| ![A caterer's new orders and call requests](docs/screenshots/caterer-orders.png) | ![An admin's list of caterers](docs/screenshots/admin-caterers.png) |
+| ![A caterer's received orders with the event details](docs/screenshots/caterer-orders.png) | ![An admin's list of caterers](docs/screenshots/admin-caterers.png) |
 
 ## Problems worth reading about
 
@@ -104,6 +104,7 @@ dotnet user-secrets --project Project set "GoogleMaps:ApiKey" "<key>"
 | --- | --- |
 | `GoogleMaps:ApiKey` | The map and driving distances |
 | `EmailSettings:FromEmail`, `EmailSettings:Username`, `EmailSettings:Password` | Real emails (Gmail by default) |
+| `SiteUrl` | Links in emails. Required outside Development, for example `https://example.com` |
 | `Security:EnableTwoFactor` = `true` | A sign-in code by email, which needs the email settings |
 
 User secrets apply when you start the app without Docker.
