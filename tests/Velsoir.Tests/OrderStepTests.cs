@@ -141,11 +141,13 @@ public class OrderStepTests : AppTest
     {
         int id = await OrderAsync();
         var caterer = await App.SignInAsync(CatererEmail);
-        Assert.Contains("2360.00", await caterer.GetStringAsync("/Caterer/Dashboard"));
+        Assert.Contains("<dd>2,360.00 TL</dd>", await caterer.GetStringAsync("/Caterer/Dashboard"));
 
         await MoveAsync(caterer, id, OrderStatus.Declined, "Too busy");
 
-        Assert.DoesNotContain("2360.00", await caterer.GetStringAsync("/Caterer/Dashboard"));
+        var dashboard = await caterer.GetStringAsync("/Caterer/Dashboard");
+        Assert.DoesNotContain("2,360.00 TL", dashboard);
+        Assert.Contains("<dd>0.00 TL</dd>", dashboard);
     }
 
     [Fact]

@@ -24,12 +24,12 @@ post() {
 
 post /Account/Login /Account/Login --data-urlencode "Email=user@velsoir.com" --data-urlencode "Password=user123" > /dev/null
 orders=$(get /Orders/MyOrders)
-grep -q "My Orders</h2>" <<< "$orders"
+grep -q 'class="ord-filter"' <<< "$orders"
 
 menu=$(get /Menu)
 grep -q '/Menu/Details/' <<< "$menu"
-logo=$(grep -o '/uploads/caterers/[a-z-]*\.png' <<< "$menu" | head -n 1)
-get "$logo" --output /dev/null
+photo=$(grep -o '/images/menus/[a-z-]*\.webp' <<< "$menu" | head -n 1)
+get "$photo" --output /dev/null
 
 echo "The site is healthy, signs in and shows packages with images."
 
@@ -54,7 +54,7 @@ done < <(get "$package" | tr -s '[:space:]' ' ' | grep -oE '<(input|select|optio
 
 [ "$(post "$package" /Cart/Add "${choices[@]}")" = /Cart ]
 pay=$(post /Payment/Checkout /Payment/Checkout \
-  --data-urlencode "Event.Date=$(date -d '+60 days' +%F)" --data-urlencode "Event.Time=18:30" \
+  --data-urlencode "Event.Date=${VELSOIR_SMOKE_DATE:-$(date -d '+60 days' +%F)}" --data-urlencode "Event.Time=18:30" \
   --data "Event.District=%C3%87ankaya" --data-urlencode "Event.Address=Test Street 1" \
   --data-urlencode "Event.ContactName=Test Customer" --data-urlencode "Event.ContactPhone=05000000000")
 [[ $pay == /Payment/Pay/* ]]
