@@ -61,6 +61,7 @@
             else
             {
                 <a href="@(customer ? Url.Action("Index", "Menu") : Url.Content("~/#menus"))">@Ui.T("Menüler", "Menus")</a>
+                <a asp-controller="Planner" asp-action="Index">@Ui.T("Planlayıcı", "Planner")</a>
                 @if (customer)
                 {
                     <a asp-controller="Orders" asp-action="MyOrders">@Ui.T("Siparişlerim", "My orders")</a>

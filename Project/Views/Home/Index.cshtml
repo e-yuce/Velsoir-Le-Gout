@@ -27,7 +27,10 @@
             }
             else
             {
-                <a class="btn btn-primary" href="@(customer ? Url.Action("Index", "Menu") : "#menus")">@Ui.T("Menüleri keşfet", "Explore menus") <span aria-hidden="true">→</span></a>
+                <div class="hero-actions">
+                    <a class="btn btn-primary" href="@(customer ? Url.Action("Index", "Menu") : "#menus")">@Ui.T("Menüleri keşfet", "Explore menus") <span aria-hidden="true">→</span></a>
+                    <a class="btn btn-secondary" asp-controller="Planner" asp-action="Index">@Ui.T("Etkinliğini planla", "Plan your event")</a>
+                </div>
             }
         </div>
         <div class="gallery" hidden>

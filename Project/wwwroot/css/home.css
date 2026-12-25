@@ -8,7 +8,9 @@
 .story-body h1 { font-size:clamp(3.55rem,13vw,6rem); letter-spacing:-.05em; line-height:.97; font-weight:400; margin:0 }
 .story-body h1 em { color:var(--accent); font-weight:370 }
 .intro-text { max-width:39ch; font-size:clamp(1rem,1.3vw,1.2rem); line-height:1.52; margin:20px 0 24px; text-wrap:pretty }
+.hero-actions { display:flex; flex-wrap:wrap; gap:12px; align-items:center }
 .story-body .btn { gap:22px; min-height:50px; padding-inline:22px }
+.story-body .btn-secondary { background:#231214a6 }
 .story-body .btn span,.circle { font:400 1.6rem/1 Arial,sans-serif }
 .gallery { display:flex; align-items:center; gap:6px; width:100% }
 .gallery button { background:#23121480; width:clamp(44px,14vw,72px); aspect-ratio:1; border-radius:5px; padding:3px; border:1px solid transparent }
