@@ -1,0 +1,6 @@
+@model string
+<script src="~/js/profile-location.js" asp-append-version="true"></script>
+@if (!string.IsNullOrWhiteSpace(Model) && Model != "YOUR_GOOGLE_MAPS_API_KEY")
+{
+    <script async defer src="https://maps.googleapis.com/maps/api/js?key=@Model&language=@Ui.T("tr", "en")&callback=initProfileLocationTools"></script>
+}

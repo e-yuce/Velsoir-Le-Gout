@@ -1,48 +1,51 @@
 @model Project.ViewModels.UserLocationViewModel
-
 @{
-    ViewData["Title"] = "My Location";
+    ViewData["Title"] = Ui.T("Konumum", "My Location");
 }
 
-<div style="max-width:780px;margin:45px auto;background:white;padding:35px;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,0.08);">
-    <h2 style="color:#1f2f46;font-weight:700;">My Location Settings</h2>
-
-    <p style="color:#666;">
-        Your address is used with Google Maps to show only nearby caterers and restaurants.
-    </p>
+<section class="account-page account-location" aria-labelledby="location-title">
+    <p class="account-kicker">@Ui.T("Hesabım", "My account")</p>
+    <h1 id="location-title">@Ui.T("Konum ayarlarım", "My Location Settings")</h1>
+    <p class="account-intro">@Ui.T("Yakınınızdaki yemek firmalarını ve restoranları bulmak için adresinizi Google Haritalar ile kontrol ederiz.", "Your address is used with Google Maps to show only nearby caterers and restaurants.")</p>
 
     @if (!string.IsNullOrWhiteSpace(Model.Message))
     {
-        <div class="alert alert-success">@Model.Message</div>
+        <p class="alert alert-success" role="status">@Ui.T("Konumunuz Google Haritalar ile kaydedildi.", Model.Message)</p>
     }
 
-    <div asp-validation-summary="All" class="text-danger mb-3"></div>
-
-    <form asp-action="Location" method="post">
-        <div class="mb-3">
-            <label asp-for="Address" class="form-label">Address</label>
-            <input asp-for="Address" class="form-control" placeholder="Kadikoy, Istanbul" />
-            <span asp-validation-for="Address" class="text-danger"></span>
-        </div>
-
-        <div class="mb-3">
-            <label asp-for="MaxDistanceKm" class="form-label">Maximum Distance (km)</label>
-            <input asp-for="MaxDistanceKm" type="number" step="1" min="1" max="200" class="form-control" />
-            <span asp-validation-for="MaxDistanceKm" class="text-danger"></span>
-        </div>
-
-        @if (Model.Latitude.HasValue && Model.Longitude.HasValue)
+    <form asp-action="Location" method="post" class="account-form account-group">
+        @if (ViewData.ModelState.TryGetValue(string.Empty, out var state) && state.Errors.Count > 0)
         {
-            <div style="background:#f8f8f8;border-radius:12px;padding:15px;margin-bottom:20px;">
-                <p style="margin-bottom:5px;"><strong>Saved Latitude:</strong> @Model.Latitude</p>
-                <p style="margin-bottom:0;"><strong>Saved Longitude:</strong> @Model.Longitude</p>
+            <div class="alert alert-danger" role="alert">
+                @Ui.T("Google Haritalar adresi doğrulayamadı. Adresinizi kontrol edip tekrar deneyin.", "Google Maps could not verify your address. Check the address and try again.")
             </div>
         }
-
-        <button type="submit" class="btn btn-success">Save Location</button>
-        <a asp-controller="Menu" asp-action="Index" class="btn btn-secondary">Go to Menu Table</a>
+        <div>
+            <label asp-for="Address" class="form-label">@Ui.T("Adres", "Address")</label>
+            <input asp-for="Address" class="form-control" maxlength="300" autocomplete="street-address" placeholder="Çankaya, Ankara" required
+                   aria-describedby="address-error" data-val-required="@Ui.T("Adresinizi girin.", "Enter your address.")" />
+            <span asp-validation-for="Address" id="address-error"></span>
+        </div>
+        <div>
+            <label asp-for="MaxDistanceKm" class="form-label">@Ui.T("En uzun mesafe (km)", "Maximum Distance (km)")</label>
+            <input asp-for="MaxDistanceKm" type="number" step="1" min="1" max="200" class="form-control" required aria-describedby="distance-error"
+                   data-val-required="@Ui.T("Mesafeyi girin.", "Enter a distance.")"
+                   data-val-range="@Ui.T("1 ile 200 km arasında bir mesafe girin.", "Enter a distance between 1 and 200 km.")" />
+            <span asp-validation-for="MaxDistanceKm" id="distance-error"></span>
+        </div>
+        @if (Model.Latitude.HasValue && Model.Longitude.HasValue)
+        {
+            <dl class="account-details">
+                <div><dt>@Ui.T("Kayıtlı enlem", "Saved Latitude")</dt><dd>@Model.Latitude</dd></div>
+                <div><dt>@Ui.T("Kayıtlı boylam", "Saved Longitude")</dt><dd>@Model.Longitude</dd></div>
+            </dl>
+        }
+        <div class="account-actions">
+            <button type="submit" class="btn btn-primary">@Ui.T("Konumu kaydet", "Save Location")</button>
+            <a asp-controller="Menu" asp-action="Index" class="btn btn-secondary">@Ui.T("Menülere git", "Go to Menu Table")</a>
+        </div>
     </form>
-</div>
+</section>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

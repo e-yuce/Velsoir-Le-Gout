@@ -1,124 +1,79 @@
 @model Project.ViewModels.UserProfileEditViewModel
-
 @{
-    ViewData["Title"] = "Edit User Profile";
+    ViewData["Title"] = Ui.T("Profilimi düzenle", "Edit User Profile");
 }
 
-<div style="max-width:900px;margin:40px auto;background:white;padding:35px;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,0.08);">
-    <h2 style="color:#1f2f46;font-weight:700;">Edit User Profile</h2>
+<section class="account-page account-profile" aria-labelledby="profile-title">
+    <p class="account-kicker">@Ui.T("Hesabım", "My account")</p>
+    <h1 id="profile-title">@ViewData["Title"]</h1>
+    <p class="account-intro">@Ui.T("İletişim bilgilerinizi güncelleyin. Yakınınızdaki firmaları göstermek için kayıtlı adresinizi kullanırız.", "Update your contact information and saved location. Your address is used to show nearby caterers.")</p>
 
-    <p style="color:#666;">
-        Update your contact information and saved location. Your address is used to show nearby caterers.
-    </p>
-
-    @if (TempData["SuccessMessage"] != null)
+    @if (TempData["SuccessMessage"] is string success)
     {
-        <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+        <div class="alert alert-success" role="status">@Ui.T("Profiliniz güncellendi.", success)</div>
     }
 
-    <div asp-validation-summary="All" class="text-danger mb-3"></div>
-
-    @if (string.IsNullOrWhiteSpace(Model.GoogleMapsApiKey))
-    {
-        <div class="alert alert-secondary">
-            The map is switched off because no Google Maps key is set. See the README to turn it on.
-        </div>
-    }
-
-    <form asp-action="EditUser" method="post">
-        <div class="row">
-            <div class="col-md-6 mb-3">
-                <label asp-for="FullName" class="form-label">Full Name</label>
-                <input asp-for="FullName" class="form-control" maxlength="150" />
-                <span asp-validation-for="FullName" class="text-danger"></span>
+    <form asp-action="EditUser" method="post" class="account-form">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+        <section class="account-group">
+            <h2>@Ui.T("İletişim bilgileri", "Contact details")</h2>
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label asp-for="FullName" class="form-label">@Ui.T("Ad soyad", "Full Name")</label>
+                    <input asp-for="FullName" class="form-control" maxlength="150" autocomplete="name" required aria-describedby="name-error"
+                           data-val-required="@Ui.T("Adınızı ve soyadınızı girin.", "Enter your full name.")" />
+                    <span asp-validation-for="FullName" id="name-error"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Email" class="form-label">@Ui.T("E-posta", "Email")</label>
+                    <input asp-for="Email" class="form-control" readonly aria-describedby="email-error" />
+                    <span asp-validation-for="Email" id="email-error"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Phone" class="form-label">@Ui.T("Telefon", "Phone")</label>
+                    <input asp-for="Phone" type="tel" class="form-control" maxlength="30" autocomplete="tel" aria-describedby="phone-error"
+                           data-val-regex="@Ui.T("Yalnızca rakam ve telefon işaretleri kullanın.", "Use only digits and common phone symbols.")" />
+                    <span asp-validation-for="Phone" id="phone-error"></span>
+                </div>
             </div>
+        </section>
 
-            <div class="col-md-6 mb-3">
-                <label asp-for="Email" class="form-label">Email</label>
-                <input asp-for="Email" class="form-control" readonly />
+        <section class="account-group">
+            <h2>@Ui.T("Adres bilgileri", "Address Information")</h2>
+            <label asp-for="Address" class="form-label">@Ui.T("Adres", "Address")</label>
+            <textarea asp-for="Address" class="form-control" rows="2" maxlength="300" autocomplete="street-address"
+                      aria-describedby="address-error" placeholder="@Ui.T("Örnek: Çankaya, Ankara, Türkiye", "Example: Çankaya, Ankara, Türkiye")"></textarea>
+            <span asp-validation-for="Address" id="address-error"></span>
+            <partial name="_LocationTools" model="Model.GoogleMapsApiKey" />
+            <div class="row g-3 align-items-end">
+                <div class="col-sm-6 col-md-4">
+                    <label asp-for="Latitude" class="form-label">@Ui.T("Enlem", "Latitude")</label>
+                    <input asp-for="Latitude" class="form-control" readonly aria-describedby="latitude-error" />
+                    <span asp-validation-for="Latitude" id="latitude-error"></span>
+                </div>
+                <div class="col-sm-6 col-md-4">
+                    <label asp-for="Longitude" class="form-label">@Ui.T("Boylam", "Longitude")</label>
+                    <input asp-for="Longitude" class="form-control" readonly aria-describedby="longitude-error" />
+                    <span asp-validation-for="Longitude" id="longitude-error"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="MaxDistanceKm" class="form-label">@Ui.T("En uzun mesafe (km)", "Maximum Distance Preference (km)")</label>
+                    <input asp-for="MaxDistanceKm" type="number" step="0.01" min="1" max="500" class="form-control" required aria-describedby="distance-error"
+                           data-val-required="@Ui.T("Mesafeyi girin.", "Enter a distance.")"
+                           data-val-range="@Ui.T("1 ile 500 km arasında bir mesafe girin.", "Enter a distance between 1 and 500 km.")" />
+                    <span asp-validation-for="MaxDistanceKm" id="distance-error"></span>
+                </div>
             </div>
+        </section>
+        <div id="profile-location-map"></div>
+        <div class="account-actions">
+            <button type="submit" class="btn btn-primary">@Ui.T("Profili kaydet", "Save Profile")</button>
+            <a asp-controller="Menu" asp-action="Index" class="btn btn-secondary">@Ui.T("Menülere dön", "Back to Menu")</a>
         </div>
-
-        <div class="mb-3">
-            <label asp-for="Phone" class="form-label">Phone</label>
-            <input asp-for="Phone" class="form-control" maxlength="30" />
-            <span asp-validation-for="Phone" class="text-danger"></span>
-        </div>
-
-        <hr />
-
-        <h4 style="color:#1f2f46;font-weight:700;">Address Information</h4>
-
-        <p style="color:#666;">
-            You can type your address manually, or use your current location from the browser.
-        </p>
-
-        <div id="profile-location-status" style="display:none;"></div>
-
-        <div class="mb-3">
-            <label asp-for="Address" class="form-label">Address</label>
-            <textarea asp-for="Address"
-                      class="form-control"
-                      rows="3"
-                      maxlength="300"
-                      placeholder="Example: Kadıköy, İstanbul, Türkiye"></textarea>
-            <span asp-validation-for="Address" class="text-danger"></span>
-        </div>
-
-        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px;">
-            <button type="button" id="use-current-location-button" class="btn btn-success">
-                Use My Current Location
-            </button>
-
-            <button type="button" id="geocode-address-button" class="btn btn-warning">
-                Convert Typed Address to Coordinates
-            </button>
-        </div>
-
-        <div class="row">
-            <div class="col-md-4 mb-3">
-                <label asp-for="Latitude" class="form-label">Latitude</label>
-                <input asp-for="Latitude" class="form-control" readonly />
-                <span asp-validation-for="Latitude" class="text-danger"></span>
-            </div>
-
-            <div class="col-md-4 mb-3">
-                <label asp-for="Longitude" class="form-label">Longitude</label>
-                <input asp-for="Longitude" class="form-control" readonly />
-                <span asp-validation-for="Longitude" class="text-danger"></span>
-            </div>
-
-            <div class="col-md-4 mb-3">
-                <label asp-for="MaxDistanceKm" class="form-label">Maximum Distance Preference (km)</label>
-                <input asp-for="MaxDistanceKm" type="number" step="0.01" min="1" max="500" class="form-control" />
-                <span asp-validation-for="MaxDistanceKm" class="text-danger"></span>
-            </div>
-        </div>
-
-        <div id="profile-location-map"
-             style="width:100%;height:360px;border-radius:16px;border:1px solid #ddd;background:#f5f5f5;margin-bottom:25px;">
-        </div>
-
-        <button type="submit" class="btn btn-primary" style="background:#c8a96a;border:none;">
-            Save Profile
-        </button>
-
-        <a asp-controller="Menu" asp-action="Index" class="btn btn-secondary">
-            Back to Menu
-        </a>
     </form>
-</div>
+</section>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
-
-    <script src="~/js/profile-location.js" asp-append-version="true"></script>
-
-    @if (!string.IsNullOrWhiteSpace(Model.GoogleMapsApiKey))
-    {
-        <script async
-                defer
-                src="https://maps.googleapis.com/maps/api/js?key=@Model.GoogleMapsApiKey&callback=initProfileLocationTools">
-        </script>
-    }
+    <partial name="_LocationScripts" model="Model.GoogleMapsApiKey" />
 }

@@ -1,0 +1,26 @@
+@* Form-level messages from AccountController. Each field has its own validation message. *@
+@if (ViewData.ModelState.TryGetValue(string.Empty, out var state) && state.Errors.Count > 0)
+{
+    <div class="alert alert-danger" role="alert">
+        @foreach (var error in state.Errors)
+        {
+            var message = error.ErrorMessage;
+            const string locked = "Too many failed login attempts. Please try again in ";
+            var translated = message switch
+            {
+                "Invalid email or password." => "E-posta adresi veya şifre hatalı.",
+                "Please confirm your email first. Use the link we sent you, and check your spam folder too." => "Önce size gönderdiğimiz bağlantıyla e-posta adresinizi doğrulayın. Spam klasörünü de kontrol edin.",
+                "We could not send the verification code. Please try again later." => "Doğrulama kodunu gönderemedik. Lütfen daha sonra tekrar deneyin.",
+                "Registration could not be processed. Please try again." => "Kaydınızı tamamlayamadık. Lütfen tekrar deneyin.",
+                "Invalid role selected." => "Geçerli bir hesap türü seçin.",
+                "Session expired." => "Oturumunuzun süresi doldu. Lütfen tekrar giriş yapın.",
+                "Code expired." => "Kodun süresi doldu. Yeni bir kod almak için tekrar giriş yapın.",
+                "Wrong code." => "Doğrulama kodu hatalı. Lütfen tekrar deneyin.",
+                "Too many incorrect attempts. Please login again." => "Çok fazla hatalı deneme yaptınız. Lütfen tekrar giriş yapın.",
+                _ when message.StartsWith(locked, StringComparison.Ordinal) => $"Çok fazla hatalı giriş denemesi yaptınız. Lütfen {message[locked.Length..].Split(' ')[0]} dakika sonra tekrar deneyin.",
+                _ => message
+            };
+            <div>@Ui.T(translated, message)</div>
+        }
+    </div>
+}

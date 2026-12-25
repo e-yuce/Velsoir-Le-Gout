@@ -1,193 +1,28 @@
 @model Project.ViewModels.LiveCallRoomViewModel
-@using System.Text.Json
-
 @{
-    ViewData["Title"] = "Live Call";
-
-    string roomNameJson = JsonSerializer.Serialize(Model.RoomName);
-    string displayNameJson = JsonSerializer.Serialize($"{Model.DisplayName} ({Model.UserRole})");
-    string directMeetingUrl = $"https://meet.jit.si/{Model.RoomName}";
+    ViewData["Title"] = Ui.T("Canlı görüşme", "Live Call Room");
+    var back = Model.UserRole switch
+    {
+        "User" => Url.Action("MyOrders", "Orders"),
+        "Caterer" => Url.Action("Index", "CatererOrders"),
+        _ => Url.Action("Orders", "Admin")
+    };
 }
-
-<div style="max-width:1200px;margin:40px auto;background:white;padding:28px;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,0.08);">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:20px;">
-        <div>
-            <h2 style="color:#1f2f46;font-weight:700;">Live Call Room</h2>
-
-            <p style="color:#666;margin-bottom:0;">
-                Order #@Model.OrderId |
-                Customer: <strong>@Model.CustomerName</strong> |
-                Caterer: <strong>@Model.CatererNames</strong>
-            </p>
-
-            <p style="color:#666;margin-bottom:0;">
-                Order Status: <strong>@Model.OrderStatus</strong> |
-                Payment Status: <strong>@Model.PaymentStatus</strong>
-            </p>
-        </div>
-
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <a href="@directMeetingUrl"
-               target="_blank"
-               rel="noopener noreferrer"
-               class="btn btn-success">
-                Open Meeting in New Tab
-            </a>
-
-            @if (User.IsInRole("User"))
-            {
-                <a asp-controller="Orders" asp-action="MyOrders" class="btn btn-secondary">
-                    Back to My Orders
-                </a>
-            }
-            else if (User.IsInRole("Caterer"))
-            {
-                <a asp-controller="CatererOrders" asp-action="Index" class="btn btn-secondary">
-                    Back to Received Orders
-                </a>
-            }
-            else
-            {
-                <a asp-controller="Admin" asp-action="Index" class="btn btn-secondary">
-                    Back to Admin
-                </a>
-            }
-        </div>
+<section class="account-page account-meeting">
+    <p class="account-kicker">@Ui.T("Sipariş", "Order") #@Model.OrderId</p>
+    <div class="account-meeting-head">
+        <h1>@ViewData["Title"]</h1>
+        <a href="@back">@Ui.T("Siparişlere dön", "Back to orders")</a>
     </div>
-
-    <div style="background:#fff8ec;border:1px solid #c8a96a;border-radius:14px;padding:14px;margin-bottom:18px;">
-        <strong>Important:</strong>
-        This live call is available for paid orders that have not been called off. The customer and the relevant caterer join the same order-specific room.
-        If the embedded call does not ask for camera or microphone permission, use the green <strong>Open Meeting in New Tab</strong> button.
+    <p>@Model.CustomerName · @Model.CatererNames</p>
+    <p class="account-intro">@Ui.T("Bu siparişe özel odada müşteri ve firma görüşebilir. Bağlandığınızda görünen adınız Jitsi ile paylaşılır.", "The customer and caterer share this order’s meeting room. Connecting shares your display name with Jitsi.")</p>
+    <div class="account-actions">
+        <button class="btn btn-primary" id="connect" type="button" hidden>@Ui.T("Görüşmeyi yükle", "Load meeting")</button>
+        <a class="btn btn-secondary" href="https://meet.jit.si/@Model.RoomName" target="_blank" rel="noopener noreferrer">@Ui.T("Yeni sekmede aç", "Open meeting in a new tab")</a>
     </div>
-
-    <div id="live-call-status"
-         class="alert alert-info"
-         style="margin-bottom:18px;">
-        Loading video call room...
-    </div>
-
-    <div id="jitsi-meet-container"
-         style="width:100%;height:720px;border-radius:16px;overflow:hidden;background:#f5f5f5;border:1px solid #ddd;">
-    </div>
-
-    <div style="margin-top:18px;color:#666;font-size:14px;">
-        Room reference:
-        <code>@Model.RoomName</code>
-    </div>
-</div>
-
+    <p id="live-call-status" class="mt-3" role="status"></p>
+    <div id="jitsi-meet-container" data-room="@Model.RoomName" data-name="@Model.DisplayName (@Model.UserRole)"></div>
+</section>
 @section Scripts {
-    <script src="https://meet.jit.si/external_api.js"></script>
-
-    <script>
-        const domain = "meet.jit.si";
-        const roomName = @Html.Raw(roomNameJson);
-        const displayName = @Html.Raw(displayNameJson);
-
-        const statusElement = document.getElementById("live-call-status");
-        const parentElement = document.querySelector("#jitsi-meet-container");
-
-        function setLiveCallStatus(message, cssClass) {
-            if (!statusElement) {
-                return;
-            }
-
-            statusElement.textContent = message;
-            statusElement.className = cssClass;
-        }
-
-        function setJitsiIframePermissions() {
-            const iframe = parentElement ? parentElement.querySelector("iframe") : null;
-
-            if (!iframe) {
-                return;
-            }
-
-            iframe.setAttribute(
-                "allow",
-                "camera; microphone; fullscreen; display-capture; autoplay; clipboard-write"
-            );
-
-            iframe.setAttribute("allowfullscreen", "true");
-            iframe.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
-        }
-
-        try {
-            if (!window.JitsiMeetExternalAPI) {
-                setLiveCallStatus(
-                    "Jitsi could not load. Check internet connection or Content Security Policy.",
-                    "alert alert-danger"
-                );
-            } else {
-                const options = {
-                    roomName: roomName,
-                    width: "100%",
-                    height: 720,
-                    parentNode: parentElement,
-                    userInfo: {
-                        displayName: displayName
-                    },
-                    configOverwrite: {
-                        prejoinPageEnabled: true,
-                        disableDeepLinking: true,
-                        startWithAudioMuted: false,
-                        startWithVideoMuted: false
-                    },
-                    interfaceConfigOverwrite: {
-                        APP_NAME: "Velsoir Le Gout Live Call",
-                        SHOW_JITSI_WATERMARK: false,
-                        SHOW_WATERMARK_FOR_GUESTS: false
-                    }
-                };
-
-                const api = new JitsiMeetExternalAPI(domain, options);
-
-                window.velsoirJitsiApi = api;
-
-                setTimeout(setJitsiIframePermissions, 500);
-                setTimeout(setJitsiIframePermissions, 1500);
-
-                api.addEventListener("videoConferenceJoined", function () {
-                    setLiveCallStatus(
-                        "You joined the live call room successfully.",
-                        "alert alert-success"
-                    );
-                });
-
-                api.addEventListener("videoConferenceLeft", function () {
-                    setLiveCallStatus(
-                        "You left the live call room.",
-                        "alert alert-warning"
-                    );
-                });
-
-                api.addEventListener("cameraError", function () {
-                    setLiveCallStatus(
-                        "Camera permission failed. Click the padlock icon in the browser address bar and allow camera access, or open the meeting in a new tab.",
-                        "alert alert-danger"
-                    );
-                });
-
-                api.addEventListener("micError", function () {
-                    setLiveCallStatus(
-                        "Microphone permission failed. Click the padlock icon in the browser address bar and allow microphone access, or open the meeting in a new tab.",
-                        "alert alert-danger"
-                    );
-                });
-
-                setLiveCallStatus(
-                    "Video call loaded. Join the room and allow camera/microphone when the browser asks.",
-                    "alert alert-info"
-                );
-            }
-        } catch (error) {
-            console.error(error);
-
-            setLiveCallStatus(
-                "Video call could not be started. Use the Open Meeting in New Tab button.",
-                "alert alert-danger"
-            );
-        }
-    </script>
+    <script src="~/js/meeting.js" asp-append-version="true"></script>
 }
