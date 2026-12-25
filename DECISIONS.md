@@ -14,8 +14,22 @@ Choices that are not obvious from the code, and why they were made.
 - **One order per caterer.** A cart with two caterers becomes two orders, so neither caterer sees the other's items or total. All of them are saved in one transaction, or none are.
 - **Each option group says how it is priced.** It is either split between guests or served to everyone. This used to be guessed from the English group name, so renaming a group changed the price.
 - **Limits:** options cannot lower a price, an option costs at most 100,000 TL, and an order has at most 10,000 guests.
-- **For now the demo payment succeeds at once**, with the method "Demo (no real payment)", and a refund is only recorded on the order. A simulated payment page comes later.
-- **Emails go out after the order is saved.** A mail failure is logged and never undoes an order.
+- **Commission is 10% of what is left after a refund**, and only for completed orders. It is shown, not collected.
+- **Emails go out after the order is paid.** A mail failure is logged and never undoes an order.
+
+## Payments
+
+- **The payment company is pretend, but the site treats it like a real one.** `DemoPay` has its own page and reports over HTTP. It moves no money, and neither it nor the site asks for a card.
+- **Only a signed notice marks an order as paid.** Coming back from the payment page proves nothing. Notices are signed the way [Standard Webhooks](https://github.com/standard-webhooks/standard-webhooks/blob/main/spec/standard-webhooks.md) describes, and a test checks the code against that project's own example.
+- **A notice counts once.** Its id is a database key, and a second notice for a paid payment changes nothing. Notices older than five minutes are refused, so a copied one is useless later.
+- **A signed notice must also match**: the wrong amount, currency or payment is refused.
+- **A notice that does not arrive is sent again**, as real companies do ([iyzico](https://docs.iyzico.com/en/advanced/webhook), for example).
+- **One payment covers the whole cart.** Refunds are per order, because each caterer can decline on their own.
+- **An unpaid order holds its day for 30 minutes.** Then it is cancelled and the day is free again. Money that still arrives after that goes straight back.
+- **Caterers see an order only once it is paid.**
+- **An order counts as refunded when the payment company confirms it.** Until then the page says the money is on its way. A refund without an answer is asked for again.
+- **Only an admin settling a reported problem can give back a part.** Calling an order off always gives everything back, and the database allows one refund per order.
+- **The signing secret is new on every start**, because both sides run in the same app. A restart also forgets open payment pages, and opening the payment again makes a new one.
 
 ## Bookings
 
@@ -23,7 +37,7 @@ Choices that are not obvious from the code, and why they were made.
 - **Two customers cannot take the last place on a day.** Checkout locks the caterer's row before counting that day's events, so the second customer waits and is then refused. A test runs both at the same time.
 - **If one caterer in the cart is not free, nothing is ordered** and the cart is kept.
 - **Declined, cancelled and refunded orders free the day.** A disputed one does not.
-- **`OrderSteps` lists every allowed step** with who may take it and when. Each step checks the old status while saving, so only one of two simultaneous clicks wins. Every step is kept with the person and the time.
+- **`OrderSteps` lists every allowed step** with who may take it and when. Each step checks the old status while saving, so only one of two simultaneous clicks wins. Every step is kept with the time and the person, or "the system" when an order was not paid in time.
 - **A delivered order waits for the customer** or an admin to close it. Only then can it be reviewed.
 - **Admins must give a reason** for every step they take on an order.
 
@@ -54,7 +68,7 @@ Choices that are not obvious from the code, and why they were made.
 - **Times are stored in UTC** and shown in Istanbul time.
 - **Numbers are always parsed with a decimal point.** On a Turkish server, `55.00` used to be saved as 5500. This needs another look when the site is translated.
 - **The first migration starts from an empty database.** Databases made with the old SQL scripts cannot be upgraded.
-- **Older orders and accounts survive the upgrade.** Orders from before bookings use the day they were placed as the event date, and existing accounts count as confirmed.
+- **Older orders and accounts survive the upgrade.** Orders from before bookings use the day they were placed as the event date, orders from before payments get a payment record that matches their status, and existing accounts count as confirmed.
 - **Sample data is added only when `DemoDatabase` is true.** Its passwords are public.
 
 ## Tests

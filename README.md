@@ -41,9 +41,9 @@ Open <http://localhost:5023>. Emails are written to the console instead of being
 
 ## What it does
 
-- **Customers** search packages, choose dishes per guest and see their allergens, book a date and place, cancel or report a problem, download a PDF receipt and agreement, join a video call and leave a review.
+- **Customers** search packages, choose dishes per guest and see their allergens, book a date and place, pay on a pretend payment page, cancel or report a problem, download a PDF receipt and agreement, join a video call and leave a review.
 - **Caterers** create packages with their own option groups, prices and allergens, set when and where they work, and move each order from accepted to delivered.
-- **Admins** approve caterers, settle disputes, edit any package and read the activity log.
+- **Admins** approve caterers, settle disputes with a full or partial refund, edit any package and read the activity log.
 
 | Split a menu between guests | Book the event |
 | --- | --- |
@@ -52,6 +52,10 @@ Open <http://localhost:5023>. Emails are written to the console instead of being
 | Accept or decline a booking | Caterer approval |
 | --- | --- |
 | ![A caterer's received orders with the event details](docs/screenshots/caterer-orders.png) | ![An admin's list of caterers](docs/screenshots/admin-caterers.png) |
+
+The payment page lets you try what usually goes wrong: a payment that fails, one that is reported twice, and one that is reported late. It moves no money and asks for no card.
+
+![The pretend payment page with a button for each case](docs/screenshots/pay.png)
 
 ## Problems worth reading about
 
@@ -64,6 +68,7 @@ The first version worked in a demo but had serious bugs. Each fix below has a te
 | Every order was saved as completed at once, so a meal could be reviewed before it was cooked | Orders move step by step, and each step checks who may take it and when | [OrderStepTests](tests/Velsoir.Tests/OrderStepTests.cs) |
 | Renaming an option group changed the price | Each group stores how it is priced | [MoneyTests](tests/Velsoir.Tests/MoneyTests.cs) |
 | Sending a fake IP header avoided the login lockout | Forwarded headers are trusted only from a known proxy | [SecurityTests](tests/Velsoir.Tests/SecurityTests.cs) |
+| Every order was marked as paid without any payment | Only a signed notice from the payment page counts, once, and only for the right amount | [PaymentTests](tests/Velsoir.Tests/PaymentTests.cs) |
 | Video room names could be worked out from the source code | Each order has a random room token | [SecurityTests](tests/Velsoir.Tests/SecurityTests.cs) |
 
 [DECISIONS.md](DECISIONS.md) explains the choices behind the design.
@@ -75,7 +80,7 @@ ASP.NET Core MVC on .NET 10, EF Core, SQL Server, Razor, Bootstrap and QuestPDF.
 | Folder | Contents |
 | --- | --- |
 | `Project/Controllers`, `Project/Views` | Pages for each role |
-| `Project/Services` | Pricing, booking rules, order steps, email, PDFs, maps and logging |
+| `Project/Services` | Pricing, payments, booking rules, order steps, email, PDFs, maps and logging |
 | `Project/Data` | Sample data |
 | `Project/Migrations` | Database schema |
 | `tests/Velsoir.Tests` | Tests that run the real app against SQL Server |
@@ -90,7 +95,7 @@ dotnet test --solution Velsoir.sln
 
 The tests need Google Chrome and LocalDB. To use another server, set `VELSOIR_TEST_SQL` to its connection string. Each test creates its own database and deletes it afterwards.
 
-GitHub Actions runs the tests on every push, then starts the Docker demo, signs in and checks that an email arrives.
+GitHub Actions runs the tests on every push, then starts the Docker demo, signs in, checks that an email arrives, and books and pays for a package.
 
 ## Optional settings
 
@@ -111,7 +116,6 @@ User secrets apply when you start the app without Docker.
 
 ## Not finished yet
 
-- Payment is only a step in the order history: there is no payment page, and refunds are recorded but move no money.
 - The site is in English only, and some pages scroll sideways on a phone.
 
 ## License
