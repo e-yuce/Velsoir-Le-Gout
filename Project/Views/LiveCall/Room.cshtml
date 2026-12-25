@@ -4,7 +4,6 @@
 @{
     ViewData["Title"] = "Live Call";
 
-    string jitsiDomain = "meet.jit.si";
     string roomNameJson = JsonSerializer.Serialize(Model.RoomName);
     string displayNameJson = JsonSerializer.Serialize($"{Model.DisplayName} ({Model.UserRole})");
     string directMeetingUrl = $"https://meet.jit.si/{Model.RoomName}";

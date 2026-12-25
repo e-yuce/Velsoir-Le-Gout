@@ -10,12 +10,18 @@ namespace Project.Services
         private readonly VelsoirLeGoutContext _context;
         private readonly IEmailService _emailService;
         private readonly ILogService _logService;
+        private readonly ILogger<OrderEmails> _logger;
 
-        public OrderEmails(VelsoirLeGoutContext context, IEmailService emailService, ILogService logService)
+        public OrderEmails(
+            VelsoirLeGoutContext context,
+            IEmailService emailService,
+            ILogService logService,
+            ILogger<OrderEmails> logger)
         {
             _context = context;
             _emailService = emailService;
             _logService = logService;
+            _logger = logger;
         }
 
         public async Task SendAsync(IReadOnlyCollection<int> orderIds)
@@ -59,6 +65,8 @@ namespace Project.Services
             }
             catch (Exception ex)
             {
+                _logger.LogError(ex, "Could not send the email for order {OrderId}", order.OrderId);
+
                 await _logService.LogAsync(
                     "EmailError",
                     $"Failed to send email for order #{order.OrderId}. Error: {ex.Message}",

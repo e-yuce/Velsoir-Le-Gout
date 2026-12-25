@@ -28,6 +28,7 @@ namespace Project.Controllers
         private readonly ILoginAttemptService _loginAttemptService;
         private readonly IConfiguration _configuration;
         private readonly TimeProvider _clock;
+        private readonly ILogger<AccountController> _logger;
 
         public AccountController(
             VelsoirLeGoutContext context,
@@ -36,8 +37,10 @@ namespace Project.Controllers
             ILogService logService,
             ILoginAttemptService loginAttemptService,
             IConfiguration configuration,
-            TimeProvider clock)
+            TimeProvider clock,
+            ILogger<AccountController> logger)
         {
+            _logger = logger;
             _clock = clock;
             _context = context;
             _passwordHasher = passwordHasher;
@@ -304,6 +307,7 @@ namespace Project.Controllers
             catch (Exception ex)
             {
                 Clear2FA();
+                _logger.LogError(ex, "Could not send the sign-in code to user {UserId}", user.UserId);
 
                 await _logService.LogAsync(
                     "TwoFactorEmailFailed",

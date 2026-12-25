@@ -2,9 +2,10 @@ using System.Globalization;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
-using Microsoft.AspNetCore.Localization;
+using Microsoft.AspNetCore.HttpLogging;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
 using Project.Data;
 using Project.Models;
@@ -106,6 +107,25 @@ builder.Services.AddSession(options =>
     options.Cookie.IsEssential = true;
     options.Cookie.SameSite = SameSiteMode.Strict;
     options.Cookie.SecurePolicy = cookieSecurePolicy;
+});
+
+builder.Services.AddHealthChecks().AddDbContextCheck<VelsoirLeGoutContext>();
+
+builder.Services.AddHsts(options =>
+{
+    options.MaxAge = TimeSpan.FromDays(365);
+    options.IncludeSubDomains = true;
+});
+
+// One line per page request. Query strings, headers and bodies stay out because they can hold personal data.
+builder.Services.AddHttpLogging(options =>
+{
+    options.CombineLogs = true;
+    options.LoggingFields =
+        HttpLoggingFields.RequestMethod |
+        HttpLoggingFields.RequestPath |
+        HttpLoggingFields.ResponseStatusCode |
+        HttpLoggingFields.Duration;
 });
 
 var app = builder.Build();
@@ -211,9 +231,12 @@ app.Use(async (context, next) =>
             "https://meet.jit.si " +
             "https://*.jit.si " +
             "https://*.jitsi.net " +
-            "https://*.8x8.vc; " +
+            "https://*.8x8.vc;";
 
-            "upgrade-insecure-requests;";
+        if (context.Request.IsHttps)
+        {
+            csp += " upgrade-insecure-requests;";
+        }
 
         context.Response.Headers["Content-Security-Policy"] = csp;
         context.Response.Headers["X-Content-Type-Options"] = "nosniff";
@@ -228,15 +251,6 @@ app.Use(async (context, next) =>
             "display-capture=(self \"https://meet.jit.si\" \"https://*.jit.si\")";
 
         context.Response.Headers["X-Permitted-Cross-Domain-Policies"] = "none";
-
-        if (context.Request.IsHttps)
-        {
-            string hstsValue = app.Environment.IsDevelopment()
-                ? "max-age=86400"
-                : "max-age=31536000; includeSubDomains";
-
-            context.Response.Headers["Strict-Transport-Security"] = hstsValue;
-        }
 
         string requestPath = context.Request.Path.Value ?? string.Empty;
         bool isStaticFile = System.IO.Path.HasExtension(requestPath);
@@ -283,11 +297,14 @@ app.UseStaticFiles(new StaticFileOptions
 });
 
 app.UseRouting();
+app.UseHttpLogging();
 
 app.UseSession();
 
 app.UseAuthentication();
 app.UseAuthorization();
+
+app.MapHealthChecks("/health").ShortCircuit();
 
 app.MapControllerRoute(
     name: "default",
