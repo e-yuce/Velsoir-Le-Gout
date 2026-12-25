@@ -1,0 +1,6 @@
+@model Project.Models.Order
+Payment: <strong>@Model.PaymentStatus.Label()</strong>
+@if (Model.Refund is { } refund)
+{
+    <text>(@refund.Amount.ToString("0.00") TL @(refund.CompletedAt == null ? "on its way back" : "given back"))</text>
+}

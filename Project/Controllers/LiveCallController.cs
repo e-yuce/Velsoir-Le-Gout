@@ -88,7 +88,7 @@ namespace Project.Controllers
                 CustomerName = order.User?.FullName ?? "Customer",
                 CatererNames = order.CatererProfile.BrandName,
                 OrderStatus = order.OrderStatus.Label(),
-                PaymentStatus = order.PaymentStatus.ToString()
+                PaymentStatus = order.PaymentStatus.Label()
             };
 
             await _logService.LogAsync(

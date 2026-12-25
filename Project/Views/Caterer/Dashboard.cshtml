@@ -75,7 +75,8 @@
 
         <p>
             Orders received: <strong>@ViewBag.TotalReceivedOrders</strong> |
-            Paid and not refunded: <strong>@(((decimal)ViewBag.TotalRevenue).ToString("0.00")) TL</strong>
+            Paid, after refunds: <strong>@(((decimal)ViewBag.TotalRevenue).ToString("0.00")) TL</strong> |
+            Velsoir commission on completed orders: <strong>@(((decimal)ViewBag.Commission).ToString("0.00")) TL</strong>
         </p>
 
         <a asp-controller="CatererOrders" asp-action="Index" class="action-btn">Orders</a>

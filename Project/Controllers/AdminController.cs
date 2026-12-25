@@ -37,9 +37,11 @@ namespace Project.Controllers
             ViewBag.TotalLogs = _context.SystemLogs.Count();
 
             ViewBag.TotalRevenue = _context.Orders
-                .Where(o => o.PaymentStatus == PaymentStatus.Paid)
-                .Select(o => (decimal?)o.TotalPrice)
-                .Sum() ?? 0;
+                .Where(o => o.Payment.PaidAt != null)
+                .Sum(PaymentService.Kept);
+            ViewBag.Commission = _context.Orders
+                .Where(o => o.OrderStatus == OrderStatus.Completed)
+                .Sum(PaymentService.Commission);
 
             return View();
         }
@@ -53,6 +55,7 @@ namespace Project.Controllers
                 .AsNoTracking()
                 .Include(o => o.User)
                 .Include(o => o.CatererProfile)
+                .Include(o => o.Refund)
                 .Include(o => o.StatusChanges)
                 .Where(o => !finished.Contains(o.OrderStatus))
                 .OrderByDescending(o => o.OrderStatus == OrderStatus.Disputed)

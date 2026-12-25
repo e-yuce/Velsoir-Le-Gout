@@ -380,6 +380,9 @@ namespace Project.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
+                    b.Property<int>("PaymentId")
+                        .HasColumnType("int");
+
                     b.Property<string>("PaymentMethod")
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
@@ -401,6 +404,8 @@ namespace Project.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("OrderId");
+
+                    b.HasIndex("PaymentId");
 
                     b.HasIndex("UserId");
 
@@ -503,7 +508,7 @@ namespace Project.Migrations
                     b.Property<DateTime>("ChangedAt")
                         .HasColumnType("datetime");
 
-                    b.Property<int>("ChangedByUserId")
+                    b.Property<int?>("ChangedByUserId")
                         .HasColumnType("int");
 
                     b.Property<string>("FromStatus")
@@ -529,6 +534,58 @@ namespace Project.Migrations
                     b.HasIndex("OrderId");
 
                     b.ToTable("OrderStatusChanges");
+                });
+
+            modelBuilder.Entity("Project.Models.Payment", b =>
+                {
+                    b.Property<int>("PaymentId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("PaymentId"));
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("decimal(10, 2)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("datetime");
+
+                    b.Property<DateTime?>("PaidAt")
+                        .HasColumnType("datetime");
+
+                    b.HasKey("PaymentId");
+
+                    b.ToTable("Payments", t =>
+                        {
+                            t.HasCheckConstraint("CK_Payments_Amount", "[Amount] >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("Project.Models.PaymentNotice", b =>
+                {
+                    b.Property<string>("PaymentNoticeId")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("PaymentId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("ReceivedAt")
+                        .HasColumnType("datetime");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("PaymentNoticeId");
+
+                    b.HasIndex("PaymentId");
+
+                    b.ToTable("PaymentNotices");
                 });
 
             modelBuilder.Entity("Project.Models.Rating", b =>
@@ -585,6 +642,37 @@ namespace Project.Migrations
                     b.ToTable("Ratings", t =>
                         {
                             t.HasCheckConstraint("CK_Ratings_Stars", "[MenuRating] BETWEEN 1 AND 5 AND [CatererRating] BETWEEN 1 AND 5");
+                        });
+                });
+
+            modelBuilder.Entity("Project.Models.Refund", b =>
+                {
+                    b.Property<int>("RefundId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("RefundId"));
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("decimal(10, 2)");
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("datetime");
+
+                    b.Property<int>("OrderId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("RequestedAt")
+                        .HasColumnType("datetime");
+
+                    b.HasKey("RefundId");
+
+                    b.HasIndex("OrderId")
+                        .IsUnique();
+
+                    b.ToTable("Refunds", t =>
+                        {
+                            t.HasCheckConstraint("CK_Refunds_Amount", "[Amount] > 0");
                         });
                 });
 
@@ -824,6 +912,12 @@ namespace Project.Migrations
                         .IsRequired()
                         .HasConstraintName("FK_Orders_CatererProfiles");
 
+                    b.HasOne("Project.Models.Payment", "Payment")
+                        .WithMany("Orders")
+                        .HasForeignKey("PaymentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("Project.Models.User", "User")
                         .WithMany("Orders")
                         .HasForeignKey("UserId")
@@ -831,6 +925,8 @@ namespace Project.Migrations
                         .HasConstraintName("FK_Orders_Users");
 
                     b.Navigation("CatererProfile");
+
+                    b.Navigation("Payment");
 
                     b.Navigation("User");
                 });
@@ -877,8 +973,7 @@ namespace Project.Migrations
                     b.HasOne("Project.Models.User", "ChangedByUser")
                         .WithMany()
                         .HasForeignKey("ChangedByUserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("Project.Models.Order", "Order")
                         .WithMany("StatusChanges")
@@ -889,6 +984,15 @@ namespace Project.Migrations
                     b.Navigation("ChangedByUser");
 
                     b.Navigation("Order");
+                });
+
+            modelBuilder.Entity("Project.Models.PaymentNotice", b =>
+                {
+                    b.HasOne("Project.Models.Payment", null)
+                        .WithMany("Notices")
+                        .HasForeignKey("PaymentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Project.Models.Rating", b =>
@@ -932,6 +1036,17 @@ namespace Project.Migrations
                     b.Navigation("OrderItem");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Project.Models.Refund", b =>
+                {
+                    b.HasOne("Project.Models.Order", "Order")
+                        .WithOne("Refund")
+                        .HasForeignKey("Project.Models.Refund", "OrderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Order");
                 });
 
             modelBuilder.Entity("Project.Models.SystemLog", b =>
@@ -995,6 +1110,8 @@ namespace Project.Migrations
 
                     b.Navigation("Ratings");
 
+                    b.Navigation("Refund");
+
                     b.Navigation("StatusChanges");
                 });
 
@@ -1003,6 +1120,13 @@ namespace Project.Migrations
                     b.Navigation("OrderItemCustomizations");
 
                     b.Navigation("Ratings");
+                });
+
+            modelBuilder.Entity("Project.Models.Payment", b =>
+                {
+                    b.Navigation("Notices");
+
+                    b.Navigation("Orders");
                 });
 
             modelBuilder.Entity("Project.Models.Role", b =>

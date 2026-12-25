@@ -46,20 +46,6 @@ public class SecurityTests : AppTest
     }
 
     [Fact]
-    public async Task Another_customer_cannot_open_the_order_success_page()
-    {
-        var owner = await App.SignInAsync(World.Customer.Email);
-        await owner.AddAlphaAsync(World);
-        await owner.CheckoutAsync();
-        int orderId = await App.DbAsync(db => db.Orders.Select(o => o.OrderId).SingleAsync());
-
-        var stranger = await App.SignInAsync(World.OtherCustomer.Email);
-
-        Assert.Equal(HttpStatusCode.OK, (await owner.GetAsync($"/Payment/Success/{orderId}")).StatusCode);
-        Assert.Equal(HttpStatusCode.NotFound, (await stranger.GetAsync($"/Payment/Success/{orderId}")).StatusCode);
-    }
-
-    [Fact]
     public async Task Rotating_forwarded_headers_does_not_escape_the_login_lockout()
     {
         var attacker = App.Browser();
@@ -196,7 +182,8 @@ public class SecurityTests : AppTest
             var order = new Order
             {
                 UserId = World.OtherCustomer.UserId, CatererProfileId = World.CatererA.CatererProfileId, TotalPrice = 1000,
-                OrderStatus = OrderStatus.Completed, PaymentStatus = PaymentStatus.Paid, EventAt = DateTime.UtcNow, OrderItems = [item]
+                OrderStatus = OrderStatus.Completed, PaymentStatus = PaymentStatus.Paid, EventAt = DateTime.UtcNow, OrderItems = [item],
+                Payment = new Payment { Amount = 1000, CreatedAt = DateTime.UtcNow, ExpiresAt = DateTime.UtcNow, PaidAt = DateTime.UtcNow }
             };
             db.Orders.Add(order);
             db.Ratings.Add(new Rating

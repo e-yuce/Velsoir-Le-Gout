@@ -46,11 +46,15 @@ namespace Project.Controllers
                 .Count(r => r.CatererProfileId == catererProfile.CatererProfileId);
 
             ViewBag.TotalReceivedOrders = _context.Orders
-                .Count(o => o.CatererProfileId == catererProfile.CatererProfileId);
+                .Count(o => o.CatererProfileId == catererProfile.CatererProfileId && o.Payment.PaidAt != null);
 
             ViewBag.TotalRevenue = _context.Orders
-                .Where(o => o.CatererProfileId == catererProfile.CatererProfileId && o.PaymentStatus == PaymentStatus.Paid)
-                .Sum(o => (decimal?)o.TotalPrice) ?? 0;
+                .Where(o => o.CatererProfileId == catererProfile.CatererProfileId && o.Payment.PaidAt != null)
+                .Sum(PaymentService.Kept);
+
+            ViewBag.Commission = _context.Orders
+                .Where(o => o.CatererProfileId == catererProfile.CatererProfileId && o.OrderStatus == OrderStatus.Completed)
+                .Sum(PaymentService.Commission);
 
             return View();
         }

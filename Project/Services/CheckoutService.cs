@@ -30,7 +30,10 @@ namespace Project.Services
             _clock = clock;
         }
 
-        /// <summary>Turns the cart into one order per caterer. Saves everything or nothing.</summary>
+        /// <summary>
+        /// Turns the cart into one order per caterer, all under one payment. Saves everything or nothing.
+        /// Caterers hear about the orders once they are paid.
+        /// </summary>
         /// <param name="details">Must already be validated.</param>
         public async Task<CheckoutResult> PlaceOrdersAsync(int userId, EventDetailsViewModel details, decimal? expectedTotal)
         {
@@ -81,20 +84,13 @@ namespace Project.Services
                 .Select(items => BuildOrder(userId, items.Key, items.ToList(), details, now))
                 .ToList();
 
-            _context.Orders.AddRange(orders);
-            await _context.SaveChangesAsync();
-
-            _context.CatererNotifications.AddRange(orders.Select(order => new CatererNotification
+            _context.Payments.Add(new Payment
             {
-                CatererProfileId = order.CatererProfileId,
-                OrderId = order.OrderId,
-                SenderUserId = userId,
-                NotificationType = "OrderPlaced",
-                Title = "New order",
-                Message = $"You have a new order: #{order.OrderId}.",
+                Amount = orders.Sum(o => o.TotalPrice),
                 CreatedAt = now,
-                ActionUrl = $"/CatererOrders?highlightOrderId={order.OrderId}"
-            }));
+                ExpiresAt = now + PaymentService.TimeToPay,
+                Orders = orders
+            });
 
             await _context.SaveChangesAsync();
             await transaction.CommitAsync();
@@ -133,8 +129,8 @@ namespace Project.Services
                 UserId = userId,
                 CatererProfileId = catererProfileId,
                 TotalPrice = items.Sum(i => i.Subtotal),
-                OrderStatus = OrderStatus.AwaitingCaterer,
-                PaymentStatus = PaymentStatus.Paid,
+                OrderStatus = OrderStatus.AwaitingPayment,
+                PaymentStatus = PaymentStatus.Unpaid,
                 PaymentMethod = "Demo (no real payment)",
                 CreatedAt = now,
                 EventAt = Istanbul.ToUtc(details.Date!.Value, details.Time!.Value),
@@ -143,19 +139,11 @@ namespace Project.Services
                 ContactName = details.ContactName!.Trim(),
                 ContactPhone = details.ContactPhone!.Trim(),
                 EventNotes = details.Notes?.Trim(),
-                // The demo payment always succeeds at once, so both steps happen here.
                 StatusChanges =
                 [
                     new OrderStatusChange
                     {
                         ToStatus = OrderStatus.AwaitingPayment,
-                        ChangedByUserId = userId,
-                        ChangedAt = now
-                    },
-                    new OrderStatusChange
-                    {
-                        FromStatus = OrderStatus.AwaitingPayment,
-                        ToStatus = OrderStatus.AwaitingCaterer,
                         ChangedByUserId = userId,
                         ChangedAt = now
                     }

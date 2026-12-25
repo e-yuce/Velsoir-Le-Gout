@@ -42,7 +42,7 @@
                 <option value="">All Payment Statuses</option>
                 @foreach (var status in Enum.GetValues<PaymentStatus>())
                 {
-                    <option value="@status" selected="@(Model.PaymentStatusFilter == status)">@status</option>
+                    <option value="@status" selected="@(Model.PaymentStatusFilter == status)">@status.Label()</option>
                 }
             </select>
         </div>
@@ -74,7 +74,7 @@
                         <p>
                             Date: @order.CreatedAt.ToIstanbul().ToString("dd.MM.yyyy HH:mm") |
                             Status: <strong>@order.OrderStatus.Label()</strong> |
-                            Payment: <strong>@order.PaymentStatus</strong>
+                            <partial name="_PaymentStatus" model="order" />
                         </p>
 
                         <p style="margin-bottom:5px;">Caterer: <strong>@order.CatererProfile.BrandName</strong></p>
@@ -92,19 +92,32 @@
                             </a>
                         }
 
-                        <a asp-controller="Documents"
-                           asp-action="Receipt"
-                           asp-route-orderId="@order.OrderId"
-                           class="btn btn-sm btn-success">
-                            Receipt PDF
-                        </a>
+                        @if (order.OrderStatus == OrderStatus.AwaitingPayment)
+                        {
+                            <a asp-controller="Payment"
+                               asp-action="Pay"
+                               asp-route-id="@order.PaymentId"
+                               class="btn btn-sm btn-success">
+                                Pay now
+                            </a>
+                        }
 
-                        <a asp-controller="Documents"
-                           asp-action="Agreement"
-                           asp-route-orderId="@order.OrderId"
-                           class="btn btn-sm btn-warning">
-                            Agreement PDF
-                        </a>
+                        @if (order.PaymentStatus != PaymentStatus.Unpaid)
+                        {
+                            <a asp-controller="Documents"
+                               asp-action="Receipt"
+                               asp-route-orderId="@order.OrderId"
+                               class="btn btn-sm btn-success">
+                                Receipt PDF
+                            </a>
+
+                            <a asp-controller="Documents"
+                               asp-action="Agreement"
+                               asp-route-orderId="@order.OrderId"
+                               class="btn btn-sm btn-warning">
+                                Agreement PDF
+                            </a>
+                        }
                     </div>
                 </div>
 

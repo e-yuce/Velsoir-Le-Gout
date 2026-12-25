@@ -12,7 +12,8 @@ public class OrderStatusChange
 
     public OrderStatus ToStatus { get; set; }
 
-    public int ChangedByUserId { get; set; }
+    /// <summary>Null when nobody did it, such as an unpaid order that ran out of time.</summary>
+    public int? ChangedByUserId { get; set; }
 
     public DateTime ChangedAt { get; set; }
 
@@ -20,5 +21,5 @@ public class OrderStatusChange
 
     public virtual Order Order { get; set; } = null!;
 
-    public virtual User ChangedByUser { get; set; } = null!;
+    public virtual User? ChangedByUser { get; set; }
 }

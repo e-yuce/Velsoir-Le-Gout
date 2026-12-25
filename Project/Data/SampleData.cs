@@ -202,6 +202,7 @@ namespace Project.Data
 
             var declined = Booked(-12, 8, (OrderStatus.Declined, -11, caterer.User, "We are fully staffed at another event that evening."));
             declined.PaymentStatus = PaymentStatus.Refunded;
+            declined.Refund = new Refund { Amount = declined.TotalPrice, RequestedAt = At(-11, 21), CompletedAt = At(-11, 21) };
 
             var waiting = Booked(-1, 21);
             waiting.CatererNotifications.Add(new CatererNotification
@@ -280,6 +281,13 @@ namespace Project.Data
                 OrderStatus = OrderStatus.Completed,
                 PaymentStatus = PaymentStatus.Paid,
                 PaymentMethod = "Demo (no real payment)",
+                Payment = new Payment
+                {
+                    Amount = line.Subtotal,
+                    CreatedAt = orderedAt,
+                    ExpiresAt = orderedAt + PaymentService.TimeToPay,
+                    PaidAt = orderedAt
+                },
                 CreatedAt = orderedAt,
                 EventAt = eventAt,
                 EventDistrict = "Çankaya",

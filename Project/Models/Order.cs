@@ -25,6 +25,12 @@ public partial class Order
 
     public string? PaymentMethod { get; set; }
 
+    public int PaymentId { get; set; }
+
+    public virtual Payment Payment { get; set; } = null!;
+
+    public virtual Refund? Refund { get; set; }
+
     public DateTime CreatedAt { get; set; }
 
     /// <summary>When the event starts, in UTC.</summary>

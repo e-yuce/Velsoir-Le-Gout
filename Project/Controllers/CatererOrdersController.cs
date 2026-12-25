@@ -51,13 +51,14 @@ namespace Project.Controllers
 
             var orders = await _context.Orders
                 .Include(o => o.User)
+                .Include(o => o.Refund)
                 .Include(o => o.StatusChanges)
                 .Include(o => o.OrderItems)
                     .ThenInclude(oi => oi.OrderItemCustomizations)
                 .Include(o => o.OrderItems)
                     .ThenInclude(oi => oi.MenuItem)
                         .ThenInclude(mi => mi.CatererProfile)
-                .Where(o => o.CatererProfileId == catererProfile.CatererProfileId)
+                .Where(o => o.CatererProfileId == catererProfile.CatererProfileId && o.Payment.PaidAt != null)
                 .OrderByDescending(o => o.CreatedAt)
                 .ToListAsync();
 

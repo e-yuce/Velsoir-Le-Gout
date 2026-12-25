@@ -30,7 +30,7 @@
             <p style="margin-bottom:5px;">@order.User.FullName, from @order.CatererProfile.BrandName</p>
             <p style="margin-bottom:5px;">
                 Status: <strong>@order.OrderStatus.Label()</strong> |
-                Payment: <strong>@order.PaymentStatus</strong> |
+                <partial name="_PaymentStatus" model="order" /> |
                 Total: <strong>@order.TotalPrice.ToString("0.00") TL</strong>
             </p>
 

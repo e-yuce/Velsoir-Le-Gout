@@ -37,7 +37,13 @@ public partial class VelsoirLeGoutContext : DbContext
 
     public virtual DbSet<OrderStatusChange> OrderStatusChanges { get; set; }
 
+    public virtual DbSet<Payment> Payments { get; set; }
+
+    public virtual DbSet<PaymentNotice> PaymentNotices { get; set; }
+
     public virtual DbSet<Rating> Ratings { get; set; }
+
+    public virtual DbSet<Refund> Refunds { get; set; }
 
     public virtual DbSet<Role> Roles { get; set; }
 
@@ -218,6 +224,10 @@ public partial class VelsoirLeGoutContext : DbContext
                 .HasForeignKey(d => d.UserId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_Orders_Users");
+
+            entity.HasOne(d => d.Payment).WithMany(p => p.Orders)
+                .HasForeignKey(d => d.PaymentId)
+                .OnDelete(DeleteBehavior.Restrict);
         });
 
         modelBuilder.Entity<OrderItem>(entity =>
@@ -273,6 +283,41 @@ public partial class VelsoirLeGoutContext : DbContext
 
             entity.HasOne(d => d.ChangedByUser).WithMany()
                 .HasForeignKey(d => d.ChangedByUserId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<Payment>(entity =>
+        {
+            entity.ToTable(t => t.HasCheckConstraint("CK_Payments_Amount", "[Amount] >= 0"));
+
+            entity.Property(e => e.Amount).HasColumnType("decimal(10, 2)");
+            entity.Property(e => e.CreatedAt).HasColumnType("datetime");
+            entity.Property(e => e.ExpiresAt).HasColumnType("datetime");
+            entity.Property(e => e.PaidAt).HasColumnType("datetime");
+        });
+
+        modelBuilder.Entity<PaymentNotice>(entity =>
+        {
+            entity.Property(e => e.PaymentNoticeId).HasMaxLength(100);
+            entity.Property(e => e.Type).HasMaxLength(50);
+            entity.Property(e => e.ReceivedAt).HasColumnType("datetime");
+
+            entity.HasOne<Payment>().WithMany(p => p.Notices)
+                .HasForeignKey(e => e.PaymentId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        // At most one refund per order, so the database itself refuses to pay the same order back twice.
+        modelBuilder.Entity<Refund>(entity =>
+        {
+            entity.ToTable(t => t.HasCheckConstraint("CK_Refunds_Amount", "[Amount] > 0"));
+
+            entity.Property(e => e.Amount).HasColumnType("decimal(10, 2)");
+            entity.Property(e => e.RequestedAt).HasColumnType("datetime");
+            entity.Property(e => e.CompletedAt).HasColumnType("datetime");
+
+            entity.HasOne(d => d.Order).WithOne(p => p.Refund)
+                .HasForeignKey<Refund>(d => d.OrderId)
                 .OnDelete(DeleteBehavior.Restrict);
         });
 

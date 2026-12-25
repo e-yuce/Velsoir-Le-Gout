@@ -222,9 +222,15 @@ namespace Project.Services
                                 .FontColor("#1f2f46");
 
                             payment.Item().PaddingTop(6).Text($"Payment Method: {order.PaymentMethod ?? "Demo (no real payment)"}");
-                            payment.Item().Text($"Payment Status: {order.PaymentStatus}");
-                            payment.Item().Text($"Payment Date: {order.CreatedAt.ToIstanbul():dd.MM.yyyy}");
-                            payment.Item().PaddingTop(6).Text("This receipt was generated electronically for the completed order.");
+                            payment.Item().Text($"Payment Status: {order.PaymentStatus.Label()}");
+                            payment.Item().Text($"Payment Date: {order.Payment.PaidAt?.ToIstanbul():dd.MM.yyyy}");
+
+                            if (order.Refund != null)
+                            {
+                                payment.Item().Text($"Refund: {order.Refund.Amount:0.00} TL");
+                            }
+
+                            payment.Item().PaddingTop(6).Text("This receipt was generated electronically.");
                         });
 
                         column.Item().Text("Note: This is a demonstration: no real payment was taken. This document is not an official tax invoice.")

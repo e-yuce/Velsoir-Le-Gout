@@ -48,6 +48,20 @@
                 <p>System Logs</p>
             </div>
         </div>
+
+        <div class="col-md-6 mb-4">
+            <div style="background:#f8f8f8;padding:25px;border-radius:16px;text-align:center;">
+                <h3 style="color:#c8a96a;font-weight:700;">@(((decimal)ViewBag.TotalRevenue).ToString("0.00")) TL</h3>
+                <p>Paid by customers, after refunds</p>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-4">
+            <div style="background:#f8f8f8;padding:25px;border-radius:16px;text-align:center;">
+                <h3 style="color:#c8a96a;font-weight:700;">@(((decimal)ViewBag.Commission).ToString("0.00")) TL</h3>
+                <p>Commission from completed orders</p>
+            </div>
+        </div>
     </div>
 
     <a asp-controller="Admin" asp-action="Caterers" class="btn btn-secondary">

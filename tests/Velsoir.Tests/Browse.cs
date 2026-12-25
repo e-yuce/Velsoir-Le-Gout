@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.RegularExpressions;
+using Project.Services;
 
 namespace Velsoir.Tests;
 
@@ -52,8 +53,32 @@ public static class Browse
     /// <summary>A day far enough away for any caterer.</summary>
     public static readonly DateOnly EventDay = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(30);
 
+    /// <summary>Checks out and pays. Returns the answer to the checkout form.</summary>
     /// <param name="change">Fields to send with another value than the usual one.</param>
-    public static Task<HttpResponseMessage> CheckoutAsync(
+    public static async Task<HttpResponseMessage> CheckoutAsync(
+        this HttpClient client, decimal? expectedTotal = null, params (string Name, object Value)[] change)
+    {
+        var response = await client.PlaceOrderAsync(expectedTotal, change);
+
+        if (response.Headers.Location?.OriginalString is { } next && next.StartsWith("/Payment/Pay/"))
+        {
+            await client.PayAsync(int.Parse(next.Split('/')[^1]));
+        }
+
+        return response;
+    }
+
+    /// <summary>Makes a choice on the payment company's page. Returns where it sends the customer.</summary>
+    public static async Task<HttpResponseMessage> PayAsync(
+        this HttpClient client, int paymentId, DemoPayChoice choice = DemoPayChoice.Pay)
+    {
+        var toProvider = await client.GetAsync($"/Payment/Pay/{paymentId}");
+        Assert.Equal(HttpStatusCode.Redirect, toProvider.StatusCode);
+        return await client.PostAsync(toProvider.Headers.Location!.OriginalString, ("choice", choice));
+    }
+
+    /// <summary>Only sends the checkout form.</summary>
+    public static Task<HttpResponseMessage> PlaceOrderAsync(
         this HttpClient client, decimal? expectedTotal = null, params (string Name, object Value)[] change)
     {
         var fields = new Dictionary<string, object>

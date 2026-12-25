@@ -87,18 +87,21 @@ namespace Project.Controllers
             return File(pdfBytes, "application/pdf", fileName);
         }
 
+        // Before the payment there is nothing to confirm, and the caterer must not see the customer's details yet.
         private Order? LoadOrder(int orderId)
         {
             return _context.Orders
                 .Include(o => o.User)
                 .Include(o => o.CatererProfile)
+                .Include(o => o.Payment)
+                .Include(o => o.Refund)
                 .Include(o => o.OrderItems)
                     .ThenInclude(oi => oi.OrderItemCustomizations)
                 .Include(o => o.OrderItems)
                     .ThenInclude(oi => oi.MenuItem)
                         .ThenInclude(mi => mi.CatererProfile)
                             .ThenInclude(cp => cp.User)
-                .FirstOrDefault(o => o.OrderId == orderId);
+                .FirstOrDefault(o => o.OrderId == orderId && o.PaymentStatus != PaymentStatus.Unpaid);
         }
 
         private bool IsAllowedToViewDocument(Order order, int? currentUserId)

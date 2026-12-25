@@ -96,7 +96,7 @@ namespace Project.Services
                             info.Item().Text($"Event Address: {order.EventAddress}, {order.EventDistrict}");
                             info.Item().Text($"Event Contact: {order.ContactName}, {order.ContactPhone}");
                             info.Item().Text($"Order Status: {order.OrderStatus.Label()}");
-                            info.Item().Text($"Payment Status: {order.PaymentStatus}");
+                            info.Item().Text($"Payment Status: {order.PaymentStatus.Label()}");
                             info.Item().Text($"Total Agreement Amount: {totalAmount:0.00} TL").Bold();
                         });
 
@@ -227,7 +227,7 @@ namespace Project.Services
                             payment.Item().PaddingTop(6).Text($"4.1. Total Order Amount: {totalAmount:0.00} TL").Bold();
                             payment.Item().Text($"4.2. Subtotal: {orderSubtotal:0.00} TL");
                             payment.Item().Text($"4.3. Payment Method: {order.PaymentMethod ?? "Demo (no real payment)"}");
-                            payment.Item().Text($"4.4. Payment Status: {order.PaymentStatus}");
+                            payment.Item().Text($"4.4. Payment Status: {order.PaymentStatus.Label()}");
 
                             payment.Item().PaddingTop(6).Text(
                                 "4.5. This is a demonstration system. No real payment is processed and no card details are collected."

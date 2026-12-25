@@ -11,7 +11,7 @@ namespace Project.Services
 
         /// <summary>Calls are for planning the event, so they open once the order is paid and stay open unless it is called off.</summary>
         public static bool IsOpen(Order order) =>
-            order.PaymentStatus == PaymentStatus.Paid && !BookingRules.FreesTheDay.Contains(order.OrderStatus);
+            order.PaymentStatus != PaymentStatus.Unpaid && !BookingRules.FreesTheDay.Contains(order.OrderStatus);
 
         public bool CanAccessLiveCall(Order order, int currentUserId, string currentRole)
         {

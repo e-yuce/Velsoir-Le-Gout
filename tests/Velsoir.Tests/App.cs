@@ -52,6 +52,7 @@ public sealed class App : WebApplicationFactory<Program>
     public World World { get; private set; } = null!;
     public FakeEmail Email { get; } = new();
     public TestClock Clock { get; } = new();
+    public NoticeLine Notices { get; } = new();
 
     public async Task CreateDatabaseAsync()
     {
@@ -106,6 +107,14 @@ public sealed class App : WebApplicationFactory<Program>
             services.AddSingleton<IEmailService>(Email);
             services.AddSingleton<TimeProvider>(Clock);
             services.AddSingleton<IStartupFilter, FixedRemoteIp>();
+            services.AddHttpClient(nameof(DemoPay)).ConfigurePrimaryHttpMessageHandler(() => new NoticeLine.Handler(
+                Notices,
+                _realPort
+                    ? new HttpClientHandler
+                    {
+                        ServerCertificateCustomValidationCallback = HttpClientHandler.DangerousAcceptAnyServerCertificateValidator
+                    }
+                    : Server.CreateHandler()));
         });
     }
 
@@ -190,6 +199,39 @@ public sealed class TestClock : TimeProvider
     public TimeSpan Offset { get; set; }
 
     public override DateTimeOffset GetUtcNow() => DateTimeOffset.UtcNow + Offset;
+
+    // Waits are 50 times shorter, so a notice that comes 15 seconds late takes 0.3 seconds here.
+    public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period) =>
+        base.CreateTimer(callback, state, dueTime > TimeSpan.Zero ? dueTime / 50 : dueTime, period);
+}
+
+/// <summary>The line between the payment company and the site. Tests can listen in or cut it.</summary>
+public sealed class NoticeLine
+{
+    public List<(string Id, string Timestamp, string Signature, byte[] Body)> Sent { get; } = [];
+    public bool IsCut { get; set; }
+
+    public sealed class Handler(NoticeLine line, HttpMessageHandler inner) : DelegatingHandler(inner)
+    {
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            byte[] body = await request.Content!.ReadAsByteArrayAsync(cancellationToken);
+            string Header(string name) => request.Headers.GetValues(name).Single();
+
+            lock (line.Sent)
+            {
+                line.Sent.Add((
+                    Header(NoticeSignature.IdHeader),
+                    Header(NoticeSignature.TimestampHeader),
+                    Header(NoticeSignature.SignatureHeader),
+                    body));
+            }
+
+            return line.IsCut
+                ? throw new HttpRequestException("The line is cut")
+                : await base.SendAsync(request, cancellationToken);
+        }
+    }
 }
 
 public abstract class AppTest : IAsyncLifetime

@@ -36,6 +36,7 @@ namespace Project.Controllers
 
             var query = _context.Orders
                 .Include(o => o.CatererProfile)
+                .Include(o => o.Refund)
                 .Include(o => o.StatusChanges)
                 .Include(o => o.OrderItems)
                     .ThenInclude(i => i.OrderItemCustomizations)

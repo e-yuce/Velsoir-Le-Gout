@@ -18,6 +18,7 @@ public enum PaymentStatus
 {
     Unpaid,
     Paid,
+    PartlyRefunded,
     Refunded
 }
 
@@ -30,4 +31,7 @@ public static class OrderStatusText
         OrderStatus.Disputed => "Problem reported",
         _ => status.ToString()
     };
+
+    public static string Label(this PaymentStatus status) =>
+        status == PaymentStatus.PartlyRefunded ? "Partly refunded" : status.ToString();
 }

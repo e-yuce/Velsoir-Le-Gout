@@ -118,6 +118,22 @@ public class BrowserTests : AppTest
     }
 
     [Fact]
+    public async Task A_failed_payment_can_be_tried_again()
+    {
+        var customer = await SignInAsync(World.Customer);
+
+        await BookAsync(customer, async page =>
+        {
+            await ClickAsync(page, "Let the payment fail");
+            await Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Payment failed" })).ToBeVisibleAsync();
+            await page.GetByRole(AriaRole.Link, new() { Name = "Try again" }).ClickAsync();
+
+            // The page then has to notice by itself that the payment arrived.
+            await ClickAsync(page, "Pay, and tell the site 15 seconds late");
+        });
+    }
+
+    [Fact]
     public async Task A_forgotten_password_can_be_replaced()
     {
         const string newPassword = "Another-Passw0rd!";
@@ -162,8 +178,11 @@ public class BrowserTests : AppTest
     }
 
     /// <summary>20 guests, 8 of them with fish.</summary>
-    private async Task BookAsync(IPage page)
+    /// <param name="pay">What to do on the payment company's page, if not just pay.</param>
+    private async Task BookAsync(IPage page, Func<IPage, Task>? pay = null)
     {
+        pay ??= p => ClickAsync(p, "Pay");
+
         await page.GotoAsync($"/Menu/Details/{World.Alpha.MenuItemId}");
         await page.Locator("#packageGuestCount").FillAsync("20");
         await page.Locator($"[name='optionQuantities[{World.Chicken.CustomizationOptionId}]']").FillAsync("12");
@@ -179,8 +198,9 @@ public class BrowserTests : AppTest
         await page.Locator("[name='Event.Address']").FillAsync("Test Street 1");
         await page.GetByLabel("Contact name").FillAsync("Deniz Yilmaz");
         await page.GetByLabel("Contact phone").FillAsync("0500 000 00 00");
-        await ClickAsync(page, "Place Order");
-        await Expect(page).ToHaveURLAsync(new Regex("/Payment/Success"));
+        await ClickAsync(page, "Continue to payment");
+        await pay(page);
+        await Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Order Placed" })).ToBeVisibleAsync();
 
         await page.GotoAsync("/Orders/MyOrders");
         await ExpectStatusAsync(page, "Waiting for the caterer");

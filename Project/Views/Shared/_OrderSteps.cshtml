@@ -5,8 +5,8 @@
     string role = User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value ?? "";
     var steps = OrderSteps.For(Model, role, Clock).ToList();
 
-    string Who(int userId) =>
-        userId == Model.UserId ? "customer" : userId == Model.CatererProfile.UserId ? "caterer" : "Velsoir";
+    string Who(int? userId) =>
+        userId == null ? "the system" : userId == Model.UserId ? "customer" : userId == Model.CatererProfile.UserId ? "caterer" : "Velsoir";
 }
 
 @if (steps.Count > 0)
@@ -28,6 +28,16 @@
                         <label for="@reasonId" class="form-label">@(step.NeedsReason ? "Reason" : "Reason (optional)")</label>
                         <input type="text" id="@reasonId" name="reason" class="form-control form-control-sm mb-2"
                                maxlength="@OrderSteps.MaxReasonLength" required="@step.NeedsReason" />
+
+                        @if (step.AsksRefund)
+                        {
+                            string refundId = $"refund-{Model.OrderId}";
+
+                            <label for="@refundId" class="form-label">Give back part of the price, in TL (optional)</label>
+                            <input type="number" id="@refundId" name="partialRefund" class="form-control form-control-sm mb-2"
+                                   min="0" step="0.01"
+                                   max="@((Model.TotalPrice - 0.01m).ToString(System.Globalization.CultureInfo.InvariantCulture))" />
+                        }
 
                         <button type="submit" class="btn btn-sm btn-danger">Confirm: @step.Label.ToLowerInvariant()</button>
                     </form>

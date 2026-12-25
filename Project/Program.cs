@@ -50,6 +50,10 @@ builder.Services.AddScoped<ICartService, CartService>();
 builder.Services.AddScoped<CheckoutService>();
 builder.Services.AddScoped<OrderSteps>();
 builder.Services.AddScoped<OrderEmails>();
+builder.Services.AddHttpClient(nameof(DemoPay));
+builder.Services.AddSingleton<DemoPay>();
+builder.Services.AddScoped<PaymentService>();
+builder.Services.AddHostedService<PaymentUpkeep>();
 builder.Services.AddScoped<ILogService, LogService>();
 builder.Services.AddSingleton<ILoginAttemptService, LoginAttemptService>();
 builder.Services.AddScoped<AccountLinks>();
@@ -280,7 +284,10 @@ app.Use(async (context, next) =>
     await next();
 });
 
-app.UseHttpsRedirection();
+// The demo payment company runs in this same app and reports over plain HTTP, so it needs no trusted certificate.
+app.UseWhen(
+    context => !context.Request.Path.StartsWithSegments("/PaymentNotices"),
+    branch => branch.UseHttpsRedirection());
 
 app.UseStaticFiles(new StaticFileOptions
 {

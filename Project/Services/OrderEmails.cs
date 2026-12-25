@@ -60,6 +60,7 @@ namespace Project.Services
                 .Include(o => o.User)
                 .Include(o => o.CatererProfile)
                     .ThenInclude(c => c.User)
+                .Include(o => o.Refund)
                 .Include(o => o.StatusChanges)
                 .Include(o => o.OrderItems)
                     .ThenInclude(i => i.OrderItemCustomizations)
@@ -129,7 +130,13 @@ namespace Project.Services
             }
 
             builder.AppendLine($"Order Status: {order.OrderStatus.Label()}");
-            builder.AppendLine($"Payment: {order.PaymentStatus} - {order.PaymentMethod}");
+            builder.AppendLine($"Payment: {order.PaymentStatus.Label()} - {order.PaymentMethod}");
+
+            if (order.Refund != null)
+            {
+                builder.AppendLine($"Refund: {order.Refund.Amount:0.00} TL");
+            }
+
             builder.AppendLine($"Total: {order.TotalPrice:0.00} TL");
             builder.AppendLine("------------------------------------");
 

@@ -29,7 +29,7 @@ namespace Project.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Move(int orderId, OrderStatus to, string? reason)
+        public async Task<IActionResult> Move(int orderId, OrderStatus to, string? reason, decimal? partialRefund)
         {
             int userId = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)!.Value);
             string role = User.FindFirst(ClaimTypes.Role)!.Value;
@@ -46,7 +46,10 @@ namespace Project.Controllers
                 return NotFound();
             }
 
-            string? problem = await _orderSteps.MoveAsync(order, to, role, userId, reason);
+            // A refund that is not a number must not be taken for no refund.
+            string? problem = ModelState.IsValid
+                ? await _orderSteps.MoveAsync(order, to, role, userId, reason, partialRefund)
+                : "Check what you entered and try again.";
 
             if (problem == null)
             {

@@ -54,9 +54,47 @@ public class SchemaTests
         Assert.Equal(OrderStatus.Completed, order.OrderStatus);
         Assert.Equal(order.CreatedAt, order.EventAt);
 
+        var payment = await db.Payments.SingleAsync();
+        Assert.Equal((order.PaymentId, 100m, order.CreatedAt), (payment.PaymentId, payment.Amount, payment.PaidAt));
+
         var user = await db.Users.SingleAsync();
         Assert.True(user.EmailConfirmed);
         Assert.NotEqual(Guid.Empty, user.SecurityStamp);
+    }
+
+    [Fact]
+    public async Task Orders_from_before_payments_keep_what_was_paid_and_given_back()
+    {
+        await using var app = new App();
+        using var scope = app.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<VelsoirLeGoutContext>();
+        App.EnsureThrowaway(db);
+        await db.GetService<IMigrator>().MigrateAsync("AccountSecurity");
+        // The first order is deleted, so order numbers do not simply start at 1.
+        await db.Database.ExecuteSqlRawAsync("""
+            INSERT Roles (Name) VALUES ('User');
+            INSERT Users (FullName, Email, PasswordHash, RoleId, EmailConfirmed, SecurityStamp)
+            VALUES ('Old Kitchen', 'old@test.local', 'x', 1, 1, NEWID());
+            INSERT CatererProfiles (UserId, BrandName, ServedDistricts) VALUES (1, 'Old Kitchen', '[]');
+            INSERT Orders (UserId, CatererProfileId, RoomToken, TotalPrice, OrderStatus, PaymentStatus, CreatedAt,
+                EventAt, EventDistrict, EventAddress, ContactName, ContactPhone)
+            VALUES
+                (1, 1, 'a', 50, 'Completed', 'Paid', '2026-05-01', '2026-06-01', '', '', '', ''),
+                (1, 1, 'b', 100, 'Completed', 'Paid', '2026-05-02', '2026-06-01', '', '', '', ''),
+                (1, 1, 'c', 200, 'Cancelled', 'Refunded', '2026-05-03', '2026-06-01', '', '', '', '');
+            DELETE Orders WHERE TotalPrice = 50;
+            """);
+
+        await db.Database.MigrateAsync();
+
+        var orders = await db.Orders.Include(o => o.Payment).Include(o => o.Refund).OrderBy(o => o.TotalPrice).ToListAsync();
+        Assert.Equal([100m, 200m], orders.Select(o => o.Payment.Amount));
+        Assert.All(orders, o => Assert.Equal(o.CreatedAt, o.Payment.PaidAt));
+        Assert.Equal([null, 200m], orders.Select(o => o.Refund?.Amount));
+
+        // New payments must not collide with the numbers used above.
+        db.Payments.Add(new Payment { CreatedAt = DateTime.UtcNow, ExpiresAt = DateTime.UtcNow });
+        await db.SaveChangesAsync();
     }
 }
 
@@ -180,13 +218,14 @@ public class SampleDataTests : IAsyncLifetime
     {
         var customer = await _app.SignInAsync(SampleData.CustomerEmail, SampleData.CustomerPassword);
         var (menuId, orderId, orderItemId) = await PlaceOrderAsync(customer);
+        int paymentId = await _app.DbAsync(db => db.Orders.Where(o => o.OrderId == orderId).Select(o => o.PaymentId).SingleAsync());
         // Only a completed order can be reviewed.
         await _app.DbAsync(db => db.Orders.Where(o => o.OrderId == orderId)
             .ExecuteUpdateAsync(s => s.SetProperty(o => o.OrderStatus, OrderStatus.Completed)));
 
         await AssertLoadsAsync(customer,
             "/", "/Menu", $"/Menu/Details/{menuId}", "/Cart", "/Orders/MyOrders", "/User/Location", "/Profile/EditUser",
-            $"/Payment/Success/{orderId}", $"/Ratings/Create?orderItemId={orderItemId}", $"/LiveCall/Room?orderId={orderId}",
+            $"/Payment/Result/{paymentId}", $"/Ratings/Create?orderItemId={orderItemId}", $"/LiveCall/Room?orderId={orderId}",
             $"/Documents/Receipt?orderId={orderId}", $"/Documents/Agreement?orderId={orderId}");
     }
 

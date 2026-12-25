@@ -14,7 +14,8 @@ namespace Project.Controllers
         private readonly VelsoirLeGoutContext _context;
         private readonly ICartService _cartService;
         private readonly CheckoutService _checkoutService;
-        private readonly OrderEmails _orderEmails;
+        private readonly PaymentService _payments;
+        private readonly DemoPay _provider;
         private readonly ILogService _logService;
         private readonly TimeProvider _clock;
 
@@ -22,14 +23,16 @@ namespace Project.Controllers
             VelsoirLeGoutContext context,
             ICartService cartService,
             CheckoutService checkoutService,
-            OrderEmails orderEmails,
+            PaymentService payments,
+            DemoPay provider,
             ILogService logService,
             TimeProvider clock)
         {
             _context = context;
             _cartService = cartService;
             _checkoutService = checkoutService;
-            _orderEmails = orderEmails;
+            _payments = payments;
+            _provider = provider;
             _logService = logService;
             _clock = clock;
         }
@@ -87,8 +90,6 @@ namespace Project.Controllers
                     return RedirectToAction("MyOrders", "Orders");
             }
 
-            var orderIds = result.Orders.Select(o => o.OrderId).ToList();
-
             foreach (var order in result.Orders)
             {
                 await _logService.LogAsync(
@@ -98,28 +99,48 @@ namespace Project.Controllers
                     User.FindFirst(ClaimTypes.Email)?.Value);
             }
 
-            await _orderEmails.SendAsync(orderIds);
-
-            return RedirectToAction("Success", new { id = orderIds[0], also = orderIds.Skip(1) });
+            return RedirectToAction("Pay", new { id = result.Orders[0].PaymentId });
         }
 
-        public async Task<IActionResult> Success(int id, [FromQuery] List<int>? also = null)
+        /// <summary>Sends the customer to the payment company's page.</summary>
+        [HttpGet]
+        public async Task<IActionResult> Pay(int id)
         {
-            var ids = (also ?? []).Prepend(id).ToList();
-
-            var orders = await _context.Orders
-                .Include(o => o.CatererProfile)
-                .Where(o => ids.Contains(o.OrderId) && o.UserId == CurrentUserId)
-                .OrderBy(o => o.OrderId)
-                .ToListAsync();
-
-            if (orders.All(o => o.OrderId != id))
+            if (await FindPaymentAsync(id) is not { } payment)
             {
                 return NotFound();
             }
 
-            return View(orders);
+            string result = Url.Action("Result", new { id })!;
+
+            if (_payments.StateOf(payment) is PaymentState.Paid or PaymentState.TimeIsUp)
+            {
+                return LocalRedirect(result);
+            }
+
+            var session = _provider.Start(payment.PaymentId, payment.Amount, payment.ExpiresAt, result);
+            return RedirectToAction("Pay", "DemoPay", new { id = session.Id });
         }
+
+        /// <summary>Where the customer comes back to. Coming back proves nothing: only a notice marks orders as paid.</summary>
+        [HttpGet]
+        public async Task<IActionResult> Result(int id) =>
+            await FindPaymentAsync(id) is { } payment ? View(payment) : NotFound();
+
+        /// <summary>Lets the result page notice when the state changes.</summary>
+        [HttpGet]
+        public async Task<IActionResult> State(int id) =>
+            await FindPaymentAsync(id) is { } payment ? Content(_payments.StateOf(payment).ToString()) : NotFound();
+
+        private Task<Payment?> FindPaymentAsync(int id) =>
+            _context.Payments
+                .AsNoTracking()
+                .Include(p => p.Notices)
+                .Include(p => p.Orders)
+                    .ThenInclude(o => o.CatererProfile)
+                .Include(p => p.Orders)
+                    .ThenInclude(o => o.Refund)
+                .SingleOrDefaultAsync(p => p.PaymentId == id && p.Orders.Any(o => o.UserId == CurrentUserId));
 
         private async Task<IActionResult> CheckoutViewAsync(CartViewModel cart, EventDetailsViewModel details)
         {

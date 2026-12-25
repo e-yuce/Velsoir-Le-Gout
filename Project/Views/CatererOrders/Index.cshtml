@@ -187,8 +187,7 @@
                                 Status:
                                 <strong>@order.OrderStatus.Label()</strong>
                                 |
-                                Payment:
-                                <strong>@order.PaymentStatus</strong>
+                                <partial name="_PaymentStatus" model="order" />
                             </p>
 
                             <partial name="_EventDetails" model="order" />
