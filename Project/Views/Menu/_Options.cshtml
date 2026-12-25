@@ -1,0 +1,119 @@
+@model Project.Models.CustomizationGroup
+@{
+    var group = Model;
+    var name = group.GroupName switch
+    {
+        "Starter Selection" => Ui.T("Başlangıçlar", group.GroupName),
+        "Main Course Selection" => Ui.T("Ana yemekler", group.GroupName),
+        "Side Dish Selection" => Ui.T("Yan lezzetler", group.GroupName),
+        "Dessert Selection" => Ui.T("Tatlılar", group.GroupName),
+        "Drink Package" => Ui.T("İçecek paketi", group.GroupName),
+        "Service Style" => Ui.T("Servis şekli", group.GroupName),
+        _ => group.GroupName
+    };
+    var options = group.CustomizationOptions.Where(o => o.IsAvailable).OrderBy(o => o.DisplayOrder).ToList();
+    bool single = group.AppliesToAllGuests && group.MaxSelection == 1;
+    bool dropdown = single && group.CustomizationOptions.All(o => string.IsNullOrWhiteSpace(o.Description));
+    bool hasDefault = options.Any(o => o.IsDefault);
+    bool DefaultPick(CustomizationOption option) => option.IsDefault || (!hasDefault && option == options[0]);
+    string Extra(decimal price) => price == 0 ? Ui.T("Fiyata dahil", "Included")
+        : (price > 0 ? "+" : "") + Ui.Money(price) + Ui.T(" / kişi", " per guest");
+
+    string Allergens(List<Allergen>? list) => Ui.English ? AllergenText.Describe(list) : OrderPresentation.Allergens(list);
+}
+
+<fieldset class="option-group-panel" data-group-id="@group.CustomizationGroupId" data-group-name="@group.GroupName"
+          data-required="@(group.IsRequired ? "true" : "false")" data-min="@group.MinSelection" data-max="@group.MaxSelection"
+          data-whole-guest-choice="@(group.AppliesToAllGuests ? "true" : "false")" aria-describedby="group-note-@group.CustomizationGroupId">
+    <legend>
+        <span>@name</span>
+        <small>@(group.IsRequired ? Ui.T("Zorunlu", "Required") : Ui.T("İsteğe bağlı", "Optional"))</small>
+    </legend>
+    <p id="group-note-@group.CustomizationGroupId">
+        @if (options.Count == 0)
+        {
+            @Ui.T("Bu grupta şu an seçilebilecek bir seçenek yok.", "No options are currently available in this group.")
+        }
+        else if (single)
+        {
+            @Ui.T("Tüm misafirler için tek bir seçim yapın.", "One choice for all guests")
+        }
+        else if (group.AppliesToAllGuests)
+        {
+            @Ui.T($"En fazla {group.MaxSelection} seçenek belirleyin. Her biri tüm misafirlere sunulur.", $"Choose up to {group.MaxSelection} option(s). Each one is served to all guests.")
+        }
+        else
+        {
+            @Ui.T($"En fazla {group.MaxSelection} seçenek arasında paylaştırın. Toplam, misafir sayısına eşit olmalı.", $"Split guests across up to {group.MaxSelection} option(s). The total must match your guest count.")
+        }
+    </p>
+
+    @if (options.Count > 0 && dropdown)
+    {
+        <select name="singleChoices[@group.CustomizationGroupId]" class="form-select" aria-label="@name" required="@group.IsRequired">
+            <option value="">@Ui.T("Seçim yapın", "Select an option")</option>
+            @foreach (var option in options)
+            {
+                <option value="@option.CustomizationOptionId" selected="@DefaultPick(option)">@option.OptionName · @Extra(option.PriceChange)</option>
+            }
+        </select>
+        <ul class="menu-allergens">
+            @foreach (var option in options)
+            {
+                <li><strong>@option.OptionName</strong> · @Allergens(option.Allergens)</li>
+            }
+        </ul>
+    }
+    else if (options.Count > 0)
+    {
+        <div class="menu-choices @(single ? "menu-choices-radio" : "")">
+            @foreach (var option in options)
+            {
+                var pick = DefaultPick(option);
+                var optionId = option.CustomizationOptionId;
+                <label class="menu-choice" for="option_@optionId">
+                    @if (single)
+                    {
+                        <input type="radio" id="option_@optionId" name="singleChoices[@group.CustomizationGroupId]"
+                               value="@optionId" required="@group.IsRequired" checked="@pick" />
+                    }
+                    else if (group.AppliesToAllGuests)
+                    {
+                        <input type="checkbox" id="option_@optionId" class="side-dish-checkbox" name="selectedCustomizationOptionIds"
+                               value="@optionId" data-group-id="@group.CustomizationGroupId" data-max-selection="@group.MaxSelection" checked="@option.IsDefault" />
+                    }
+                    <span class="menu-option-text">
+                        <strong>@option.OptionName</strong>
+                        <span class="menu-extra">@Extra(option.PriceChange)</span>
+                        @if (!string.IsNullOrWhiteSpace(option.Description))
+                        {
+                            <span class="menu-option-description">@option.Description</span>
+                        }
+                        <small>@Allergens(option.Allergens)</small>
+                    </span>
+                    @if (!group.AppliesToAllGuests)
+                    {
+                        <span class="menu-option-count">
+                            <span>@Ui.T("Kişi", "Guest Count")</span>
+                            <input type="number" id="option_@optionId" name="optionQuantities[@optionId]" min="0"
+                                   value="@(pick ? group.MenuItem.MinimumOrderQuantity : 0)" class="form-control option-quantity-input"
+                                   data-group-id="@group.CustomizationGroupId" data-auto-default="@(pick ? "true" : "false")"
+                                   aria-label="@option.OptionName · @Ui.T("Misafir sayısı", "Guest Count")" />
+                        </span>
+                    }
+                </label>
+            }
+            @if (single && !group.IsRequired)
+            {
+                <label class="menu-choice">
+                    <input type="radio" name="singleChoices[@group.CustomizationGroupId]" value="" />
+                    <span>@Ui.T("Bu seçeneği atla", "Skip this option")</span>
+                </label>
+            }
+        </div>
+    }
+    @if (!single)
+    {
+        <div class="option-group-status" role="status" aria-atomic="true"></div>
+    }
+</fieldset>
