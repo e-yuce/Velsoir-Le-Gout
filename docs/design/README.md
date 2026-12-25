@@ -4,6 +4,11 @@ Open [index.html](index.html) in a browser. The comparison and all three interac
 
 These are design studies outside the MVC app. They use a selection from the [sample catalogue](../../Project/Data/sample-data.json), including menu ratings, minimum guest counts and the default choices (including drinks). Turkish titles are editorial translations. Photos are illustrative. There is no account, availability check or checkout here.
 
+| A · Sofra | B · Pazar | C · Gece |
+| --- | --- | --- |
+| ![Sofra: a featured table beside the search form](screens/sofra-1440.webp) | ![Pazar: filters above a compact grid](screens/pazar-1440.webp) | ![Gece: a featured dinner above a menu list](screens/gece-1440.webp) |
+| [Tablet](screens/sofra-768.webp) · [Phone](screens/sofra-375.webp) | [Tablet](screens/pazar-768.webp) · [Phone](screens/pazar-375.webp) | [Tablet](screens/gece-768.webp) · [Phone](screens/gece-375.webp) |
+
 ## Assets
 
 WebP copies from [Unsplash](https://unsplash.com/license):

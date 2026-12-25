@@ -7,6 +7,10 @@ Choices that are not obvious from the code, and why they were made.
 - This is a portfolio project. It takes no real payments and is not hosted anywhere.
 - One MVC app and one SQL Server database. Nothing here needs separate services.
 
+## Design review
+
+- Compare [three directions](docs/design/README.md) using the same ten sample menus before changing the Razor views. The offline previews show the default price including the required drinks choice, so the same package can be compared across layouts. These snapshots have no connection to checkout. The app still uses `PackagePricing`.
+
 ## Money
 
 - **The server works out every price.** The browser sends only option ids and guest counts. `PackagePricing` is the single place that turns them into a total.

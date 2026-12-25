@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Velsoir Le Goût · Sofra / Pazar / Gece</title>
+  <link rel="stylesheet" href="type.css">
+  <style>
+    * { box-sizing:border-box }
+    body { width:min(92%,1600px); margin:0 auto; color:#29251f; background:#faf8f3; font:500 16px/1.5 DM,Arial,sans-serif }
+    html[lang=tr] [lang=en],html[lang=en] [lang=tr] { display:none }
+    header,.intro,section,nav,h2 { display:flex; justify-content:space-between; align-items:center; gap:12px }
+    header { border-bottom:1px solid #cfcac0; padding:15px 0; font:520 28px/1 News,Georgia,serif; letter-spacing:-.05em }
+    em { color:#90402b; font-weight:430 }
+    button { min-height:44px; padding:0 13px; border:0; color:inherit; background:none; cursor:pointer; font:650 14px DM,Arial,sans-serif }
+    header button { padding-right:0 }
+    button:hover { text-decoration:underline }
+    .intro { margin:clamp(28px,4vw,64px) 0 30px; flex-wrap:wrap; align-items:end; gap:24px }
+    h1,h2,p { margin:0 }
+    h1,h2 { font:460 clamp(38px,4vw,72px)/1.05 News,Georgia,serif; letter-spacing:-.04em }
+    p { color:#5a574e; text-wrap:pretty }
+    nav { border:1px solid #cfcac0; padding:3px; gap:0; border-radius:6px }
+    [aria-pressed=true] { background:#302b25; color:white; border-radius:4px }
+    section { gap:clamp(14px,2vw,38px); align-items:start }
+    a { color:inherit; text-decoration:none; flex:1; min-width:0 }
+    a:focus-visible,button:focus-visible { outline:3px solid #2466b0; outline-offset:4px }
+    img { width:100%; height:auto; display:block; margin:auto; box-shadow:0 2px 10px #41251114; outline:1px solid #35281d24 }
+    [data-width="375"] img { max-width:min(285px,32vh) }
+    [data-width="768"] img { max-width:410px }
+    h2 { justify-content:start; font-size:clamp(28px,2.65vw,48px); padding:24px 0 6px }
+    h2 span { border-radius:50%; font:650 14px/32px DM,Arial,sans-serif; width:34px; text-align:center; border:1px solid #b9b3a7 }
+    h2::after { content:'↗'; font:400 25px DM,Arial,sans-serif; margin-left:auto }
+    a:hover h2 { color:#90402b }
+    a:hover img { outline-color:#90402b }
+    footer { margin:38px 0; border-top:1px solid #cfcac0; padding-top:20px; font-size:14px; color:#5a574e }
+    @media(max-width:760px) {
+      section { display:grid; grid-template-columns:1fr; gap:32px }
+      h2 { padding-top:16px }
+      nav { width:100% }
+      nav button { flex:1; padding:0 6px }
+      header { font-size:24px }
+    }
+  </style>
+</head>
+<body>
+  <header><span>Velsoir <em>Le Goût</em></span><button id="language"><span lang="en">English</span><span lang="tr">Türkçe</span></button></header>
+  <main>
+    <div class="intro">
+      <div>
+        <h1 lang="tr">Üç farklı <em>sofra.</em></h1><h1 lang="en">Three ways to <em>set the table.</em></h1>
+        <p lang="tr">Bir tasarıma tıklayın, menüleri keşfedin. Geri dönmek için Velsoir logosuna dokunun.</p>
+        <p lang="en">Open a design to explore the menus. Select the Velsoir logo to return.</p>
+      </div>
+      <nav aria-label="Ekran / Screen">
+        <button data-size="1440" aria-pressed="true"><span lang="tr">Masaüstü</span><span lang="en">Desktop</span></button>
+        <button data-size="768" aria-pressed="false">Tablet</button>
+        <button data-size="375" aria-pressed="false"><span lang="tr">Telefon</span><span lang="en">Phone</span></button>
+      </nav>
+    </div>
+    <section data-width="1440">
+      <a href="menu.html#sofra"><img src="screens/sofra-1440.webp" alt="">
+        <h2><span>A</span> Sofra</h2>
+        <p lang="tr">Krem ve kiremit tonları. Öne çıkan menüyle arama alanı yan yana.</p>
+        <p lang="en">Cream and terracotta. Search sits alongside a featured menu.</p>
+      </a>
+      <a href="menu.html#pazar"><img src="screens/pazar-1440.webp" alt="">
+        <h2><span>B</span> Pazar</h2>
+        <p lang="tr">Adaçayı yeşili ve kayısı tonları. Davet türüne göre süzüp fiyatları karşılaştırın.</p>
+        <p lang="en">Sage and apricot. Filter by occasion and compare prices at a glance.</p>
+      </a>
+      <a href="menu.html#gece"><img src="screens/gece-1440.webp" alt="">
+        <h2><span>C</span> Gece</h2>
+        <p lang="tr">Bordo ve bakır tonları. Tam genişlikte bir akşam yemeği fotoğrafı ve altında menü listesi.</p>
+        <p lang="en">Burgundy and copper. A full-width dinner photograph leads into a menu list.</p>
+      </a>
+    </section>
+  </main>
+  <footer><span lang="tr">Tasarım önizlemesi · Örnek menüler ve temsili fotoğraflar. Sipariş alınmaz.</span><span lang="en">Design preview · Sample menus with illustrative photos. Ordering is disabled.</span></footer>
+  <script>
+    const root = document.documentElement;
+    const language = document.querySelector('#language');
+    function setLanguage(lang) {
+      root.lang = lang;
+      language.textContent = lang === 'tr' ? 'English' : 'Türkçe';
+      document.querySelectorAll('a').forEach(a => a.search = lang === 'tr' ? '' : '?lang=en');
+    }
+    setLanguage(location.search === '?lang=en' ? 'en' : 'tr');
+    language.onclick = () => setLanguage(root.lang === 'tr' ? 'en' : 'tr');
+    const sizes = document.querySelectorAll('[data-size]');
+    for (const button of sizes) button.onclick = () => {
+      const width = button.dataset.size;
+      for (const size of sizes) size.setAttribute('aria-pressed',size === button);
+      document.querySelector('section').dataset.width = width;
+      for (const a of document.links) a.querySelector('img').src = `screens/${a.hash.slice(1)}-${width}.webp`;
+    };
+  </script>
+</body>
+</html>

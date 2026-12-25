@@ -32,7 +32,8 @@ const features = (editorial ? ['table','wedding','brunch'] : ['dinner','gala','w
 const saved = new Set();
 const $ = selector => document.querySelector(selector);
 const modal = $('dialog');
-let language = 0, feature = 0, category = 'all', query = '', guests = '', sort = 'default';
+let language = location.search === '?lang=en' ? 1 : 0;
+let feature = 0, category = 'all', query = '', guests = '', sort = 'default';
 const t = (tr,en) => language ? en : tr;
 const icon = name => `<svg class="icon icon-${name}" aria-hidden="true"><use href="#${name}"></use></svg>`;
 const amount = n => `${n.toLocaleString(t('tr-TR','en-GB'))} TL`;
@@ -44,7 +45,7 @@ const savedLabel = () => t('Favorilerim','Saved menus');
 function header() {
   return `<a class="skip" href="#catalogue">${t('Menülere geç','Skip to menus')}</a>
     <header><div class="wrap top">
-      <a class="brand" href="index.html" aria-label="Velsoir Le Goût · ${t('Tasarımlar','Designs')}">Velsoir <em>Le Goût</em></a>
+      <a class="brand" href="index.html${t('','?lang=en')}" aria-label="Velsoir Le Goût · ${t('Tasarımlar','Designs')}">Velsoir <em>Le Goût</em></a>
       ${market ? locationLabel : ''}
       <nav><a href="#catalogue">${t('Menüler','Menus')}</a><button data-action="brands">${t('Firmalar','Caterers')}</button>
       <button data-action="help">${t('Nasıl çalışır?','How it works')}</button></nav>
@@ -102,7 +103,7 @@ function render() {
       <div id="status" role="status"></div><div id="cards"></div>
       <p class="note">${t('Fiyatlar kişi başıdır ve standart içecek paketini içerir. Menü seçimlerinize göre değişebilir. Görseller temsilidir.', 'Per-guest prices include the default drinks package and may vary with your choices. Photos are illustrative.')}</p>
     </section></main>
-    <footer class="wrap"><a href="index.html">${t('Tasarım seçenekleri','Design options')}</a><span>Velsoir Le Goût · Ankara</span></footer>`;
+    <footer class="wrap"><a href="index.html${t('','?lang=en')}">${t('Tasarım seçenekleri','Design options')}</a><span>Velsoir Le Goût · Ankara</span></footer>`;
   $('[name=q]').value = query;
   $('[name=people]').value = guests;
   $('select').value = sort;
