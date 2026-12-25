@@ -52,6 +52,39 @@ namespace Project.Services
             }
         }
 
+        /// <summary>Tells everyone except the one who acted that the order's status changed.</summary>
+        public async Task SendStepAsync(int orderId, string actorRole)
+        {
+            var order = await _context.Orders
+                .AsNoTracking()
+                .Include(o => o.User)
+                .Include(o => o.CatererProfile)
+                    .ThenInclude(c => c.User)
+                .Include(o => o.StatusChanges)
+                .Include(o => o.OrderItems)
+                    .ThenInclude(i => i.OrderItemCustomizations)
+                .SingleAsync(o => o.OrderId == orderId);
+
+            string subject = $"Velsoir Le Goût Order #{order.OrderId}: {order.OrderStatus.Label()}";
+            string body = Body(order, order.OrderStatus.Label());
+            string? reason = order.StatusChanges.MaxBy(c => c.OrderStatusChangeId)?.Reason;
+
+            if (reason != null)
+            {
+                body = $"Reason: {reason}{Environment.NewLine}{Environment.NewLine}{body}";
+            }
+
+            if (actorRole != "User")
+            {
+                await TrySendAsync(order, order.User, subject, body);
+            }
+
+            if (actorRole != "Caterer")
+            {
+                await TrySendAsync(order, order.CatererProfile.User, subject, body);
+            }
+        }
+
         private async Task TrySendAsync(Order order, User recipient, string subject, string body)
         {
             try

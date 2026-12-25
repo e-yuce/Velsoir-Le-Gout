@@ -35,6 +35,8 @@ namespace Project.Controllers
             int pageSize = 5;
 
             var query = _context.Orders
+                .Include(o => o.CatererProfile)
+                .Include(o => o.StatusChanges)
                 .Include(o => o.OrderItems)
                     .ThenInclude(i => i.OrderItemCustomizations)
                 .Where(o => o.UserId == userId)

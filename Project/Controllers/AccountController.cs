@@ -486,7 +486,7 @@ namespace Project.Controllers
             var authProperties = new AuthenticationProperties
             {
                 IsPersistent = false,
-                ExpiresUtc = DateTimeOffset.UtcNow.AddHours(8),
+                ExpiresUtc = _clock.GetUtcNow().AddHours(8),
                 AllowRefresh = true
             };
 

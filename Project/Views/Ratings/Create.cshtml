@@ -19,12 +19,7 @@
     <div asp-validation-summary="All" class="text-danger mb-3"></div>
 
     <form asp-action="Create" method="post">
-        <input type="hidden" asp-for="OrderId" />
         <input type="hidden" asp-for="OrderItemId" />
-        <input type="hidden" asp-for="MenuItemId" />
-        <input type="hidden" asp-for="CatererProfileId" />
-        <input type="hidden" asp-for="MenuItemName" />
-        <input type="hidden" asp-for="CatererName" />
 
         <div class="mb-3">
             <label asp-for="MenuRating" class="form-label">Menu Item Rating</label>

@@ -12,9 +12,9 @@ namespace Project.ViewModels
 
         public int CatererProfileId { get; set; }
 
-        public string MenuItemName { get; set; } = string.Empty;
+        public string? MenuItemName { get; set; }
 
-        public string CatererName { get; set; } = string.Empty;
+        public string? CatererName { get; set; }
 
         [Required]
         [Range(1, 5, ErrorMessage = "Menu rating must be between 1 and 5.")]

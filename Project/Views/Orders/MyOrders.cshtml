@@ -77,6 +77,7 @@
                             Payment: <strong>@order.PaymentStatus</strong>
                         </p>
 
+                        <p style="margin-bottom:5px;">Caterer: <strong>@order.CatererProfile.BrandName</strong></p>
                         <partial name="_EventDetails" model="order" />
                     </div>
 
@@ -106,6 +107,8 @@
                         </a>
                     </div>
                 </div>
+
+                <partial name="_OrderSteps" model="order" />
 
                 <table class="table table-bordered">
                     <thead>

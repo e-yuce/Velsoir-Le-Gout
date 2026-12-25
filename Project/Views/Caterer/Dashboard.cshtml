@@ -73,6 +73,12 @@
             </div>
         }
 
+        <p>
+            Orders received: <strong>@ViewBag.TotalReceivedOrders</strong> |
+            Paid and not refunded: <strong>@(((decimal)ViewBag.TotalRevenue).ToString("0.00")) TL</strong>
+        </p>
+
+        <a asp-controller="CatererOrders" asp-action="Index" class="action-btn">Orders</a>
         <a asp-controller="Caterer" asp-action="CreateMenu" class="action-btn">Create Menu Item</a>
         <a asp-controller="Caterer" asp-action="MyMenus" class="action-btn">My Menus</a>
         <a asp-controller="Availability" asp-action="Index" class="action-btn">Availability</a>

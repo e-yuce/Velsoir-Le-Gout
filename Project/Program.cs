@@ -47,6 +47,7 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<ICartService, CartService>();
 builder.Services.AddScoped<CheckoutService>();
+builder.Services.AddScoped<OrderSteps>();
 builder.Services.AddScoped<OrderEmails>();
 builder.Services.AddScoped<ILogService, LogService>();
 builder.Services.AddSingleton<ILoginAttemptService, LoginAttemptService>();

@@ -49,7 +49,7 @@ namespace Project.Controllers
                 .Count(o => o.CatererProfileId == catererProfile.CatererProfileId);
 
             ViewBag.TotalRevenue = _context.Orders
-                .Where(o => o.CatererProfileId == catererProfile.CatererProfileId)
+                .Where(o => o.CatererProfileId == catererProfile.CatererProfileId && o.PaymentStatus == PaymentStatus.Paid)
                 .Sum(o => (decimal?)o.TotalPrice) ?? 0;
 
             return View();

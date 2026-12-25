@@ -44,6 +44,25 @@ namespace Project.Controllers
             return View();
         }
 
+        public async Task<IActionResult> Orders()
+        {
+            OrderStatus[] finished =
+                [OrderStatus.Completed, OrderStatus.Declined, OrderStatus.Cancelled, OrderStatus.Refunded];
+
+            var orders = await _context.Orders
+                .AsNoTracking()
+                .Include(o => o.User)
+                .Include(o => o.CatererProfile)
+                .Include(o => o.StatusChanges)
+                .Where(o => !finished.Contains(o.OrderStatus))
+                .OrderByDescending(o => o.OrderStatus == OrderStatus.Disputed)
+                .ThenBy(o => o.EventAt)
+                .Take(100)
+                .ToListAsync();
+
+            return View(orders);
+        }
+
         public async Task<IActionResult> Caterers()
         {
             var caterers = await _context.CatererProfiles
