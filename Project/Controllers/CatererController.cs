@@ -12,10 +12,12 @@ namespace Project.Controllers
     public class CatererController : Controller
     {
         private readonly VelsoirLeGoutContext _context;
+        private readonly IWebHostEnvironment _environment;
 
-        public CatererController(VelsoirLeGoutContext context)
+        public CatererController(VelsoirLeGoutContext context, IWebHostEnvironment environment)
         {
             _context = context;
+            _environment = environment;
         }
 
         public IActionResult Dashboard()
@@ -135,6 +137,8 @@ namespace Project.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> CreateMenu(CatererMenuFormViewModel model)
         {
+            var photo = await CheckPhotoAsync(model);
+
             if (!ModelState.IsValid)
             {
                 return View(model);
@@ -147,7 +151,9 @@ namespace Project.Controllers
                 return RedirectToAction("Login", "Account");
             }
 
-            string imagePath = GetCatererProfileImageOrDefault(catererProfile);
+            string imagePath = photo != null
+                ? await ImageUploads.SaveAsync(photo, _environment.WebRootPath, "menu")
+                : GetCatererProfileImageOrDefault(catererProfile);
 
             var menuItem = new MenuItem
             {
@@ -201,11 +207,6 @@ namespace Project.Controllers
                 return NotFound();
             }
 
-            if (!ModelState.IsValid)
-            {
-                return View(model);
-            }
-
             var menuItem = GetOwnedMenuItem(model.MenuItemId.Value);
 
             if (menuItem == null)
@@ -213,11 +214,12 @@ namespace Project.Controllers
                 return NotFound();
             }
 
-            var catererProfile = GetCurrentCatererProfile();
+            var photo = await CheckPhotoAsync(model);
 
-            if (catererProfile == null)
+            if (!ModelState.IsValid)
             {
-                return RedirectToAction("Login", "Account");
+                model.ExistingImagePath = menuItem.ImagePath;
+                return View(model);
             }
 
             menuItem.Name = model.Name.Trim();
@@ -226,7 +228,11 @@ namespace Project.Controllers
             menuItem.MinimumOrderQuantity = model.MinimumOrderQuantity;
             menuItem.IsAvailable = model.IsAvailable;
             menuItem.UpdatedAt = DateTime.UtcNow;
-            menuItem.ImagePath = GetCatererProfileImageOrDefault(catererProfile);
+
+            if (photo != null)
+            {
+                menuItem.ImagePath = await ImageUploads.SaveAsync(photo, _environment.WebRootPath, "menu");
+            }
 
             await _context.SaveChangesAsync();
 
@@ -485,6 +491,18 @@ namespace Project.Controllers
             }
 
             return menuItem.CatererProfileId == catererProfile.CatererProfileId;
+        }
+
+        private async Task<IFormFile?> CheckPhotoAsync(CatererMenuFormViewModel model)
+        {
+            var photo = model.ImageFile is { Length: > 0 } ? model.ImageFile : null;
+
+            if (photo != null && !await ImageUploads.IsImageAsync(photo))
+            {
+                ModelState.AddModelError("ImageFile", ImageUploads.Rule);
+            }
+
+            return photo;
         }
 
         private static string GetCatererProfileImageOrDefault(CatererProfile catererProfile)

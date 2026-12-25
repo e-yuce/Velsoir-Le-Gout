@@ -25,5 +25,7 @@ namespace Project.ViewModels
         public bool IsAvailable { get; set; } = true;
 
         public string? ExistingImagePath { get; set; }
+
+        public IFormFile? ImageFile { get; set; }
     }
 }

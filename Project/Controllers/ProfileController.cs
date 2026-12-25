@@ -221,21 +221,9 @@ namespace Project.Controllers
             catererProfile.Latitude = model.Latitude;
             catererProfile.Longitude = model.Longitude;
 
-            string profileImagePath = photo != null
+            catererProfile.ProfileImagePath = photo != null
                 ? await ImageUploads.SaveAsync(photo, _environment.WebRootPath, "caterers/profile")
                 : catererProfile.ProfileImagePath ?? "/images/no-photo.svg";
-
-            catererProfile.ProfileImagePath = profileImagePath;
-
-            var catererMenus = await _context.MenuItems
-                .Where(m => m.CatererProfileId == catererProfile.CatererProfileId)
-                .ToListAsync();
-
-            foreach (var menu in catererMenus)
-            {
-                menu.ImagePath = profileImagePath;
-                menu.UpdatedAt = DateTime.UtcNow;
-            }
 
             await _context.SaveChangesAsync();
 

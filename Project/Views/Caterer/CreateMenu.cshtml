@@ -8,12 +8,12 @@
     <h2 style="color:#1f2f46;font-weight:700;">Create Catering Package</h2>
 
     <p style="color:#666;">
-        Create a catering package. The package image is automatically taken from your caterer profile picture.
+        Create a catering package. Without its own photo, it shows your profile picture.
     </p>
 
     <div asp-validation-summary="All" class="text-danger mb-3"></div>
 
-    <form asp-action="CreateMenu" method="post">
+    <form asp-action="CreateMenu" method="post" enctype="multipart/form-data">
         <div class="mb-3">
             <label asp-for="Name" class="form-label">Package Name</label>
             <input asp-for="Name" class="form-control" maxlength="150" />
@@ -50,9 +50,10 @@
             <span asp-validation-for="Description" class="text-danger"></span>
         </div>
 
-        <div class="alert alert-info">
-            Package images are no longer uploaded here. Change your caterer profile picture from
-            <strong>Profile</strong>; that image will be used for your packages.
+        <div class="mb-3">
+            <label asp-for="ImageFile" class="form-label">Package Photo (optional)</label>
+            <input asp-for="ImageFile" type="file" accept="image/jpeg,image/png,image/webp" class="form-control" />
+            <span asp-validation-for="ImageFile" class="text-danger"></span>
         </div>
 
         <div class="form-check mb-4">

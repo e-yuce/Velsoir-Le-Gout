@@ -13,14 +13,12 @@
 
     <p style="color:#666;">
         Update package information. Course options are managed separately from the customization page.
-        The package image comes from your caterer profile picture.
     </p>
 
     <div asp-validation-summary="All" class="text-danger mb-3"></div>
 
-    <form asp-action="EditMenu" method="post">
+    <form asp-action="EditMenu" method="post" enctype="multipart/form-data">
         <input type="hidden" asp-for="MenuItemId" />
-        <input type="hidden" asp-for="ExistingImagePath" />
 
         <div class="mb-3">
             <label asp-for="Name" class="form-label">Package Name</label>
@@ -59,16 +57,17 @@
         </div>
 
         <div class="mb-3">
-            <label class="form-label">Package Image From Caterer Profile</label>
+            <label asp-for="ImageFile" class="form-label">Package Photo</label>
             <br />
 
             <img src="@imagePath"
+                 alt="Current package photo"
                  style="width:180px;height:120px;object-fit:contain;border-radius:12px;border:1px solid #ddd;background:#fafafa;padding:8px;"
                  onerror="this.src='/images/no-photo.svg';" />
 
-            <div class="alert alert-info mt-3">
-                To change this image, go to <strong>Profile</strong> and update your caterer profile picture.
-            </div>
+            <input asp-for="ImageFile" type="file" accept="image/jpeg,image/png,image/webp" class="form-control mt-3" />
+            <small class="text-muted">Leave empty to keep the current photo.</small>
+            <span asp-validation-for="ImageFile" class="text-danger"></span>
         </div>
 
         <div class="form-check mb-4">
