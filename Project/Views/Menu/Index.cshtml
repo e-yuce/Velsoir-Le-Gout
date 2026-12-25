@@ -16,6 +16,11 @@
         ["PriceHighLow"] = Ui.T("Fiyat: azalan", "Price: high to low"),
         ["RatingHighLow"] = Ui.T("En yüksek puan", "Highest rated")
     };
+    if (!hasMap || !Model.UserHasLocation)
+    {
+        orders.Remove("Closest");
+        orders.Remove("Farthest");
+    }
 }
 
 @section Styles {
@@ -28,7 +33,12 @@
         <div class="menu-location">
             <svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
             <div>
-                @if (Model.UserHasLocation)
+                @if (!hasMap)
+                {
+                    <a asp-controller="User" asp-action="Location">Ankara</a>
+                    <span>@Ui.T("Hizmet bölgesi ödeme öncesinde kontrol edilir.", "Service area is checked before payment.")</span>
+                }
+                else if (Model.UserHasLocation)
                 {
                     <a asp-controller="Profile" asp-action="Edit">@(string.IsNullOrWhiteSpace(Model.UserAddress) ? Ui.T("Kayıtlı konum", "Your saved location") : Model.UserAddress)</a>
                     <span>@Ui.T("Mesafe tercihi", "Maximum distance preference"): @Model.UserMaxDistanceKm.ToString("0.##", culture) km</span>
@@ -109,7 +119,7 @@
             <div class="menu-empty">
                 <p>@Ui.T("Bu filtrelere uygun bir menü bulunamadı.", "No menu packages found for the selected filters.")</p>
                 <a asp-action="Index" class="btn btn-secondary">@Ui.T("Filtreleri sıfırla", "Reset Filters")</a>
-                @if (Model.UserHasLocation)
+                @if (hasMap && Model.UserHasLocation)
                 {
                     <a asp-controller="Profile" asp-action="Edit">@Ui.T("Mesafe tercihini düzenle", "Edit distance preference")</a>
                 }
@@ -123,7 +133,7 @@
                     var title = MenuPresentation.Title(item.Name, Ui.English);
                     <article class="menu-package">
                         <div class="menu-photo">
-                            <img src="@MenuPresentation.Photo(item.ImagePath)" data-fallback="@item.ImagePath" alt="@title"
+                            <img src="@MenuPresentation.Photo(item.ImagePath)" data-fallback="@item.ImagePath" alt="@title" width="632" height="400"
                                  loading="@(item == Model.Menus[0] ? "eager" : "lazy")" />
                             <span class="menu-score">
                                 <span class="visually-hidden">@Ui.T("Menü puanı", "Menu Rating"):</span>
@@ -173,7 +183,7 @@
                                 <div class="menu-terms">
                                     <div>
                                         <span>@Ui.T("Kişi başı baz fiyat", "Base price per guest")</span>
-                                        <strong>@item.BasePrice.ToString("N2", culture) TL</strong>
+                                        <strong>@Ui.Money(item.BasePrice)</strong>
                                     </div>
                                     <div>
                                         <span>@Ui.T("En az", "Minimum")</span>
@@ -181,7 +191,7 @@
                                     </div>
                                 </div>
                                 <a class="menu-open" asp-action="Details" asp-route-id="@item.MenuItemId">
-                                    @Ui.T("Menüyü incele", "View Details & Choose Options")
+                                    @Ui.T("Menüyü incele", "View Details & Choose Options")<span class="visually-hidden">: @title</span>
                                     <svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg>
                                 </a>
                             </div>

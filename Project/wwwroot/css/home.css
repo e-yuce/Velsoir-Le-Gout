@@ -1,7 +1,7 @@
 .landing .site-head { background:#1d1013; --line:#ffffff38 }
 .cover-story { isolation:isolate; position:relative; background:#241517; color:var(--ink) }
 .scene,.cover-story::after { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:57% 52%; z-index:-2 }
-.cover-story::after { content:''; z-index:-1; background:linear-gradient(90deg,#1e1014f5,#22131799 61%,#1b101226),linear-gradient(#1b101131,transparent 30%,#160c108a) }
+.cover-story::after { content:''; z-index:-1; background:linear-gradient(90deg,#1e1014f5,#221317bb 61%,#1b101272),linear-gradient(#1b101131,transparent 30%,#160c108a) }
 .story-body { display:flex; flex-direction:column; align-items:start; justify-content:space-between; gap:40px; padding-block:52px 28px }
 .eyebrow { display:flex; align-items:center; gap:14px; margin:0 0 26px; font-size:.76rem; text-transform:uppercase; color:var(--accent); font-weight:720; letter-spacing:.16em }
 .eyebrow::before { content:''; width:34px; height:1px; background:currentColor }

@@ -19,7 +19,7 @@
             address = m.Address == "Address not specified" ? Ui.T("Adres belirtilmedi", "Address not specified") : m.Address,
             distance = string.Join(" · ", new[] { m.DistanceText, m.DurationText }.Where(s => !string.IsNullOrWhiteSpace(s))),
             menu = MenuPresentation.Title(m.MenuItemName, Ui.English),
-            price = Ui.T($"Kişi başı baz fiyat: {m.BasePrice:0.00} TL", $"Base price: {m.BasePrice:0.00} TL per guest"),
+            price = Ui.T($"Kişi başı baz fiyat: {Ui.Money(m.BasePrice)}", $"Base price: {Ui.Money(m.BasePrice)} per guest"),
             minimum = Ui.T($"En az {m.MinimumOrderQuantity} kişi", $"Minimum: {m.MinimumOrderQuantity} guests"),
             url = m.DetailsUrl
         }),

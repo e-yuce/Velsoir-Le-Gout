@@ -37,20 +37,18 @@ body :focus-visible { outline:3px solid #ffdaa9 !important; outline-offset:3px; 
 .wordmark,.wordmark:hover { font:540 clamp(1.25rem,3.1vw,2.2rem)/1 var(--display); letter-spacing:-.055em; padding-top:5px; white-space:nowrap; color:var(--ink); text-decoration:none }
 .wordmark em,.site-foot em { color:var(--accent); font-weight:430 }
 .head-tools { gap:clamp(8px,1.8vw,28px); margin-left:auto }
-.language { font-size:.8rem; min-width:44px }
-.language span { color:var(--muted) }
+.language { display:inline-flex; align-items:center; justify-content:center; gap:5px; font-size:.8rem; min-width:44px }
 .head-city { gap:7px; display:none }
 .head-button,#navigation a { display:inline-flex; align-items:center; min-height:44px; color:inherit; text-decoration:none }
 .head-button { padding:0 .85em; border:1px solid var(--edge); border-radius:5px; font-size:.88rem }
 .head-button:hover { background:var(--accent); color:var(--accent-ink) }
 .nav-toggle { order:2; width:40px }
+@media(max-width:1050px) { .nav-toggle[aria-expanded=false] + #navigation { display:none } }
 #navigation { order:3; width:100%; flex-direction:column; align-items:stretch; padding:10px 0 19px; border-top:1px solid var(--line) }
 #navigation a:hover,#navigation button:hover,#navigation [aria-current] { color:var(--accent); text-decoration:underline }
 .site-foot { border-top:1px solid var(--line); color:var(--muted); display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; padding-block:28px; gap:12px; font-size:.875rem }
 .site-foot span:first-child { font:460 1.3rem var(--display); letter-spacing:-.035em }
 @media(max-width:465px) {
-    .language span { display:none }
-    .language { min-width:30px }
     .head-button { padding:0 8px; font-size:.8rem }
     .nav-toggle { width:32px }
 }

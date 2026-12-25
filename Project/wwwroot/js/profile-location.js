@@ -1,6 +1,7 @@
 let profileLocationMap = null;
 let profileLocationMarker = null;
 let profileGoogleReady = false;
+const locationText = (tr, en) => document.documentElement.lang === 'en' ? en : tr;
 
 function initProfileLocationTools() {
     profileGoogleReady = true;
@@ -80,11 +81,11 @@ function setLocationFields(latitude, longitude, address) {
 
 function useCurrentLocation() {
     if (!navigator.geolocation) {
-        setProfileLocationStatus("Your browser does not support location services.", true);
+        setProfileLocationStatus(locationText("Tarayıcınız konum hizmetlerini desteklemiyor.", "Your browser does not support location services."), true);
         return;
     }
 
-    setProfileLocationStatus("Getting your current location...", false);
+    setProfileLocationStatus(locationText("Konumunuz alınıyor…", "Getting your current location…"), false);
 
     navigator.geolocation.getCurrentPosition(
         function (position) {
@@ -94,14 +95,14 @@ function useCurrentLocation() {
             reverseGeocodeLocation(latitude, longitude);
         },
         function (error) {
-            let message = "Could not get your location.";
+            let message = locationText("Konumunuz alınamadı.", "Could not get your location.");
 
             if (error.code === error.PERMISSION_DENIED) {
-                message = "Location permission was denied. Please allow location access in your browser.";
+                message = locationText("Konum izni verilmedi. Tarayıcınızdan izin verebilir veya adresinizi yazabilirsiniz.", "Location permission was denied. Allow access in your browser or type your address.");
             } else if (error.code === error.POSITION_UNAVAILABLE) {
-                message = "Location information is unavailable.";
+                message = locationText("Konum bilgisi kullanılamıyor.", "Location information is unavailable.");
             } else if (error.code === error.TIMEOUT) {
-                message = "Location request timed out.";
+                message = locationText("Konum isteği zaman aşımına uğradı.", "Location request timed out.");
             }
 
             setProfileLocationStatus(message, true);
@@ -117,7 +118,7 @@ function useCurrentLocation() {
 function reverseGeocodeLocation(latitude, longitude) {
     if (!profileGoogleReady || typeof google === "undefined" || !google.maps) {
         setLocationFields(latitude, longitude, "");
-        setProfileLocationStatus("Coordinates saved, but Google Maps is not ready to convert them into an address.", true);
+        setProfileLocationStatus(locationText("Koordinatlar alındı. Harita kapalı olduğu için adresinizi yazıp profili kaydedin.", "Coordinates filled in. Maps is unavailable, so type your address and save your profile."), false);
         return;
     }
 
@@ -133,10 +134,10 @@ function reverseGeocodeLocation(latitude, longitude) {
         function (results, status) {
             if (status === "OK" && results && results.length > 0) {
                 setLocationFields(latitude, longitude, results[0].formatted_address);
-                setProfileLocationStatus("Location detected and address filled successfully.", false);
+                setProfileLocationStatus(locationText("Konumunuz bulundu ve adresiniz dolduruldu.", "Location detected and address filled in."), false);
             } else {
                 setLocationFields(latitude, longitude, "");
-                setProfileLocationStatus("Coordinates saved, but address could not be detected.", true);
+                setProfileLocationStatus(locationText("Koordinatlar alındı. Adresinizi yazın.", "Coordinates filled in. Please type your address."), true);
             }
         }
     );
@@ -146,18 +147,18 @@ function geocodeTypedAddress() {
     const addressInput = getAddressInput();
 
     if (!addressInput || !addressInput.value.trim()) {
-        setProfileLocationStatus("Please type an address first.", true);
+        setProfileLocationStatus(locationText("Önce adresinizi yazın.", "Please type an address first."), true);
         return;
     }
 
     if (!profileGoogleReady || typeof google === "undefined" || !google.maps) {
-        setProfileLocationStatus("Google Maps is not ready yet. Please try again in a few seconds.", true);
+        setProfileLocationStatus(locationText("Harita henüz hazır değil. Birkaç saniye sonra tekrar deneyin.", "Google Maps is not ready yet. Please try again in a few seconds."), true);
         return;
     }
 
     const geocoder = new google.maps.Geocoder();
 
-    setProfileLocationStatus("Checking address with Google Maps...", false);
+    setProfileLocationStatus(locationText("Adresiniz Google Haritalar ile kontrol ediliyor…", "Checking address with Google Maps…"), false);
 
     geocoder.geocode(
         {
@@ -173,9 +174,9 @@ function geocodeTypedAddress() {
                     results[0].formatted_address
                 );
 
-                setProfileLocationStatus("Address converted to coordinates successfully.", false);
+                setProfileLocationStatus(locationText("Adresinizin koordinatları bulundu.", "Address converted to coordinates."), false);
             } else {
-                setProfileLocationStatus("Google Maps could not find this address.", true);
+                setProfileLocationStatus(locationText("Google Haritalar bu adresi bulamadı.", "Google Maps could not find this address."), true);
             }
         }
     );
@@ -236,7 +237,7 @@ function renderProfileMap(latitude, longitude) {
         profileLocationMarker = new google.maps.Marker({
             position: position,
             map: profileLocationMap,
-            title: "Selected Location"
+            title: locationText("Seçilen konum", "Selected location")
         });
     } else {
         profileLocationMarker.setPosition(position);

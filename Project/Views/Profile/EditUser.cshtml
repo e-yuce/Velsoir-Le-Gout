@@ -6,7 +6,7 @@
 <section class="account-page account-profile" aria-labelledby="profile-title">
     <p class="account-kicker">@Ui.T("Hesabım", "My account")</p>
     <h1 id="profile-title">@ViewData["Title"]</h1>
-    <p class="account-intro">@Ui.T("İletişim bilgilerinizi güncelleyin. Yakınınızdaki firmaları göstermek için kayıtlı adresinizi kullanırız.", "Update your contact information and saved location. Your address is used to show nearby caterers.")</p>
+    <p class="account-intro">@Ui.T("İletişim bilgilerinizi ve kayıtlı konumunuzu güncelleyin.", "Update your contact information and saved location.")</p>
 
     @if (TempData["SuccessMessage"] is string success)
     {
