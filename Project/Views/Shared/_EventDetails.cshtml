@@ -1,13 +1,23 @@
 @model Project.Models.Order
 
-<p style="margin-bottom:5px;">
-    Event: <strong>@Model.EventAt.ToIstanbul().ToString("dd.MM.yyyy HH:mm")</strong>
-    | @Model.EventAddress, @Model.EventDistrict
-</p>
-
-<p style="margin-bottom:5px;">Contact: @Model.ContactName, @Model.ContactPhone</p>
-
-@if (!string.IsNullOrWhiteSpace(Model.EventNotes))
-{
-    <p style="margin-bottom:5px;">Notes: @Model.EventNotes</p>
-}
+<dl class="ord-event">
+    <div>
+        <dt>@Ui.T("Etkinlik", "Event")</dt>
+        <dd><strong>@Model.EventAt.ToIstanbul().ToString("dd.MM.yyyy · HH:mm")</strong></dd>
+    </div>
+    <div>
+        <dt>@Ui.T("Adres", "Address")</dt>
+        <dd>@Model.EventAddress, @Model.EventDistrict</dd>
+    </div>
+    <div>
+        <dt>@Ui.T("İletişim", "Contact")</dt>
+        <dd>@Model.ContactName <span class="d-block">@Model.ContactPhone</span></dd>
+    </div>
+    @if (!string.IsNullOrWhiteSpace(Model.EventNotes))
+    {
+        <div class="ord-notes">
+            <dt>@Ui.T("Notlar", "Notes")</dt>
+            <dd>@Model.EventNotes</dd>
+        </div>
+    }
+</dl>

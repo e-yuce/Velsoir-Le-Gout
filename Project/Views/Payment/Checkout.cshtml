@@ -1,123 +1,101 @@
 @model Project.ViewModels.PaymentViewModel
-
 @{
-    ViewData["Title"] = "Checkout";
+    ViewData["Title"] = Ui.T("Etkinlik bilgileri", "Checkout");
 }
 
-<div style="max-width:1000px;margin:40px auto;">
-    <div class="row">
-        <div class="col-md-7">
-            <div style="background:white;padding:30px;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,0.08);">
-                <h2>Your event</h2>
-                <p>You pay on the next page. This is a demo: no money moves and no card details are asked for.</p>
-
-                <form asp-action="Checkout" method="post">
-                    <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
-
-                    <input type="hidden" name="expectedTotal" value="@Model.Cart.TotalPrice.ToString(System.Globalization.CultureInfo.InvariantCulture)" />
-
-                    <div class="row">
-                        <div class="col-md-6 mb-3">
-                            <label asp-for="Event.Date" class="form-label"></label>
-                            <input asp-for="Event.Date" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" required
-                                   min="@Model.EarliestDate.ToString("yyyy-MM-dd")" max="@Model.LatestDate.ToString("yyyy-MM-dd")" />
-                            <div class="form-text">Earliest possible date: @Model.EarliestDate.ToString("dd.MM.yyyy")</div>
-                            <span asp-validation-for="Event.Date" class="text-danger"></span>
-                        </div>
-
-                        <div class="col-md-6 mb-3">
-                            <label asp-for="Event.Time" class="form-label">Start time</label>
-                            <input asp-for="Event.Time" type="time" asp-format="{0:HH:mm}" class="form-control" required />
-                            <span asp-validation-for="Event.Time" class="text-danger"></span>
-                        </div>
-                    </div>
-
-                    <div class="mb-3">
-                        <label asp-for="Event.District" class="form-label">District in Ankara</label>
-                        <select asp-for="Event.District" asp-items="@(new SelectList(Districts.Ankara))" class="form-select" required>
-                            <option value="">Choose a district</option>
-                        </select>
-                        <span asp-validation-for="Event.District" class="text-danger"></span>
-                    </div>
-
-                    <div class="mb-3">
-                        <label asp-for="Event.Address" class="form-label"></label>
-                        <input asp-for="Event.Address" class="form-control" autocomplete="street-address" required />
-                        <span asp-validation-for="Event.Address" class="text-danger"></span>
-                    </div>
-
-                    <div class="row">
-                        <div class="col-md-6 mb-3">
-                            <label asp-for="Event.ContactName" class="form-label"></label>
-                            <input asp-for="Event.ContactName" class="form-control" autocomplete="name" required />
-                            <span asp-validation-for="Event.ContactName" class="text-danger"></span>
-                        </div>
-
-                        <div class="col-md-6 mb-3">
-                            <label asp-for="Event.ContactPhone" class="form-label"></label>
-                            <input asp-for="Event.ContactPhone" type="tel" class="form-control" autocomplete="tel" required />
-                            <span asp-validation-for="Event.ContactPhone" class="text-danger"></span>
-                        </div>
-                    </div>
-
-                    <div class="mb-3">
-                        <label asp-for="Event.Notes" class="form-label">Notes for the caterer (optional)</label>
-                        <textarea asp-for="Event.Notes" class="form-control" rows="3"></textarea>
-                        <span asp-validation-for="Event.Notes" class="text-danger"></span>
-                    </div>
-
-                    <button type="submit" class="btn btn-success">
-                        Continue to payment
-                    </button>
-                </form>
-            </div>
+<div class="ord-page">
+    <header class="ord-head ord-between">
+        <div>
+            <div class="ord-overline">@Ui.T("02 / 03 · Etkinlik", "02 / 03 · Event")</div>
+            <h1>@Ui.T("Etkinlik bilgileri", "Your event")</h1>
         </div>
-
-        <div class="col-md-5">
-            <div style="background:white;padding:30px;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,0.08);">
-                <h3>Order Summary</h3>
-
-                @foreach (var item in Model.Cart.Items)
-                {
-                    <div style="border-bottom:1px solid #ddd;padding:12px 0;">
-                        <strong>@item.MenuItemName</strong><br />
-                        <small>Guest Count: @item.Quantity</small><br />
-                        <small>Base Total: @item.BaseTotal.ToString("0.00") ₺</small><br />
-
-                        @if (item.SelectedOptionDetails.Count > 0)
-                        {
-                            <small>
-                                Selected Options:
-                            </small>
-
-                            <ul style="margin-bottom:8px;">
-                                @foreach (var option in item.SelectedOptionDetails)
-                                {
-                                    <li>
-                                        @option.GroupName:
-                                        @option.OptionName
-                                        — @option.Quantity guests
-
-                                        @if (option.PriceChange != 0)
-                                        {
-                                            <span>
-                                                (@option.PriceChange.ToString("0.00") ₺ x @option.Quantity =
-                                                @option.LineTotal.ToString("0.00") ₺)
-                                            </span>
-                                        }
-
-                                        <small class="d-block text-muted">@AllergenText.Describe(option.Allergens)</small>
-                                    </li>
-                                }
-                            </ul>
-                        }
-
-                        <strong>@item.Subtotal.ToString("0.00") ₺</strong>
+        <a asp-controller="Cart" asp-action="Index">@Ui.T("Sepete dön", "Back to cart")</a>
+    </header>
+    <div class="ord-split">
+        <form asp-action="Checkout" method="post" class="panel ord-form" id="event-form">
+            <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+            <input type="hidden" name="expectedTotal" value="@Model.Cart.TotalPrice.ToString(System.Globalization.CultureInfo.InvariantCulture)" />
+            <fieldset>
+                <legend>@Ui.T("Tarih ve adres", "Date and address")</legend>
+                <div class="ord-pair">
+                    <div>
+                        <label asp-for="Event.Date" class="form-label">@Ui.T("Etkinlik tarihi", "Event date")</label>
+                        <input asp-for="Event.Date" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" required
+                               aria-describedby="date-hint date-error" min="@Model.EarliestDate.ToString("yyyy-MM-dd")" max="@Model.LatestDate.ToString("yyyy-MM-dd")" />
+                        <div id="date-hint" class="form-text">@Ui.T("En erken tarih:", "Earliest possible date:") @Model.EarliestDate.ToString("dd.MM.yyyy")</div>
+                        <span id="date-error" asp-validation-for="Event.Date" class="text-danger"></span>
                     </div>
-                }
-
-                <h4 style="margin-top:20px;">Total: @Model.Cart.TotalPrice.ToString("0.00") ₺</h4>
-            </div>
-        </div>
+                    <div>
+                        <label asp-for="Event.Time" class="form-label">@Ui.T("Başlangıç saati", "Start time")</label>
+                        <input asp-for="Event.Time" type="time" asp-format="{0:HH:mm}" class="form-control" required aria-describedby="time-hint time-error" />
+                        <div id="time-hint" class="form-text">@Ui.T("Türkiye saati", "Istanbul time")</div>
+                        <span id="time-error" asp-validation-for="Event.Time" class="text-danger"></span>
+                    </div>
+                </div>
+                <div>
+                    <label asp-for="Event.District" class="form-label">@Ui.T("İlçe · Ankara", "District in Ankara")</label>
+                    <select asp-for="Event.District" asp-items="@(new SelectList(Districts.Ankara))" class="form-select" required aria-describedby="district-error">
+                        <option value="">@Ui.T("İlçe seçin", "Choose a district")</option>
+                    </select>
+                    <span id="district-error" asp-validation-for="Event.District" class="text-danger"></span>
+                </div>
+                <div>
+                    <label asp-for="Event.Address" class="form-label">@Ui.T("Açık adres", "Address")</label>
+                    <input asp-for="Event.Address" class="form-control" autocomplete="street-address" maxlength="300" required aria-describedby="address-error" />
+                    <span id="address-error" asp-validation-for="Event.Address" class="text-danger"></span>
+                </div>
+            </fieldset>
+            <fieldset>
+                <legend>@Ui.T("İletişim", "Contact details")</legend>
+                <div class="ord-pair">
+                    <div>
+                        <label asp-for="Event.ContactName" class="form-label">@Ui.T("Ad soyad", "Contact name")</label>
+                        <input asp-for="Event.ContactName" class="form-control" autocomplete="name" maxlength="150" required aria-describedby="name-error" />
+                        <span id="name-error" asp-validation-for="Event.ContactName" class="text-danger"></span>
+                    </div>
+                    <div>
+                        <label asp-for="Event.ContactPhone" class="form-label">@Ui.T("Telefon", "Contact phone")</label>
+                        <input asp-for="Event.ContactPhone" type="tel" class="form-control" autocomplete="tel" maxlength="30" required aria-describedby="phone-error" />
+                        <span id="phone-error" asp-validation-for="Event.ContactPhone" class="text-danger"></span>
+                    </div>
+                </div>
+                <div>
+                    <label asp-for="Event.Notes" class="form-label">@Ui.T("Firmaya notunuz (isteğe bağlı)", "Notes for the caterer (optional)")</label>
+                    <textarea asp-for="Event.Notes" class="form-control" rows="3" maxlength="1000" aria-describedby="notes-error"></textarea>
+                    <span id="notes-error" asp-validation-for="Event.Notes" class="text-danger"></span>
+                </div>
+            </fieldset>
+        </form>
+        <aside class="panel ord-summary" aria-labelledby="checkout-summary">
+            <h2 id="checkout-summary">@Ui.T("Sipariş özeti", "Order Summary")</h2>
+            @foreach (var item in Model.Cart.Items)
+            {
+                <div class="ord-line">
+                    <div class="ord-product">
+                        <img src="@MenuPresentation.Photo(item.ImagePath)" width="76" height="76" alt="" />
+                        <div>
+                            <small>@item.CatererName</small>
+                            <h3>@MenuPresentation.Title(item.MenuItemName, Ui.English)</h3>
+                            <small>@item.Quantity @Ui.T("kişi", "guests")</small>
+                        </div>
+                    </div>
+                    @if (item.SelectedOptionDetails.Count > 0)
+                    {
+                        <details class="ord-review">
+                            <summary>@Ui.T("Seçimler ve alerjenler", "Selections and allergens")</summary>
+                            <partial name="~/Views/Cart/_Selections.cshtml" model="item" />
+                        </details>
+                    }
+                    <dl class="ord-prices">
+                        <div><dt>@Ui.T("Menü", "Base total")</dt><dd>@item.BaseTotal.ToString("0.00") TL</dd></div>
+                        <div><dt>@Ui.T("Ek seçimler", "Option total")</dt><dd>@item.CustomizationTotal.ToString("0.00") TL</dd></div>
+                        <div><dt>@Ui.T("Ara toplam", "Subtotal")</dt><dd>@item.Subtotal.ToString("0.00") TL</dd></div>
+                    </dl>
+                </div>
+            }
+            <div class="ord-total">@Ui.T("Toplam", "Total") <strong>@Model.Cart.TotalPrice.ToString("0.00") TL</strong></div>
+            <p class="ord-note">@Ui.T("Sonraki adım demo ödemesidir. Kart bilgisi istenmez, hesabınızdan para çekilmez.", "The next step is a demo payment. No card details are needed and no money moves.")</p>
+            <button type="submit" form="event-form" class="btn btn-primary w-100">@Ui.T("Ödemeye geç", "Continue to payment") <span aria-hidden="true">→</span></button>
+        </aside>
     </div>
 </div>

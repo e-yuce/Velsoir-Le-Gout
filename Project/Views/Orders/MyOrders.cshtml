@@ -1,233 +1,88 @@
 @model Project.ViewModels.UserOrdersIndexViewModel
-
 @{
-    ViewData["Title"] = "My Orders";
+    ViewData["Title"] = Ui.T("Siparişlerim", "My Orders");
+    var filtered = !string.IsNullOrWhiteSpace(Model.SearchTerm) || Model.OrderStatusFilter != null || Model.PaymentStatusFilter != null;
 }
 
-<div style="max-width:1120px;margin:40px auto;background:white;padding:30px;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,0.08);">
-    <h2 style="color:#1f2f46;font-weight:700;">My Orders</h2>
-    <p style="color:#666;">View, filter, paginate, rate completed orders, download documents, and join live calls after purchase.</p>
-
-    @if (TempData["SuccessMessage"] != null)
-    {
-        <div class="alert alert-success">@TempData["SuccessMessage"]</div>
-    }
-
-    @if (TempData["ErrorMessage"] != null)
-    {
-        <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
-    }
-
-    <form asp-action="MyOrders" method="get" class="row mb-4">
-        <div class="col-md-4 mb-2">
-            <input type="text"
-                   name="searchTerm"
-                   value="@Model.SearchTerm"
-                   class="form-control"
-                   placeholder="Search order ID or menu item..." />
+<div class="ord-page">
+    <header class="ord-head ord-between">
+        <h1>@ViewData["Title"]</h1>
+        <span class="ord-label">@Ui.T($"{Model.TotalItems} sipariş", $"Total Results: {Model.TotalItems}")</span>
+    </header>
+    <partial name="_Messages" />
+    <form asp-action="MyOrders" method="get" class="ord-filter" role="search">
+        <div>
+            <label for="order-search" class="form-label">@Ui.T("Sipariş ara", "Search orders")</label>
+            <input type="search" id="order-search" name="searchTerm" value="@Model.SearchTerm" class="form-control"
+                   placeholder="@Ui.T("Sipariş no. veya menü adı", "Order ID or menu item")" />
         </div>
-
-        <div class="col-md-3 mb-2">
-            <select name="orderStatusFilter" class="form-select" aria-label="Order status">
-                <option value="">All Order Statuses</option>
+        <div>
+            <label for="order-status" class="form-label">@Ui.T("Sipariş durumu", "Order status")</label>
+            <select id="order-status" name="orderStatusFilter" class="form-select">
+                <option value="">@Ui.T("Tüm siparişler", "All Order Statuses")</option>
                 @foreach (var status in Enum.GetValues<OrderStatus>())
                 {
-                    <option value="@status" selected="@(Model.OrderStatusFilter == status)">@status.Label()</option>
+                    <option value="@status" selected="@(Model.OrderStatusFilter == status)">@Ui.T(OrderPresentation.Status(status), status.Label())</option>
                 }
             </select>
         </div>
-
-        <div class="col-md-3 mb-2">
-            <select name="paymentStatusFilter" class="form-select" aria-label="Payment status">
-                <option value="">All Payment Statuses</option>
+        <div>
+            <label for="payment-status" class="form-label">@Ui.T("Ödeme durumu", "Payment status")</label>
+            <select id="payment-status" name="paymentStatusFilter" class="form-select">
+                <option value="">@Ui.T("Tüm ödemeler", "All Payment Statuses")</option>
                 @foreach (var status in Enum.GetValues<PaymentStatus>())
                 {
-                    <option value="@status" selected="@(Model.PaymentStatusFilter == status)">@status.Label()</option>
+                    <option value="@status" selected="@(Model.PaymentStatusFilter == status)">@Ui.T(OrderPresentation.Status(status), status.Label())</option>
                 }
             </select>
         </div>
-
-        <div class="col-md-2 mb-2">
-            <button type="submit" class="btn btn-primary" style="background:#c8a96a;border:none;">Filter</button>
-            <a asp-action="MyOrders" class="btn btn-secondary">Reset</a>
+        <div class="ord-actions">
+            <button type="submit" class="btn btn-primary">@Ui.T("Filtrele", "Filter")</button>
+            <a asp-action="MyOrders" class="btn btn-secondary">@Ui.T("Sıfırla", "Reset")</a>
         </div>
     </form>
-
-    <p>
-        <strong>Total Results:</strong> @Model.TotalItems
-    </p>
-
     @if (Model.Orders.Count == 0)
     {
-        <p>You have no orders matching this filter.</p>
-        <a asp-controller="Menu" asp-action="Index" class="btn btn-primary">Browse Menu Table</a>
+        <section class="ord-empty">
+            @if (filtered)
+            {
+                <h2>@Ui.T("Bu filtrelerle eşleşen sipariş yok.", "You have no orders matching this filter.")</h2>
+                <a asp-action="MyOrders" class="btn btn-primary">@Ui.T("Tüm siparişleri göster", "Show all orders")</a>
+            }
+            else
+            {
+                <h2>@Ui.T("Henüz siparişiniz yok.", "No orders yet.")</h2>
+                <a asp-controller="Menu" asp-action="Index" class="btn btn-primary">@Ui.T("Menüleri keşfet", "Browse Menu Table")</a>
+            }
+        </section>
     }
     else
     {
-        @foreach (var order in Model.Orders)
-        {
-            <div style="border:1px solid #ddd;border-radius:15px;padding:20px;margin-bottom:25px;">
-                <div style="display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;">
-                    <div>
-                        <h4>Order #@order.OrderId</h4>
-
-                        <p>
-                            Date: @order.CreatedAt.ToIstanbul().ToString("dd.MM.yyyy HH:mm") |
-                            Status: <strong>@order.OrderStatus.Label()</strong> |
-                            <partial name="_PaymentStatus" model="order" />
-                        </p>
-
-                        <p style="margin-bottom:5px;">Caterer: <strong>@order.CatererProfile.BrandName</strong></p>
-                        <partial name="_EventDetails" model="order" />
-                    </div>
-
-                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                        @if (LiveCallService.IsOpen(order))
-                        {
-                            <a asp-controller="LiveCall"
-                               asp-action="Room"
-                               asp-route-orderId="@order.OrderId"
-                               class="btn btn-sm btn-success">
-                                Live Call
-                            </a>
-                        }
-
-                        @if (order.OrderStatus == OrderStatus.AwaitingPayment)
-                        {
-                            <a asp-controller="Payment"
-                               asp-action="Pay"
-                               asp-route-id="@order.PaymentId"
-                               class="btn btn-sm btn-success">
-                                Pay now
-                            </a>
-                        }
-
-                        @if (order.PaymentStatus != PaymentStatus.Unpaid)
-                        {
-                            <a asp-controller="Documents"
-                               asp-action="Receipt"
-                               asp-route-orderId="@order.OrderId"
-                               class="btn btn-sm btn-success">
-                                Receipt PDF
-                            </a>
-
-                            <a asp-controller="Documents"
-                               asp-action="Agreement"
-                               asp-route-orderId="@order.OrderId"
-                               class="btn btn-sm btn-warning">
-                                Agreement PDF
-                            </a>
-                        }
-                    </div>
-                </div>
-
-                <partial name="_OrderSteps" model="order" />
-
-                <table class="table table-bordered">
-                    <thead>
-                        <tr>
-                            <th>Menu Item</th>
-                            <th>Quantity / Guests</th>
-                            <th>Customizations</th>
-                            <th>Subtotal</th>
-                            <th>Rating</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                        @foreach (var item in order.OrderItems)
-                        {
-                            bool alreadyRated = Model.RatedOrderItemIds.Contains(item.OrderItemId);
-
-                            <tr>
-                                <td>@item.MenuItemName</td>
-
-                                <td>@item.Quantity</td>
-
-                                <td>
-                                    @if (item.OrderItemCustomizations.Count == 0)
-                                    {
-                                        <span>No customization</span>
-                                    }
-                                    else
-                                    {
-                                        foreach (var custom in item.OrderItemCustomizations)
-                                        {
-                                            <div>
-                                                @custom.OptionName
-                                                @if (custom.PriceChange > 0)
-                                                {
-                                                    <span>(+@custom.PriceChange.ToString("0.00") TL)</span>
-                                                }
-                                                <small class="d-block text-muted">@AllergenText.Describe(custom.Allergens)</small>
-                                            </div>
-                                        }
-                                    }
-                                </td>
-
-                                <td>@item.Subtotal.ToString("0.00") TL</td>
-
-                                <td>
-                                    @if (order.OrderStatus == OrderStatus.Completed)
-                                    {
-                                        if (alreadyRated)
-                                        {
-                                            <span class="badge bg-success">Rated</span>
-                                        }
-                                        else
-                                        {
-                                            <a asp-controller="Ratings"
-                                               asp-action="Create"
-                                               asp-route-orderItemId="@item.OrderItemId"
-                                               class="btn btn-sm btn-warning">
-                                                Rate
-                                            </a>
-                                        }
-                                    }
-                                    else
-                                    {
-                                        <span class="text-muted">Available after completion</span>
-                                    }
-                                </td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
-
-                <h4 style="text-align:right;">Total: @order.TotalPrice.ToString("0.00") TL</h4>
-            </div>
-        }
-
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:20px;gap:15px;flex-wrap:wrap;">
-            <div>
-                Page @Model.CurrentPage of @(Model.TotalPages == 0 ? 1 : Model.TotalPages)
-            </div>
-
-            <div>
-                @if (Model.CurrentPage > 1)
-                {
-                    <a asp-action="MyOrders"
-                       asp-route-page="@(Model.CurrentPage - 1)"
-                       asp-route-searchTerm="@Model.SearchTerm"
-                       asp-route-orderStatusFilter="@Model.OrderStatusFilter"
-                       asp-route-paymentStatusFilter="@Model.PaymentStatusFilter"
-                       class="btn btn-secondary">
-                        Previous
-                    </a>
-                }
-
-                @if (Model.CurrentPage < Model.TotalPages)
-                {
-                    <a asp-action="MyOrders"
-                       asp-route-page="@(Model.CurrentPage + 1)"
-                       asp-route-searchTerm="@Model.SearchTerm"
-                       asp-route-orderStatusFilter="@Model.OrderStatusFilter"
-                       asp-route-paymentStatusFilter="@Model.PaymentStatusFilter"
-                       class="btn btn-secondary">
-                        Next
-                    </a>
-                }
-            </div>
+        <div class="ord-stack">
+            @foreach (var order in Model.Orders)
+            {
+                <partial name="_OrderCard" model="@(new OrderCard(order, Model.RatedOrderItemIds))" />
+            }
         </div>
+        @if (Model.TotalPages > 1)
+        {
+            <nav class="ord-between mt-4" aria-label="@Ui.T("Sipariş sayfaları", "Order pages")">
+                <span>@Ui.T($"Sayfa {Model.CurrentPage} / {Model.TotalPages}", $"Page {Model.CurrentPage} of {Model.TotalPages}")</span>
+                <div class="ord-actions">
+                    @if (Model.CurrentPage > 1)
+                    {
+                        <a asp-action="MyOrders" asp-route-page="@(Model.CurrentPage - 1)" asp-route-searchTerm="@Model.SearchTerm"
+                           asp-route-orderStatusFilter="@Model.OrderStatusFilter" asp-route-paymentStatusFilter="@Model.PaymentStatusFilter"
+                           class="btn btn-secondary">@Ui.T("Önceki", "Previous")</a>
+                    }
+                    @if (Model.CurrentPage < Model.TotalPages)
+                    {
+                        <a asp-action="MyOrders" asp-route-page="@(Model.CurrentPage + 1)" asp-route-searchTerm="@Model.SearchTerm"
+                           asp-route-orderStatusFilter="@Model.OrderStatusFilter" asp-route-paymentStatusFilter="@Model.PaymentStatusFilter"
+                           class="btn btn-secondary">@Ui.T("Sonraki", "Next")</a>
+                    }
+                </div>
+            </nav>
+        }
     }
 </div>

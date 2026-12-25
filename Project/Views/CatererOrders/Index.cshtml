@@ -1,281 +1,90 @@
 @model List<Project.Models.Order>
-
 @{
-    ViewData["Title"] = "Received Orders";
-
-    var notifications = ViewBag.CatererNotifications as List<Project.Models.CatererNotification>
-        ?? new List<Project.Models.CatererNotification>();
-
+    ViewData["Title"] = Ui.T("Gelen siparişler", "Received Orders");
+    var notifications = ViewBag.CatererNotifications as List<CatererNotification> ?? new List<CatererNotification>();
     int unreadCount = ViewBag.UnreadNotificationCount ?? 0;
     int? highlightOrderId = ViewBag.HighlightOrderId as int?;
 }
 
-<div style="max-width:1180px;margin:40px auto;">
-    <div style="background:white;padding:30px;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,0.08);margin-bottom:25px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:18px;">
-            <div>
-                <h2 style="color:#1f2f46;font-weight:700;margin-bottom:5px;">
-                    Caterer Notifications
-                </h2>
-
-                <p style="color:#666;margin-bottom:0;">
-                    New orders and live call requests from customers appear here.
-                </p>
+<div class="ord-page">
+    <header class="ord-head ord-between">
+        <h1>@ViewData["Title"]</h1>
+        <a asp-controller="Caterer" asp-action="Dashboard">@Ui.T("Panele dön", "Back to Dashboard")</a>
+    </header>
+    <partial name="~/Views/Orders/_Messages.cshtml" />
+    <div class="ord-inbox">
+        <aside class="ord-notifications" aria-labelledby="ord-notice-title">
+            <div class="ord-between">
+                <h2 id="ord-notice-title">@Ui.T("Bildirimler", "Caterer Notifications")</h2>
+                <span class="ord-label">@unreadCount @Ui.T("okunmamış", "unread")</span>
             </div>
-
-            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-                <span class="badge bg-danger" style="font-size:14px;">
-                    @unreadCount unread
-                </span>
-
+            @if (notifications.Count == 0)
+            {
+                <p class="ord-note mt-3">@Ui.T("Henüz bildirim yok.", "No notifications yet.")</p>
+            }
+            else
+            {
                 @if (notifications.Any(n => !n.IsRead))
                 {
-                    <form asp-controller="CatererNotifications" asp-action="MarkAllAsRead" method="post">
-                        <button type="submit" class="btn btn-sm btn-outline-secondary">
-                            Mark All As Read
-                        </button>
+                    <form asp-controller="CatererNotifications" asp-action="MarkAllAsRead" method="post" class="mt-3">
+                        <button type="submit" class="btn btn-sm btn-secondary">@Ui.T("Tümünü okundu işaretle", "Mark All As Read")</button>
                     </form>
                 }
-            </div>
-        </div>
-
-        @if (notifications.Count == 0)
-        {
-            <div class="alert alert-info">
-                No notifications yet.
-            </div>
-        }
-        else
-        {
-            <div class="row">
                 @foreach (var notification in notifications)
                 {
-                    bool isUnread = !notification.IsRead;
                     bool isLiveCall = notification.NotificationType == "LiveCallRequested";
-                    bool isOrderPlaced = notification.NotificationType == "OrderPlaced";
-
-                    <div class="col-md-6 mb-3">
-                        <div style="height:100%;border:@(isUnread ? "2px solid #c8a96a" : "1px solid #ddd");border-radius:16px;padding:18px;background:@(isUnread ? "#fff8ec" : "#ffffff");">
-                            <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start;">
-                                <div>
-                                    <h5 style="color:#1f2f46;font-weight:700;margin-bottom:6px;">
-                                        @notification.Title
-                                    </h5>
-
-                                    <p style="color:#555;margin-bottom:8px;">
-                                        @notification.Message
-                                    </p>
-
-                                    <small style="color:#777;">
-                                        @notification.CreatedAt.ToIstanbul().ToString("dd.MM.yyyy HH:mm")
-                                    </small>
-                                </div>
-
-                                @if (isUnread)
-                                {
-                                    <span class="badge bg-warning text-dark">
-                                        New
-                                    </span>
-                                }
-                                else
-                                {
-                                    <span class="badge bg-secondary">
-                                        Read
-                                    </span>
-                                }
-                            </div>
-
-                            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
-                                @if (notification.OrderId.HasValue)
-                                {
-                                    <a asp-controller="CatererOrders"
-                                       asp-action="Index"
-                                       asp-route-highlightOrderId="@notification.OrderId.Value"
-                                       class="btn btn-sm btn-primary">
-                                        View Order
-                                    </a>
-                                }
-
-                                @if (isLiveCall && notification.OrderId.HasValue)
-                                {
-                                    <a asp-controller="LiveCall"
-                                       asp-action="Room"
-                                       asp-route-orderId="@notification.OrderId.Value"
-                                       class="btn btn-sm btn-success">
-                                        Join Live Call
-                                    </a>
-                                }
-
-                                @if (isUnread)
-                                {
-                                    <form asp-controller="CatererNotifications"
-                                          asp-action="MarkAsRead"
-                                          method="post"
-                                          style="display:inline;">
-                                        <input type="hidden" name="id" value="@notification.CatererNotificationId" />
-                                        <input type="hidden" name="returnUrl" value="@Context.Request.Path@Context.Request.QueryString" />
-
-                                        <button type="submit" class="btn btn-sm btn-outline-secondary">
-                                            Mark Read
-                                        </button>
-                                    </form>
-                                }
-                            </div>
+                    var (title, message) = notification.NotificationType switch
+                    {
+                        "OrderPlaced" => ("Yeni sipariş", $"Yeni bir sipariş aldınız: #{notification.OrderId}."),
+                        "LiveCallRequested" => ("Canlı görüşme isteği", $"{notification.SenderUser?.FullName ?? "Müşteri"}, #{notification.OrderId} numaralı sipariş için görüşmek istiyor."),
+                        "OrderCancelled" => ("Sipariş iptal edildi", $"#{notification.OrderId} numaralı sipariş iptal edildi."),
+                        "OrderRefunded" => ("İade", $"#{notification.OrderId} numaralı sipariş iade edildi."),
+                        "OrderCompleted" => ("Sipariş tamamlandı", $"#{notification.OrderId} numaralı sipariş tamamlandı."),
+                        "OrderDisputed" => ("Sorun bildirildi", $"#{notification.OrderId} numaralı sipariş için sorun bildirildi."),
+                        _ => (notification.Title, notification.Message)
+                    };
+                    <article class="ord-notice">
+                        <div class="ord-between">
+                            <small>@notification.CreatedAt.ToIstanbul().ToString("dd.MM.yyyy HH:mm")</small>
+                            <small class="@(notification.IsRead ? "" : "ord-unread")">@(notification.IsRead ? Ui.T("Okundu", "Read") : Ui.T("Yeni", "New"))</small>
                         </div>
-                    </div>
+                        <h3>@Ui.T(title, notification.Title)</h3>
+                        <p>@Ui.T(message, notification.Message)</p>
+                        <div class="ord-actions">
+                            @if (notification.OrderId is int orderId)
+                            {
+                                <a asp-controller="CatererOrders" asp-action="Index" asp-route-highlightOrderId="@orderId"
+                                   asp-fragment="order-@orderId" class="btn btn-sm btn-secondary">@Ui.T("Siparişi gör", "View Order")</a>
+                                @if (isLiveCall)
+                                {
+                                    <a asp-controller="LiveCall" asp-action="Room" asp-route-orderId="@orderId" class="btn btn-sm btn-primary">@Ui.T("Görüşmeye katıl", "Join Live Call")</a>
+                                }
+                            }
+                            @if (!notification.IsRead)
+                            {
+                                <form asp-controller="CatererNotifications" asp-action="MarkAsRead" method="post">
+                                    <input type="hidden" name="id" value="@notification.CatererNotificationId" />
+                                    <input type="hidden" name="returnUrl" value="@Context.Request.Path@Context.Request.QueryString" />
+                                    <button type="submit" class="btn btn-sm btn-secondary">@Ui.T("Okundu işaretle", "Mark Read")</button>
+                                </form>
+                            }
+                        </div>
+                    </article>
                 }
-            </div>
-        }
-    </div>
-
-    <div style="background:white;padding:30px;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,0.08);">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:20px;">
-            <div>
-                <h2 style="color:#1f2f46;font-weight:700;">Received Orders</h2>
-                <p style="color:#666;margin-bottom:0;">
-                    View received orders and open live call rooms for paid orders.
-                </p>
-            </div>
-
-            <a asp-controller="Caterer" asp-action="Dashboard" class="btn btn-secondary">
-                Back to Dashboard
-            </a>
-        </div>
-
-        @if (TempData["SuccessMessage"] != null)
-        {
-            <div class="alert alert-success">@TempData["SuccessMessage"]</div>
-        }
-
-        @if (TempData["ErrorMessage"] != null)
-        {
-            <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
-        }
-
-        @if (Model.Count == 0)
-        {
-            <p>No received orders yet.</p>
-        }
-        else
-        {
+            }
+        </aside>
+        <div class="ord-stack">
+            @if (Model.Count == 0)
+            {
+                <section class="ord-empty">
+                    <h2>@Ui.T("Henüz sipariş almadınız.", "No received orders yet.")</h2>
+                    <p>@Ui.T("Ödemesi onaylanan siparişler burada görünür.", "Orders appear here once payment is confirmed.")</p>
+                </section>
+            }
             @foreach (var order in Model)
             {
-                bool isHighlighted = highlightOrderId.HasValue && highlightOrderId.Value == order.OrderId;
-
-                var catererItems = order.OrderItems
-                    .Where(i => i.MenuItem != null)
-                    .ToList();
-
-                <div id="order-@order.OrderId"
-                     style="border:@(isHighlighted ? "2px solid #c8a96a" : "1px solid #ddd");border-radius:15px;padding:20px;margin-bottom:25px;background:@(isHighlighted ? "#fff8ec" : "#ffffff");">
-
-                    <div style="display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;">
-                        <div>
-                            <h4 style="color:#1f2f46;font-weight:700;">
-                                Order #@order.OrderId
-                            </h4>
-
-                            <p style="margin-bottom:5px;">
-                                Customer:
-                                <strong>@order.User?.FullName</strong>
-                                |
-                                Date:
-                                @order.CreatedAt.ToIstanbul().ToString("dd.MM.yyyy HH:mm")
-                            </p>
-
-                            <p style="margin-bottom:5px;">
-                                Status:
-                                <strong>@order.OrderStatus.Label()</strong>
-                                |
-                                <partial name="_PaymentStatus" model="order" />
-                            </p>
-
-                            <partial name="_EventDetails" model="order" />
-
-                            <p style="margin-bottom:0;">
-                                Total:
-                                <strong>@order.TotalPrice.ToString("0.00") TL</strong>
-                            </p>
-                        </div>
-
-                        <div>
-                            @if (LiveCallService.IsOpen(order))
-                            {
-                                <a asp-controller="LiveCall"
-                                   asp-action="Room"
-                                   asp-route-orderId="@order.OrderId"
-                                   class="btn btn-success">
-                                    Open Live Call
-                                </a>
-                            }
-                            else
-                            {
-                                <span class="badge bg-secondary">
-                                    No live call for this order
-                                </span>
-                            }
-                        </div>
-                    </div>
-
-                    <partial name="_OrderSteps" model="order" />
-
-                    <table class="table table-bordered mt-3">
-                        <thead>
-                            <tr>
-                                <th>Package</th>
-                                <th>Guest Count</th>
-                                <th>Selected Options</th>
-                                <th>Subtotal</th>
-                            </tr>
-                        </thead>
-
-                        <tbody>
-                            @foreach (var item in catererItems)
-                            {
-                                <tr>
-                                    <td>@item.MenuItemName</td>
-
-                                    <td>@item.Quantity</td>
-
-                                    <td>
-                                        @if (item.OrderItemCustomizations.Count == 0)
-                                        {
-                                            <span>No selected options</span>
-                                        }
-                                        else
-                                        {
-                                            foreach (var option in item.OrderItemCustomizations)
-                                            {
-                                                <div style="margin-bottom:6px;">
-                                                    @option.OptionName
-                                                    <small class="d-block text-muted">@AllergenText.Describe(option.Allergens)</small>
-
-                                                    @if (option.Quantity > 0)
-                                                    {
-                                                        <span class="badge bg-info text-dark">
-                                                            @option.Quantity guests
-                                                        </span>
-                                                    }
-
-                                                    @if (option.PriceChange > 0)
-                                                    {
-                                                        <br />
-                                                        <small>
-                                                            +@option.PriceChange.ToString("0.00") TL per guest
-                                                        </small>
-                                                    }
-                                                </div>
-                                            }
-                                        }
-                                    </td>
-
-                                    <td>@item.Subtotal.ToString("0.00") TL</td>
-                                </tr>
-                            }
-                        </tbody>
-                    </table>
-                </div>
+                <partial name="~/Views/Orders/_OrderCard.cshtml" model="@(new OrderCard(order, Highlighted: highlightOrderId == order.OrderId))" />
             }
-        }
+        </div>
     </div>
 </div>

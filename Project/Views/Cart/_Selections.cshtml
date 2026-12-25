@@ -1,0 +1,29 @@
+@model Project.ViewModels.CartItemViewModel
+
+@if (Model.SelectedOptionDetails.Count > 0)
+{
+    <div class="ord-options">
+        @foreach (var group in Model.SelectedOptionDetails.GroupBy(o => o.GroupName).OrderBy(g => g.Key))
+        {
+            <div>
+                <div class="ord-label">@Ui.T(OrderPresentation.Group(group.Key), group.Key)</div>
+                @foreach (var option in group)
+                {
+                    <div class="ord-dish">
+                        <span>@option.OptionName</span>
+                        <span class="ord-portions">@option.Quantity @Ui.T("kişi", "guests")</span>
+                        @if (option.PriceChange != 0)
+                        {
+                            <small>@option.PriceChange.ToString("0.00") TL × @option.Quantity = @option.LineTotal.ToString("0.00") TL</small>
+                        }
+                        <small>@Ui.T(OrderPresentation.Allergens(option.Allergens), AllergenText.Describe(option.Allergens))</small>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+}
+else
+{
+    <p class="ord-note">@Ui.T("Ek seçim yapılmadı.", "No selected options")</p>
+}
