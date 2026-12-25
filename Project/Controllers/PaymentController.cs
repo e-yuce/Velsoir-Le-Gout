@@ -18,6 +18,7 @@ namespace Project.Controllers
         private readonly DemoPay _provider;
         private readonly ILogService _logService;
         private readonly TimeProvider _clock;
+        private readonly UiLanguage _ui;
 
         public PaymentController(
             VelsoirLeGoutContext context,
@@ -26,7 +27,8 @@ namespace Project.Controllers
             PaymentService payments,
             DemoPay provider,
             ILogService logService,
-            TimeProvider clock)
+            TimeProvider clock,
+            UiLanguage ui)
         {
             _context = context;
             _cartService = cartService;
@@ -35,6 +37,7 @@ namespace Project.Controllers
             _provider = provider;
             _logService = logService;
             _clock = clock;
+            _ui = ui;
         }
 
         private int CurrentUserId => int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)!.Value);
@@ -65,6 +68,7 @@ namespace Project.Controllers
         {
             if (!ModelState.IsValid)
             {
+                if (!_ui.English) LocalizeEventErrors();
                 var cart = await _cartService.GetCartAsync(CurrentUserId);
                 return cart.CanCheckout ? await CheckoutViewAsync(cart, details) : RedirectToAction("Index", "Cart");
             }
@@ -78,12 +82,13 @@ namespace Project.Controllers
                     return RedirectToAction("Index", "Cart");
 
                 case CheckoutOutcome.TotalChanged:
-                    ModelState.AddModelError("", "The price changed. Check the new total and confirm again.");
+                    ModelState.AddModelError("", _ui.T("Fiyat değişti. Yeni toplamı kontrol edip tekrar onaylayın.",
+                        "The price changed. Check the new total and confirm again."));
                     ModelState.Remove(nameof(expectedTotal));
                     return await CheckoutViewAsync(await _cartService.GetCartAsync(CurrentUserId), details);
 
                 case CheckoutOutcome.NotAvailable:
-                    ModelState.AddModelError("", result.Problem!);
+                    ModelState.AddModelError("", _ui.T(result.Problem!.Turkish, result.Problem.English));
                     return await CheckoutViewAsync(await _cartService.GetCartAsync(CurrentUserId), details);
 
                 case CheckoutOutcome.AlreadyPlaced:
@@ -100,6 +105,28 @@ namespace Project.Controllers
             }
 
             return RedirectToAction("Pay", new { id = result.Orders[0].PaymentId });
+        }
+
+        private void LocalizeEventErrors()
+        {
+            foreach (var (key, field) in ModelState)
+            {
+                if (field?.Errors.Count is not > 0) continue;
+                var message = key switch
+                {
+                    "Event.Date" => "Geçerli bir etkinlik tarihi seçin.",
+                    "Event.Time" => "Geçerli bir başlangıç saati seçin.",
+                    "Event.District" => "Ankara’da bir ilçe seçin.",
+                    "Event.Address" => "Etkinliğin açık adresini girin (en fazla 300 karakter).",
+                    "Event.ContactName" => "İletişim kurulacak kişinin adını ve soyadını girin (en fazla 150 karakter).",
+                    "Event.ContactPhone" => "Geçerli bir telefon numarası girin. Örnek: 0500 000 00 00.",
+                    "Event.Notes" => "Notunuzu 1.000 karakterle sınırlayın.",
+                    _ => null
+                };
+                if (message == null) continue;
+                field.Errors.Clear();
+                field.Errors.Add(message);
+            }
         }
 
         /// <summary>Sends the customer to the payment company's page.</summary>
