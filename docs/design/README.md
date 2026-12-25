@@ -1,4 +1,8 @@
-# Phase 4 · Choosing a direction
+# Gece · Design review
+
+The [MVC home page](../screenshots/home.png) uses the colours of concept C. The [customer catalogue](../screenshots/menu.png) keeps search, price and guest minimums visible together. On the [phone layout](../screenshots/home-mobile.png), the header collapses and the search controls stack. The [shared stylesheet](../../Project/wwwroot/css/gece.css) defines the palette, focus indicators, typography and form controls. Razor partials share the same selection, allergen and order details across roles.
+
+## Three concepts
 
 Open [index.html](index.html) in a browser. The comparison and all three interactive screens work offline. In a preview, use the links at the bottom or the browser's Back button to return. Try searching, filtering by group size, opening a package, switching language and saving menus for comparison. Saved items last until you reload.
 
@@ -8,6 +12,24 @@ These are design studies outside the MVC app. They use a selection from the [sam
 | --- | --- | --- |
 | ![Sofra: a featured table beside the search form](screens/sofra-1440.webp) | ![Pazar: filters above a compact grid](screens/pazar-1440.webp) | ![Gece: a featured dinner above a menu list](screens/gece-1440.webp) |
 | [Tablet](screens/sofra-768.webp) · [Phone](screens/sofra-375.webp) | [Tablet](screens/pazar-768.webp) · [Phone](screens/pazar-375.webp) | [Tablet](screens/gece-768.webp) · [Phone](screens/gece-375.webp) |
+
+## Browser checks
+
+On 25 December 2026, a local Chrome review of the published MVC app covered all 35 full-page Razor views in 39 states at **375, 768 and 1440 CSS pixels**. The 117 screenshots included empty search and cart results, invalid and valid password reset links, and failed and successful payments. The images were reviewed in contact sheets with selected full-size checks. Only a selection appears in the repository.
+
+- Across 108 checks (36 states × three widths), axe-core 4.14.1 reported no violations for the WCAG A/AA tags through 2.2. The browser checks also found no horizontal page overflow, broken images or clipped text in the sampled controls. The three additional states (rating, valid password reset and two-step login) had screenshot and overflow checks only.
+- [Playwright tests](../../tests/Velsoir.Tests/BrowserTests.cs) cover the skip link, keyboard navigation, Escape returning focus, access to links without JavaScript, language switching, guest allocation, sign-in, payment retry, ratings and a partial refund at phone width.
+- These checks leave parts of [WCAG 2.2 AA](https://www.w3.org/TR/WCAG22/) unverified, including screen-reader use and full keyboard journeys. Other browsers, physical devices, the configured map and a two-person call were outside this review.
+
+### Mobile Lighthouse snapshot
+
+| Page | Performance | Accessibility | Best practices | SEO |
+| --- | ---: | ---: | ---: | ---: |
+| Home `/` | 94 | 100 | 100 | 100 |
+| Search `/Menu` | 100 | 100 | 100 | 100 |
+| Package `/Menu/Details/11` | 100 | 100 | 100 | 100 |
+
+Lighthouse 13.9.1, simulated mobile, local Release publish with seeded SQL Server data. Home was measured signed out. For the other pages, sign in as the demo customer and [preserve the session](https://github.com/GoogleChrome/lighthouse/blob/main/docs/authenticated-pages.md) during navigation. Verify the final URL to rule out measuring the login page. These are single-run lab scores and can vary. The package page initially scored 86: reserving the image space and collapsing mobile navigation before first paint removed the visible jump.
 
 ## Assets
 

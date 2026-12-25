@@ -2,11 +2,13 @@
 
 [![CI](https://github.com/e-yuce/Velsoir-Le-Gout/actions/workflows/ci.yml/badge.svg)](https://github.com/e-yuce/Velsoir-Le-Gout/actions/workflows/ci.yml)
 
-A catering marketplace for Ankara. Customers pick a package, split the menu between their guests and book an event. Caterers accept or decline bookings and manage their packages, and an admin approves new caterers and settles problems.
+A catering marketplace for Ankara, built with ASP.NET Core MVC, EF Core and SQL Server. Customers can order different dishes for different guests, book a date and follow the order through delivery. Caterers manage menus and capacity. Admins approve kitchens and resolve disputes.
 
 This is a portfolio project. It takes no real payments, and all caterers, customers and reviews are invented.
 
-![Catering packages with prices and ratings](docs/screenshots/menu.png)
+![Velsoir Le Goût home page with a featured dinner and the latest menus](docs/screenshots/home.png)
+
+[Phone view](docs/screenshots/home-mobile.png) · [Search and compare menus](docs/screenshots/menu.png) · [Design process and accessibility checks](docs/design/README.md)
 
 ## Start it
 
@@ -16,12 +18,12 @@ You need [Docker](https://docs.docker.com/get-started/get-docker/) with at least
 docker compose up --build
 ```
 
-Open <http://localhost:8080>. The database and sample data are created on the first start. Every email the site sends is caught at <http://localhost:8025>.
+Open <http://localhost:8080>. The site starts in Turkish. Select **EN** in the header for English. The first start creates the database and sample data. Demo emails arrive at <http://localhost:8025>.
 
 | Role | Email | Password |
 | --- | --- | --- |
 | Customer | `user@velsoir.com` | `user123` |
-| Caterer | `azureplate@velsoir.com` | `caterer123` |
+| Caterer | `velvetfork@velsoir.com` | `caterer123` |
 | Admin | `admin@velsoir.com` | `admin123` |
 
 These passwords are public, so run the demo only on your own computer. `docker compose down -v` removes it with its data.
@@ -39,6 +41,13 @@ Open <http://localhost:5023>. Emails are written to the console instead of being
 
 </details>
 
+## Try a booking
+
+1. Open **Özel Akşam Yemeği** (Velvet Fork Executive Dinner Package) on the home page. Sign in as the customer to continue with that menu.
+2. Keep 20 guests and split the starters between 12 portions of soup and 8 tartlets. Leave the other courses at their defaults. The cart shows the base price, extras and total in TL.
+3. Choose a future date, an Ankara district and invented contact details. Try a declined payment, then retry and pay on DemoPay.
+4. In a private window, sign in as the caterer above and accept the booking. Refresh **My orders** in the customer window to see the new status.
+
 ## What it does
 
 - **Customers** search packages, choose dishes per guest and see their allergens, book a date and place, pay on a pretend payment page, cancel or report a problem, download a PDF receipt and agreement, join a video call and leave a review.
@@ -47,7 +56,7 @@ Open <http://localhost:5023>. Emails are written to the console instead of being
 
 | Split a menu between guests | Book the event |
 | --- | --- |
-| ![Choosing how many guests get each starter](docs/screenshots/customize.png) | ![Event details next to the order summary with allergens](docs/screenshots/checkout.png) |
+| ![Choosing how many guests get each starter](docs/screenshots/customize.png) | ![Event details next to the order summary and total](docs/screenshots/checkout.png) |
 
 | Accept or decline a booking | Caterer approval |
 | --- | --- |
@@ -69,7 +78,7 @@ The first version worked in a demo but had serious bugs. Each fix below has a te
 | Renaming an option group changed the price | Each group stores how it is priced | [MoneyTests](tests/Velsoir.Tests/MoneyTests.cs) |
 | Sending a fake IP header avoided the login lockout | Forwarded headers are trusted only from a known proxy | [SecurityTests](tests/Velsoir.Tests/SecurityTests.cs) |
 | Every order was marked as paid without any payment | Only a signed notice from the payment page counts, once, and only for the right amount | [PaymentTests](tests/Velsoir.Tests/PaymentTests.cs) |
-| Video room names could be worked out from the source code | Each order has a random room token | [SecurityTests](tests/Velsoir.Tests/SecurityTests.cs) |
+| Video room names were predictable and later appeared in activity logs | Each order has a random room token. New logs omit it, and the admin view hides old links before search and display | [SecurityTests](tests/Velsoir.Tests/SecurityTests.cs) |
 
 [DECISIONS.md](DECISIONS.md) explains the choices behind the design.
 
@@ -114,10 +123,12 @@ dotnet user-secrets --project Project set "GoogleMaps:ApiKey" "<key>"
 
 User secrets apply when you start the app without Docker.
 
-## Not finished yet
+## Demo limitations
 
-- The site is in English only, and some pages scroll sideways on a phone.
+- Menu descriptions, dish names and reviews keep their original language. Some validation messages, emails, PDFs and log entries are in English.
+- Map and distance controls depend on configuration. Checkout checks service districts and capacity independently. Loading a live meeting contacts Jitsi.
+- The [browser review](docs/design/README.md#browser-checks) covers Chrome at three widths. Screen-reader and cross-browser testing remain open.
 
 ## License
 
-The code is under the [MIT License](LICENSE). Libraries in `Project/wwwroot/lib` keep their own licenses.
+The code is under the [MIT License](LICENSE). Libraries in `Project/wwwroot/lib`, [photographs and fonts](docs/design/README.md#assets) keep their own licenses.

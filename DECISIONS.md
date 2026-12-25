@@ -10,6 +10,11 @@ Choices that are not obvious from the code, and why they were made.
 ## Design review
 
 - Compare [three directions](docs/design/README.md) using the same ten sample menus before changing the Razor views. The offline previews show the default price including the required drinks choice, so the same package can be compared across layouts. These snapshots have no connection to checkout. The app still uses `PackagePricing`.
+- **Gece was chosen for its colours.** The MVC pages share its warm dark palette, Newsreader headings and DM Sans controls. The gallery changes only on request. The catalogue gives filters and guest minimums priority over the gallery.
+- **Guests can browse the six newest available packages from approved kitchens.** The home filters apply to these six. Only the package ID is kept through login and two-step verification. The customer catalogue and checkout still require the customer role.
+- **Browse prices are per guest before extras.** The app flags paid drinks and itemizes selections in the cart. Availability for a specific date and district is checked at checkout.
+- **Turkish is the default.** `Velsoir.Language=en` changes the interface and money display. `MenuPresentation` supplies Turkish search names and illustrative images for the sample menus. Uploaded photos, free text and order records retain their original content.
+- **Maps and calls are optional.** Without Maps configuration, hide distance sorting and explain the alternative. The meeting page waits for a user action before contacting Jitsi.
 
 ## Money
 
@@ -64,13 +69,14 @@ Choices that are not obvious from the code, and why they were made.
 - **New caterers need an admin's approval** before customers see their packages.
 - **Uploads are checked by content**, not by file name, and get a new random name.
 - **Video rooms use a random token stored on the order**, so a room name cannot be guessed from the order number.
+- **Activity logs omit room names.** The admin log query removes private room details from legacy messages before filtering or display. Historical rows remain unchanged in SQL Server, so restrict direct database access.
 - **Reviews show "Mert K."**, not the customer's full name.
 - **Request logs leave out query strings, headers and bodies**, because they can hold personal data.
 
 ## Data
 
 - **Times are stored in UTC** and shown in Istanbul time.
-- **Numbers are always parsed with a decimal point.** On a Turkish server, `55.00` used to be saved as 5500. This needs another look when the site is translated.
+- **Form values use a decimal point on the wire.** On a Turkish server, `55.00` used to be saved as 5500. `UiLanguage.Money` formats display values for readers while the server keeps invariant parsing.
 - **The first migration starts from an empty database.** Databases made with the old SQL scripts cannot be upgraded.
 - **Older orders and accounts survive the upgrade.** Orders from before bookings use the day they were placed as the event date, orders from before payments get a payment record that matches their status, and existing accounts count as confirmed.
 - **Sample data is added only when `DemoDatabase` is true.** Its passwords are public.
