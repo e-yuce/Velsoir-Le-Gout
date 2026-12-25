@@ -1,6 +1,10 @@
 using System.Net;
+using System.Security.Cryptography;
+using System.Security.Cryptography.X509Certificates;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Hosting.Server;
+using Microsoft.AspNetCore.Hosting.Server.Features;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Data.SqlClient;
@@ -16,11 +20,19 @@ namespace Velsoir.Tests;
 public sealed class App : WebApplicationFactory<Program>
 {
     private readonly bool _twoFactor;
+    private readonly bool _realPort;
     private readonly string _webRoot = Directory.CreateTempSubdirectory("velsoir-web-").FullName;
 
-    public App(bool twoFactor = false)
+    /// <param name="realPort">Listens on a free HTTPS port, for tests that use a real browser.</param>
+    public App(bool twoFactor = false, bool realPort = false)
     {
         _twoFactor = twoFactor;
+        _realPort = realPort;
+
+        if (realPort)
+        {
+            UseKestrel(options => options.Listen(IPAddress.Loopback, 0, listen => listen.UseHttps(Certificate())));
+        }
 
         string server = Environment.GetEnvironmentVariable("VELSOIR_TEST_SQL")
             ?? @"Server=(localdb)\MSSQLLocalDB;Trusted_Connection=True;TrustServerCertificate=True";
@@ -33,6 +45,10 @@ public sealed class App : WebApplicationFactory<Program>
 
     public string ConnectionString { get; }
     public string WebRoot => _webRoot;
+
+    /// <summary>Where a real browser finds the app.</summary>
+    public string Address => Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!.Addresses.Single();
+
     public World World { get; private set; } = null!;
     public FakeEmail Email { get; } = new();
     public TestClock Clock { get; } = new();
@@ -73,7 +89,13 @@ public sealed class App : WebApplicationFactory<Program>
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
-        builder.UseWebRoot(_webRoot);
+
+        // A real browser needs the site's own styles and scripts. The other tests must not write uploads there.
+        if (!_realPort)
+        {
+            builder.UseWebRoot(_webRoot);
+        }
+
         builder.UseSetting("ConnectionStrings:DefaultConnection", ConnectionString);
         builder.UseSetting("SiteUrl", "https://velsoir.test");
         builder.UseSetting("Security:EnableTwoFactor", _twoFactor ? "true" : "false");
@@ -98,6 +120,16 @@ public sealed class App : WebApplicationFactory<Program>
 
         await base.DisposeAsync();
         Directory.Delete(_webRoot, recursive: true);
+    }
+
+    private static X509Certificate2 Certificate()
+    {
+        using var key = RSA.Create(2048);
+        var request = new CertificateRequest("CN=localhost", key, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
+        using var certificate = request.CreateSelfSigned(DateTimeOffset.UtcNow.AddDays(-1), DateTimeOffset.UtcNow.AddDays(1));
+
+        // Windows cannot serve HTTPS with a key that exists only in memory.
+        return X509CertificateLoader.LoadPkcs12(certificate.Export(X509ContentType.Pfx), null);
     }
 
     // TestServer has no client address, and without one forwarded headers are trusted.
@@ -165,12 +197,13 @@ public abstract class AppTest : IAsyncLifetime
     protected App App { get; private set; } = null!;
     protected World World => App.World;
     protected virtual bool TwoFactor => false;
+    protected virtual bool RealPort => false;
 
-    public async ValueTask InitializeAsync()
+    public virtual async ValueTask InitializeAsync()
     {
-        App = new App(TwoFactor);
+        App = new App(TwoFactor, RealPort);
         await App.CreateDatabaseAsync();
     }
 
-    public async ValueTask DisposeAsync() => await App.DisposeAsync();
+    public virtual async ValueTask DisposeAsync() => await App.DisposeAsync();
 }
