@@ -38,7 +38,8 @@ namespace Project.Data
             var userRole = new Role { Name = "User" };
 
             db.Users.Add(NewUser("Admin User", AdminEmail, AdminPassword, adminRole, now));
-            db.Users.Add(NewUser("Test Customer", CustomerEmail, CustomerPassword, userRole, now));
+            var customer = NewUser("Test Customer", CustomerEmail, CustomerPassword, userRole, now);
+            db.Users.Add(customer);
 
             var caterers = Read().Select(c => (Source: c, Profile: NewCaterer(c, catererRole, now))).ToList();
             db.CatererProfiles.AddRange(caterers.Select(c => c.Profile));
@@ -66,6 +67,8 @@ namespace Project.Data
                     number++;
                 }
             }
+
+            db.Orders.AddRange(NewOrdersInProgress(customer, caterers.Single(c => c.Source.Email == CatererEmail).Profile));
 
             await db.SaveChangesAsync();
             await transaction.CommitAsync();
@@ -166,7 +169,83 @@ namespace Project.Data
                 }).ToList()
             };
 
+        /// <summary>One order at each interesting stage, so every button has something to act on.</summary>
+        private static List<Order> NewOrdersInProgress(User customer, CatererProfile caterer)
+        {
+            DateOnly today = Istanbul.Today(TimeProvider.System);
+            DateTime At(int day, int hour) => Istanbul.ToUtc(today.AddDays(day), new TimeOnly(hour, 0));
+
+            Order Booked(int orderedDay, int eventDay, params (OrderStatus To, int Day, User By, string? Reason)[] steps)
+            {
+                var order = NewOrder(customer, caterer, At(orderedDay, 10), At(eventDay, 19));
+                order.OrderStatus = OrderStatus.AwaitingPayment;
+                order.StatusChanges.Add(new OrderStatusChange
+                {
+                    ToStatus = OrderStatus.AwaitingPayment, ChangedByUser = customer, ChangedAt = order.CreatedAt
+                });
+
+                foreach (var (to, day, by, reason) in steps.Prepend((OrderStatus.AwaitingCaterer, orderedDay, customer, null)))
+                {
+                    order.StatusChanges.Add(new OrderStatusChange
+                    {
+                        FromStatus = order.OrderStatus,
+                        ToStatus = to,
+                        ChangedByUser = by,
+                        ChangedAt = day == orderedDay ? order.CreatedAt : At(day, 21),
+                        Reason = reason
+                    });
+                    order.OrderStatus = to;
+                }
+
+                return order;
+            }
+
+            var declined = Booked(-12, 8, (OrderStatus.Declined, -11, caterer.User, "We are fully staffed at another event that evening."));
+            declined.PaymentStatus = PaymentStatus.Refunded;
+
+            var waiting = Booked(-1, 21);
+            waiting.CatererNotifications.Add(new CatererNotification
+            {
+                CatererProfile = caterer,
+                SenderUser = customer,
+                NotificationType = "OrderPlaced",
+                Title = "New order",
+                Message = "You have a new order.",
+                CreatedAt = waiting.CreatedAt
+            });
+
+            return
+            [
+                declined,
+                Booked(-20, -2,
+                    (OrderStatus.Confirmed, -19, caterer.User, null),
+                    (OrderStatus.Preparing, -3, caterer.User, null),
+                    (OrderStatus.Delivered, -2, caterer.User, null)),
+                Booked(-6, 14, (OrderStatus.Confirmed, -5, caterer.User, null)),
+                waiting
+            ];
+        }
+
         private static Rating NewReview(Review review, User reviewer, CatererProfile caterer, DateTime orderedAt)
+        {
+            var order = NewOrder(reviewer, caterer, orderedAt, orderedAt.AddDays(1));
+
+            return new Rating
+            {
+                User = reviewer,
+                CatererProfile = caterer,
+                MenuItem = caterer.MenuItems.Single(),
+                OrderItem = order.OrderItems.Single(),
+                Order = order,
+                MenuRating = review.Menu,
+                CatererRating = review.Caterer,
+                Comment = review.Comment,
+                CreatedAt = orderedAt.AddDays(2)
+            };
+        }
+
+        /// <summary>The caterer's package with its default options, completed and paid.</summary>
+        private static Order NewOrder(User customer, CatererProfile caterer, DateTime orderedAt, DateTime eventAt)
         {
             var menu = caterer.MenuItems.Single();
             int guests = menu.MinimumOrderQuantity;
@@ -193,32 +272,21 @@ namespace Project.Data
                 }).ToList()
             };
 
-            return new Rating
+            return new Order
             {
-                User = reviewer,
+                User = customer,
                 CatererProfile = caterer,
-                MenuItem = menu,
-                OrderItem = item,
-                Order = new Order
-                {
-                    User = reviewer,
-                    CatererProfile = caterer,
-                    TotalPrice = line.Subtotal,
-                    OrderStatus = OrderStatus.Completed,
-                    PaymentStatus = PaymentStatus.Paid,
-                    PaymentMethod = "Demo (no real payment)",
-                    CreatedAt = orderedAt,
-                    EventAt = orderedAt.AddDays(1),
-                    EventDistrict = "Çankaya",
-                    EventAddress = Home,
-                    ContactName = reviewer.FullName,
-                    ContactPhone = "05000000000",
-                    OrderItems = [item]
-                },
-                MenuRating = review.Menu,
-                CatererRating = review.Caterer,
-                Comment = review.Comment,
-                CreatedAt = orderedAt.AddDays(2)
+                TotalPrice = line.Subtotal,
+                OrderStatus = OrderStatus.Completed,
+                PaymentStatus = PaymentStatus.Paid,
+                PaymentMethod = "Demo (no real payment)",
+                CreatedAt = orderedAt,
+                EventAt = eventAt,
+                EventDistrict = "Çankaya",
+                EventAddress = Home,
+                ContactName = customer.FullName,
+                ContactPhone = "05000000000",
+                OrderItems = [item]
             };
         }
 

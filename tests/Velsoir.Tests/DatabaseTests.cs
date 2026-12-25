@@ -119,7 +119,7 @@ public class SampleDataTests : IAsyncLifetime
             return true;
         });
 
-        Assert.Equal((11, 165, 165), before);
+        Assert.Equal((11, 169, 165), before);
         Assert.Equal(before, await CountAsync());
     }
 
@@ -141,6 +141,28 @@ public class SampleDataTests : IAsyncLifetime
                 .ToDictionary(o => o.CustomizationOptionId, _ => menu.MinimumOrderQuantity);
 
             Assert.Null(PackagePricing.Price(menu, menu.MinimumOrderQuantity, defaults).Problem);
+        });
+    }
+
+    [Fact]
+    public async Task The_demo_customer_has_orders_at_different_stages()
+    {
+        var orders = await _app.DbAsync(db => db.Orders
+            .Include(o => o.StatusChanges)
+            .Where(o => o.User.Email == SampleData.CustomerEmail)
+            .ToListAsync());
+
+        Assert.Equal(
+            [OrderStatus.AwaitingCaterer, OrderStatus.Confirmed, OrderStatus.Delivered, OrderStatus.Declined],
+            orders.Select(o => o.OrderStatus).Order());
+        Assert.All(orders, order =>
+        {
+            var history = order.StatusChanges.OrderBy(c => c.OrderStatusChangeId).ToList();
+            Assert.Null(history[0].FromStatus);
+            Assert.Equal(history.SkipLast(1).Select(c => (OrderStatus?)c.ToStatus), history.Skip(1).Select(c => c.FromStatus));
+            Assert.Equal(order.OrderStatus, history[^1].ToStatus);
+            Assert.Equal(history.Select(c => c.ChangedAt).Order(), history.Select(c => c.ChangedAt));
+            Assert.True(history[^1].ChangedAt <= DateTime.UtcNow);
         });
     }
 
@@ -173,7 +195,7 @@ public class SampleDataTests : IAsyncLifetime
     {
         var caterer = await _app.SignInAsync(SampleData.CatererEmail, SampleData.CatererPassword);
         var (menuId, orderId) = await _app.DbAsync(db => db.OrderItems
-            .Where(i => i.MenuItem.CatererProfile.User.Email == SampleData.CatererEmail)
+            .Where(i => i.Order.CatererProfile.User.Email == SampleData.CatererEmail && i.Order.OrderStatus == OrderStatus.Confirmed)
             .Select(i => new ValueTuple<int, int>(i.MenuItemId, i.OrderId))
             .FirstAsync());
 
@@ -190,7 +212,7 @@ public class SampleDataTests : IAsyncLifetime
         int menuId = await _app.DbAsync(db => db.MenuItems.Select(m => m.MenuItemId).FirstAsync());
 
         await AssertLoadsAsync(admin,
-            "/Admin", "/Admin/Caterers", "/Admin/Menus", "/Admin/Logs", $"/Admin/EditMenu/{menuId}",
+            "/Admin", "/Admin/Caterers", "/Admin/Menus", "/Admin/Orders", "/Admin/Logs", $"/Admin/EditMenu/{menuId}",
             $"/Admin/ManageCustomizations/{menuId}");
     }
 
@@ -218,7 +240,10 @@ public class SampleDataTests : IAsyncLifetime
         await AssertLoadsAsync(customer, "/Cart", "/Payment/Checkout");
         await customer.CheckoutAsync();
 
-        var item = await _app.DbAsync(db => db.OrderItems.SingleAsync(i => i.Order.User.Email == SampleData.CustomerEmail));
+        var item = await _app.DbAsync(db => db.OrderItems
+            .Where(i => i.Order.User.Email == SampleData.CustomerEmail)
+            .OrderByDescending(i => i.OrderId)
+            .FirstAsync());
         return (menu.MenuItemId, item.OrderId, item.OrderItemId);
     }
 

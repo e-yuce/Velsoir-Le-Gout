@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/e-yuce/Velsoir-Le-Gout/actions/workflows/ci.yml/badge.svg)](https://github.com/e-yuce/Velsoir-Le-Gout/actions/workflows/ci.yml)
 
-A catering marketplace for Ankara. Customers pick a package, split the menu between their guests and place an order. Caterers manage their packages and orders, and an admin approves new caterers.
+A catering marketplace for Ankara. Customers pick a package, split the menu between their guests and book an event. Caterers accept or decline bookings and manage their packages, and an admin approves new caterers and settles problems.
 
 This is a portfolio project. It takes no real payments, and all caterers, customers and reviews are invented.
 
@@ -16,7 +16,7 @@ You need [Docker](https://docs.docker.com/get-started/get-docker/) with at least
 docker compose up --build
 ```
 
-Open <http://localhost:8080>. The database and sample data are created on the first start.
+Open <http://localhost:8080>. The database and sample data are created on the first start. Every email the site sends is caught at <http://localhost:8025>.
 
 | Role | Email | Password |
 | --- | --- | --- |
@@ -35,15 +35,15 @@ You need the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) an
 dotnet run --project Project --launch-profile http
 ```
 
-Open <http://localhost:5023>.
+Open <http://localhost:5023>. Emails are written to the console instead of being sent.
 
 </details>
 
 ## What it does
 
-- **Customers** search packages, choose dishes per guest, order, download a PDF receipt and agreement, join a video call and leave a review.
-- **Caterers** create packages with their own option groups and prices, and see only their own orders.
-- **Admins** approve caterers, edit any package and read the activity log.
+- **Customers** search packages, choose dishes per guest and see their allergens, book a date and place, cancel or report a problem, download a PDF receipt and agreement, join a video call and leave a review.
+- **Caterers** create packages with their own option groups, prices and allergens, set when and where they work, and move each order from accepted to delivered.
+- **Admins** approve caterers, settle disputes, edit any package and read the activity log.
 
 | Split a menu between guests | Check the order |
 | --- | --- |
@@ -61,6 +61,7 @@ The first version worked in a demo but had serious bugs. Each fix below has a te
 | --- | --- | --- |
 | A customer could edit the cart cookie and pay 600 TL for a 29,600 TL order | The server works out every price from the database | [SecurityTests](tests/Velsoir.Tests/SecurityTests.cs) |
 | A checkout that failed halfway left a paid order with items missing | Everything is saved in one transaction, or nothing is | [MoneyTests](tests/Velsoir.Tests/MoneyTests.cs) |
+| Every order was saved as completed at once, so a meal could be reviewed before it was cooked | Orders move step by step, and each step checks who may take it and when | [OrderStepTests](tests/Velsoir.Tests/OrderStepTests.cs) |
 | Renaming an option group changed the price | Each group stores how it is priced | [MoneyTests](tests/Velsoir.Tests/MoneyTests.cs) |
 | Sending a fake IP header avoided the login lockout | Forwarded headers are trusted only from a known proxy | [SecurityTests](tests/Velsoir.Tests/SecurityTests.cs) |
 | Video room names could be worked out from the source code | Each order has a random room token | [SecurityTests](tests/Velsoir.Tests/SecurityTests.cs) |
@@ -74,7 +75,7 @@ ASP.NET Core MVC on .NET 10, EF Core, SQL Server, Razor, Bootstrap and QuestPDF.
 | Folder | Contents |
 | --- | --- |
 | `Project/Controllers`, `Project/Views` | Pages for each role |
-| `Project/Services` | Pricing, email, PDFs, maps and logging |
+| `Project/Services` | Pricing, booking rules, order steps, email, PDFs, maps and logging |
 | `Project/Data` | Sample data |
 | `Project/Migrations` | Database schema |
 | `tests/Velsoir.Tests` | Tests that run the real app against SQL Server |
@@ -87,9 +88,9 @@ ASP.NET Core MVC on .NET 10, EF Core, SQL Server, Razor, Bootstrap and QuestPDF.
 dotnet test --solution Velsoir.sln
 ```
 
-The tests use LocalDB. To use another server, set `VELSOIR_TEST_SQL` to its connection string. Each test creates its own database and deletes it afterwards.
+The tests need Google Chrome and LocalDB. To use another server, set `VELSOIR_TEST_SQL` to its connection string. Each test creates its own database and deletes it afterwards.
 
-GitHub Actions runs the tests on every push, then starts the Docker demo and signs in to it.
+GitHub Actions runs the tests on every push, then starts the Docker demo, signs in and checks that an email arrives.
 
 ## Optional settings
 
@@ -102,15 +103,14 @@ dotnet user-secrets --project Project set "GoogleMaps:ApiKey" "<key>"
 | Setting | Turns on |
 | --- | --- |
 | `GoogleMaps:ApiKey` | The map and driving distances |
-| `EmailSettings:FromEmail`, `EmailSettings:Username`, `EmailSettings:Password` | Order emails (Gmail by default) |
+| `EmailSettings:FromEmail`, `EmailSettings:Username`, `EmailSettings:Password` | Real emails (Gmail by default) |
 | `Security:EnableTwoFactor` = `true` | A sign-in code by email, which needs the email settings |
 
 User secrets apply when you start the app without Docker.
 
 ## Not finished yet
 
-- Orders have no event date, address or allergen details, and are marked completed as soon as they are placed.
-- There is no cancellation, refund or password reset.
+- Payment is only a step in the order history: there is no payment page, and refunds are recorded but move no money.
 - The site is in English only, and some pages scroll sideways on a phone.
 
 ## License
