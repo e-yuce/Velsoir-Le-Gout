@@ -191,8 +191,9 @@ namespace Project.Controllers
             {
                 string trimmedSearch = searchTerm.Trim();
 
+                var translatedNames = MenuPresentation.MatchingNames(trimmedSearch);
                 query = query.Where(m =>
-                    m.Name.Contains(trimmedSearch) ||
+                    m.Name.Contains(trimmedSearch) || translatedNames.Contains(m.Name) ||
                     (m.Description != null && m.Description.Contains(trimmedSearch)) ||
                     m.CatererProfile.BrandName.Contains(trimmedSearch));
             }

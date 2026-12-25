@@ -1,0 +1,9 @@
+@model string
+<div>
+    <label class="form-label" for="availabilityFilter">@Ui.T("Menü durumu", "Availability")</label>
+    <select name="availabilityFilter" id="availabilityFilter" class="form-select">
+        <option value="All" selected="@(Model == "All")">@Ui.T("Tümü", "All")</option>
+        <option value="Available" selected="@(Model == "Available")">@Ui.T("Aktif", "Available")</option>
+        <option value="Disabled" selected="@(Model == "Disabled")">@Ui.T("Pasif", "Disabled")</option>
+    </select>
+</div>

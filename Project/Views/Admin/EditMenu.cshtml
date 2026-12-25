@@ -1,82 +1,74 @@
 @model Project.ViewModels.AdminMenuEditViewModel
-
 @{
-    ViewData["Title"] = "Admin Edit Menu";
+    ViewData["Title"] = Ui.T("Menüyü düzenle", "Admin Edit Menu");
+    string priceRule = Ui.T("Kişi başı fiyat 0,01 ile 1.000.000 TL arasında olmalı.", "Enter a price between 0.01 and 1,000,000 TL.");
+    string guestRule = Ui.T("1 ile 10.000 arasında bir kişi sayısı girin.", "Enter a guest count between 1 and 10,000.");
 }
 
-<div style="max-width:850px;margin:40px auto;background:white;padding:35px;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,0.08);">
-    <h2 style="color:#1f2f46;font-weight:700;">Admin Edit Menu Package</h2>
-
-    <p style="color:#666;">
-        Admin can modify any caterer package, price, minimum guest count, assigned caterer, image, and availability.
-    </p>
-
-    <div asp-validation-summary="All" class="text-danger"></div>
-
-    <form asp-action="EditMenu" method="post" enctype="multipart/form-data">
+<div class="management mg-editor">
+    <div class="mg-heading">
+        <div>
+            <a class="mg-kicker" asp-action="Menus">@Ui.T("Menü yönetimi", "Admin Menu Management")</a>
+            <h1>@Ui.T("Menüyü düzenle", "Admin Edit Menu Package")</h1>
+            <p>@Ui.T("Menünün bağlı olduğu firmayı, fiyatı ve sipariş koşullarını güncelleyin.", "Update the assigned caterer, price and ordering requirements.")</p>
+        </div>
+    </div>
+    <form asp-action="EditMenu" method="post" enctype="multipart/form-data" class="panel">
+        <div asp-validation-summary="All" class="text-danger" role="alert"></div>
         <input type="hidden" asp-for="MenuItemId" />
         <input type="hidden" asp-for="ExistingImagePath" />
-
-        <div class="mb-3">
-            <label asp-for="Name" class="form-label">Package Name</label>
-            <input asp-for="Name" class="form-control" maxlength="150" />
-            <span asp-validation-for="Name" class="text-danger"></span>
-        </div>
-
-        <div class="mb-3">
-            <label asp-for="Description" class="form-label">Description</label>
-            <textarea asp-for="Description" class="form-control" rows="4" maxlength="1000"></textarea>
-            <span asp-validation-for="Description" class="text-danger"></span>
-        </div>
-
-        <div class="row">
-            <div class="col-md-6 mb-3">
-                <label asp-for="BasePrice" class="form-label">Price Per Guest</label>
-                <input asp-for="BasePrice" type="number" step="0.01" min="0.01" class="form-control" />
-                <span asp-validation-for="BasePrice" class="text-danger"></span>
+        <div class="mg-package-fields">
+            <div class="mg-field-stack">
+                <div>
+                    <label asp-for="Name" class="form-label">@Ui.T("Menü adı", "Package Name")</label>
+                    <input asp-for="Name" class="form-control" maxlength="150" required data-val-required="@Ui.T("Menü adını girin.", "Enter a package name.")" />
+                    <span asp-validation-for="Name" class="text-danger"></span>
+                </div>
+                <div>
+                    <label asp-for="CatererProfileId" class="form-label">@Ui.T("Menünün bağlı olduğu firma", "Assigned Caterer")</label>
+                    <select asp-for="CatererProfileId" asp-items="Model.CatererOptions" class="form-select" required></select>
+                    <span asp-validation-for="CatererProfileId" class="text-danger"></span>
+                </div>
+                <div class="mg-pair">
+                    <div>
+                        <label asp-for="BasePrice" class="form-label">@Ui.T("Kişi başı fiyat", "Price Per Guest") (TL)</label>
+                        <input asp-for="BasePrice" type="number" step="0.01" min="0.01" max="1000000" class="form-control" required
+                               data-val-required="@priceRule" data-val-number="@priceRule" data-val-range="@priceRule" />
+                        <span asp-validation-for="BasePrice" class="text-danger"></span>
+                    </div>
+                    <div>
+                        <label asp-for="MinimumOrderQuantity" class="form-label">@Ui.T("En az kişi sayısı", "Minimum Guest Count")</label>
+                        <input asp-for="MinimumOrderQuantity" type="number" min="1" max="10000" class="form-control" required
+                               data-val-required="@guestRule" data-val-range="@guestRule" />
+                        <span asp-validation-for="MinimumOrderQuantity" class="text-danger"></span>
+                    </div>
+                </div>
+                <div>
+                    <label asp-for="Description" class="form-label">@Ui.T("Açıklama", "Description")</label>
+                    <textarea asp-for="Description" class="form-control" rows="5" maxlength="1000" required
+                              data-val-required="@Ui.T("Menü açıklamasını girin.", "Enter a package description.")"></textarea>
+                    <span asp-validation-for="Description" class="text-danger"></span>
+                </div>
             </div>
-
-            <div class="col-md-6 mb-3">
-                <label asp-for="MinimumOrderQuantity" class="form-label">Minimum Guest Count</label>
-                <input asp-for="MinimumOrderQuantity" type="number" min="1" class="form-control" />
-                <span asp-validation-for="MinimumOrderQuantity" class="text-danger"></span>
+            <div class="mg-field-stack">
+                <div>
+                    <label asp-for="ImageFile" class="form-label">@Ui.T("Fotoğrafı değiştir", "Replace Image")</label>
+                    <img src="@MenuPresentation.Photo(Model.ExistingImagePath)" class="mg-preview" alt="@Ui.T("Mevcut fotoğraf", "Current Image")"
+                         onerror="this.onerror=null;this.src='/images/no-photo.svg'" />
+                    <input asp-for="ImageFile" type="file" class="form-control" accept=".jpg,.jpeg,.png,.webp" aria-describedby="photoHelp" />
+                    <small id="photoHelp" class="mg-help">@Ui.T("JPEG, PNG veya WebP · En fazla 5 MB. Mevcut fotoğrafı korumak için boş bırakın.", "JPEG, PNG or WebP · Up to 5 MB. Leave empty to keep the current photo.")</small>
+                    <span asp-validation-for="ImageFile" class="text-danger"></span>
+                </div>
+                <div class="form-check">
+                    <input asp-for="IsAvailable" class="form-check-input" />
+                    <label asp-for="IsAvailable" class="form-check-label">@Ui.T("Müşteriler sipariş verebilir", "Available to users")</label>
+                </div>
             </div>
         </div>
-
-        <div class="mb-3">
-            <label asp-for="CatererProfileId" class="form-label">Assigned Caterer</label>
-            <select asp-for="CatererProfileId" asp-items="Model.CatererOptions" class="form-select"></select>
-            <span asp-validation-for="CatererProfileId" class="text-danger"></span>
+        <div class="mg-actions mg-save">
+            <button type="submit" class="btn btn-primary">@Ui.T("Değişiklikleri kaydet", "Save Admin Changes")</button>
+            <a asp-action="Menus" class="btn btn-secondary">@Ui.T("Vazgeç", "Cancel")</a>
         </div>
-
-        <div class="mb-3">
-            <label class="form-label">Current Image</label>
-            <br />
-
-            <img src="@Model.ExistingImagePath"
-                 style="width:180px;height:120px;object-fit:cover;border-radius:12px;border:1px solid #ddd;"
-                 onerror="this.src='/images/no-photo.svg';" />
-        </div>
-
-        <div class="mb-3">
-            <label asp-for="ImageFile" class="form-label">Replace Image</label>
-            <input asp-for="ImageFile" type="file" class="form-control" accept=".jpg,.jpeg,.png,.webp" />
-        </div>
-
-        <div class="form-check mb-4">
-            <input asp-for="IsAvailable" class="form-check-input" />
-            <label asp-for="IsAvailable" class="form-check-label">
-                Available to users
-            </label>
-        </div>
-
-        <button type="submit" class="btn btn-primary" style="background:#c8a96a;border:none;">
-            Save Admin Changes
-        </button>
-
-        <a asp-action="Menus" class="btn btn-secondary">
-            Cancel
-        </a>
     </form>
 </div>
 

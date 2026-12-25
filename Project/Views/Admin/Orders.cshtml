@@ -1,41 +1,42 @@
 @model List<Order>
-
 @{
-    ViewData["Title"] = "Orders";
+    ViewData["Title"] = Ui.T("Siparişler", "Orders");
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/orders.css" asp-append-version="true" />
 }
 
-<div style="max-width:1100px;margin:40px auto;background:white;padding:30px;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,0.08);">
-    <h2 style="color:#1f2f46;font-weight:700;">Orders in progress</h2>
-    <p style="color:#666;">Reported problems come first, then the nearest events.</p>
-
-    @if (TempData["SuccessMessage"] != null)
-    {
-        <div class="alert alert-success">@TempData["SuccessMessage"]</div>
-    }
-
-    @if (TempData["ErrorMessage"] != null)
-    {
-        <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
-    }
+<div class="management">
+    <div class="mg-heading">
+        <div>
+            <a class="mg-kicker" asp-action="Index">@Ui.T("Yönetim paneli", "Admin Dashboard")</a>
+            <h1>@Ui.T("Devam eden siparişler", "Orders in progress")</h1>
+            <p>@Ui.T("Önce sorun bildirilen siparişler, ardından tarihi en yakın etkinlikler gösterilir.", "Reported problems come first, then the nearest events.")</p>
+        </div>
+    </div>
+    <partial name="~/Views/Caterer/_ManagementMessages.cshtml" />
 
     @if (Model.Count == 0)
     {
-        <p>No orders in progress.</p>
+        <p class="mg-empty">@Ui.T("Devam eden sipariş yok.", "No orders in progress.")</p>
     }
 
     @foreach (var order in Model)
     {
-        <div style="border:@(order.OrderStatus == OrderStatus.Disputed ? "2px solid #b3261e" : "1px solid #ddd");border-radius:15px;padding:20px;margin-bottom:20px;">
-            <h4>Order #@order.OrderId</h4>
-            <p style="margin-bottom:5px;">@order.User.FullName, from @order.CatererProfile.BrandName</p>
-            <p style="margin-bottom:5px;">
-                Status: <strong>@order.OrderStatus.Label()</strong> |
-                <partial name="_PaymentStatus" model="order" /> |
-                Total: <strong>@order.TotalPrice.ToString("0.00") TL</strong>
+        <article class="panel mg-order @(order.OrderStatus == OrderStatus.Disputed ? "is-disputed" : "")" id="order-@order.OrderId">
+            <div class="mg-heading">
+                <div>
+                    <h2>@Ui.T("Sipariş", "Order") #@order.OrderId</h2>
+                    <p>@order.User.FullName · @order.CatererProfile.BrandName</p>
+                </div>
+                <div class="mg-price">@Ui.T("Toplam", "Total"): <strong>@order.TotalPrice.ToString("0.00") TL</strong></div>
+            </div>
+            <p class="mg-order-status">
+                <span>@Ui.T("Durum", "Status"): <strong>@Ui.T(OrderPresentation.Status(order.OrderStatus), order.OrderStatus.Label())</strong></span>
+                <span><partial name="_PaymentStatus" model="order" /></span>
             </p>
-
             <partial name="_EventDetails" model="order" />
             <partial name="_OrderSteps" model="order" />
-        </div>
+        </article>
     }
 </div>

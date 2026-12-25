@@ -1,0 +1,67 @@
+@model List<MenuItem>
+@{
+    bool admin = ViewContext.RouteData.Values["controller"]?.ToString() == "Admin";
+}
+
+@foreach (var item in Model)
+{
+    <article class="mg-menu" aria-labelledby="menu-@item.MenuItemId">
+        <img class="mg-photo" src="@MenuPresentation.Photo(item.ImagePath)" alt="" width="240" height="150" loading="lazy"
+             onerror="this.onerror=null;this.src='/images/no-photo.svg'" />
+        <div class="mg-menu-info">
+            <div class="mg-meta">
+                @if (admin)
+                {
+                    <span>@item.CatererProfile.BrandName</span>
+                }
+                <span class="mg-state @(item.IsAvailable ? "is-active" : "")">
+                    @(item.IsAvailable ? Ui.T("Aktif", "Available") : Ui.T("Pasif", "Disabled"))
+                </span>
+            </div>
+            <h2 id="menu-@item.MenuItemId">@MenuPresentation.Title(item.Name, Ui.English)</h2>
+            <div class="mg-meta">
+                <span>@Ui.T("Grup", "Groups"): @item.CustomizationGroups.Count</span>
+                <span>@Ui.T("Seçenek", "Options"): @item.CustomizationGroups.Sum(g => g.CustomizationOptions.Count)</span>
+            </div>
+            @if (!string.IsNullOrWhiteSpace(item.Description))
+            {
+                <details class="mg-description">
+                    <summary>@Ui.T("Açıklama", "Description")</summary>
+                    <p>@item.Description</p>
+                </details>
+            }
+        </div>
+        <div class="mg-menu-price">
+            <div class="mg-price"><strong>@item.BasePrice.ToString("0.00") TL</strong> / @Ui.T("kişi", "guest")</div>
+            <span>@Ui.T("En az", "Minimum") @item.MinimumOrderQuantity @Ui.T("kişi", "guests")</span>
+        </div>
+        <div class="mg-actions" role="group" aria-labelledby="menu-@item.MenuItemId">
+            <a asp-action="EditMenu" asp-route-id="@item.MenuItemId" class="btn btn-sm btn-primary">
+                @(admin ? Ui.T("Düzenle", "Edit") : Ui.T("Menüyü düzenle", "Edit Package"))
+            </a>
+            <a asp-action="ManageCustomizations" asp-route-id="@item.MenuItemId" class="btn btn-sm btn-secondary">
+                @(admin ? Ui.T("Seçenekler", "Options") : Ui.T("Seçenekleri belirle", "Define Options"))
+            </a>
+            @if (admin)
+            {
+                <form asp-action="ToggleMenuAvailability" method="post">
+                    <input type="hidden" name="id" value="@item.MenuItemId" />
+                    <button type="submit" class="btn btn-sm btn-secondary">
+                        @(item.IsAvailable ? Ui.T("Pasife al", "Disable") : Ui.T("Etkinleştir", "Enable"))
+                    </button>
+                </form>
+                <form asp-action="DisableMenu" method="post">
+                    <input type="hidden" name="id" value="@item.MenuItemId" />
+                    <button type="submit" class="btn btn-sm btn-outline-danger">@Ui.T("Gizle", "Hide")</button>
+                </form>
+            }
+            else
+            {
+                <form asp-action="DeleteMenu" method="post">
+                    <input type="hidden" name="id" value="@item.MenuItemId" />
+                    <button type="submit" class="btn btn-sm btn-outline-danger">@Ui.T("Pasife al", "Disable")</button>
+                </form>
+            }
+        </div>
+    </article>
+}
