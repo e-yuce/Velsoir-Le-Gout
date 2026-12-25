@@ -3,6 +3,8 @@ using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.DependencyInjection;
 using Project.Data;
 using Project.Models;
@@ -25,6 +27,32 @@ public class SchemaTests
         Assert.False(db.Database.HasPendingModelChanges());
         Assert.Equal(0, await db.CatererNotifications.CountAsync());
         Assert.Equal(0, await db.CustomizationOptions.CountAsync());
+    }
+
+    [Fact]
+    public async Task A_database_from_before_bookings_can_be_upgraded()
+    {
+        await using var app = new App();
+        using var scope = app.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<VelsoirLeGoutContext>();
+        App.EnsureThrowaway(db);
+        await db.GetService<IMigrator>().MigrateAsync("InitialCreate");
+        await db.Database.ExecuteSqlRawAsync("""
+            INSERT Roles (Name) VALUES ('User');
+            INSERT Users (FullName, Email, PasswordHash, RoleId) VALUES ('Old Kitchen', 'old@test.local', 'x', 1);
+            INSERT CatererProfiles (UserId, BrandName) VALUES (1, 'Old Kitchen');
+            INSERT Orders (UserId, CatererProfileId, RoomToken, TotalPrice, OrderStatus, PaymentStatus, CreatedAt)
+            VALUES (1, 1, 'x', 100, 'Completed', 'Paid', '2026-05-01T10:00:00');
+            """);
+
+        await db.Database.MigrateAsync();
+
+        var caterer = await db.CatererProfiles.SingleAsync();
+        var order = await db.Orders.SingleAsync();
+        Assert.Equal((2, 3), (caterer.MaxEventsPerDay, caterer.LeadTimeDays));
+        Assert.Empty(caterer.ServedDistricts);
+        Assert.Equal(OrderStatus.Completed, order.OrderStatus);
+        Assert.Equal(order.CreatedAt, order.EventAt);
     }
 }
 
@@ -125,6 +153,9 @@ public class SampleDataTests : IAsyncLifetime
     {
         var customer = await _app.SignInAsync(SampleData.CustomerEmail, SampleData.CustomerPassword);
         var (menuId, orderId, orderItemId) = await PlaceOrderAsync(customer);
+        // Only a completed order can be reviewed.
+        await _app.DbAsync(db => db.Orders.Where(o => o.OrderId == orderId)
+            .ExecuteUpdateAsync(s => s.SetProperty(o => o.OrderStatus, OrderStatus.Completed)));
 
         await AssertLoadsAsync(customer,
             "/", "/Menu", $"/Menu/Details/{menuId}", "/Cart", "/Orders/MyOrders", "/User/Location", "/Profile/EditUser",
@@ -142,7 +173,7 @@ public class SampleDataTests : IAsyncLifetime
             .FirstAsync());
 
         await AssertLoadsAsync(caterer,
-            "/", "/Caterer/Dashboard", "/Caterer/MyMenus", "/Caterer/CreateMenu", $"/Caterer/EditMenu/{menuId}",
+            "/", "/Caterer/Dashboard", "/Caterer/MyMenus", "/Caterer/CreateMenu", "/Availability", $"/Caterer/EditMenu/{menuId}",
             $"/Caterer/ManageCustomizations/{menuId}", "/CatererOrders", "/Profile/EditCaterer",
             $"/LiveCall/Room?orderId={orderId}", $"/Documents/Receipt?orderId={orderId}", $"/Documents/Agreement?orderId={orderId}");
     }

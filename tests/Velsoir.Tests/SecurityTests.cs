@@ -196,7 +196,7 @@ public class SecurityTests : AppTest
             var order = new Order
             {
                 UserId = World.OtherCustomer.UserId, CatererProfileId = World.CatererA.CatererProfileId, TotalPrice = 1000,
-                OrderStatus = "Completed", PaymentStatus = "Paid", OrderItems = [item]
+                OrderStatus = OrderStatus.Completed, PaymentStatus = PaymentStatus.Paid, EventAt = DateTime.UtcNow, OrderItems = [item]
             };
             db.Orders.Add(order);
             db.Ratings.Add(new Rating

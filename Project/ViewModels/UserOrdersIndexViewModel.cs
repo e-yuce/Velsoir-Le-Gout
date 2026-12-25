@@ -6,9 +6,9 @@ namespace Project.ViewModels
     {
         public string? SearchTerm { get; set; }
 
-        public string OrderStatusFilter { get; set; } = "All";
+        public OrderStatus? OrderStatusFilter { get; set; }
 
-        public string PaymentStatusFilter { get; set; } = "All";
+        public PaymentStatus? PaymentStatusFilter { get; set; }
 
         public int CurrentPage { get; set; }
 

@@ -19,13 +19,28 @@ public partial class Order
 
     public decimal TotalPrice { get; set; }
 
-    public string OrderStatus { get; set; } = null!;
+    public OrderStatus OrderStatus { get; set; }
 
-    public string PaymentStatus { get; set; } = null!;
+    public PaymentStatus PaymentStatus { get; set; }
 
     public string? PaymentMethod { get; set; }
 
     public DateTime CreatedAt { get; set; }
+
+    /// <summary>When the event starts, in UTC.</summary>
+    public DateTime EventAt { get; set; }
+
+    public string EventDistrict { get; set; } = "";
+
+    public string EventAddress { get; set; } = "";
+
+    public string ContactName { get; set; } = "";
+
+    public string ContactPhone { get; set; } = "";
+
+    public string? EventNotes { get; set; }
+
+    public virtual ICollection<OrderStatusChange> StatusChanges { get; set; } = new List<OrderStatusChange>();
 
     public virtual ICollection<CatererNotification> CatererNotifications { get; set; } = new List<CatererNotification>();
 

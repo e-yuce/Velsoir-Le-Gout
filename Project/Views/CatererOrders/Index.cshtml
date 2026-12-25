@@ -133,7 +133,7 @@
             <div>
                 <h2 style="color:#1f2f46;font-weight:700;">Received Orders</h2>
                 <p style="color:#666;margin-bottom:0;">
-                    View received orders and open live call rooms for completed paid purchases.
+                    View received orders and open live call rooms for paid orders.
                 </p>
             </div>
 
@@ -185,11 +185,13 @@
 
                             <p style="margin-bottom:5px;">
                                 Status:
-                                <strong>@order.OrderStatus</strong>
+                                <strong>@order.OrderStatus.Label()</strong>
                                 |
                                 Payment:
                                 <strong>@order.PaymentStatus</strong>
                             </p>
+
+                            <partial name="_EventDetails" model="order" />
 
                             <p style="margin-bottom:0;">
                                 Total:
@@ -198,7 +200,7 @@
                         </div>
 
                         <div>
-                            @if (order.OrderStatus == "Completed" && order.PaymentStatus == "Paid")
+                            @if (LiveCallService.IsOpen(order))
                             {
                                 <a asp-controller="LiveCall"
                                    asp-action="Room"
@@ -210,7 +212,7 @@
                             else
                             {
                                 <span class="badge bg-secondary">
-                                    Live call available after completed payment
+                                    No live call for this order
                                 </span>
                             }
                         </div>

@@ -46,7 +46,7 @@ namespace Project.Controllers
                 return Forbid();
             }
 
-            if (orderItem.Order.OrderStatus != "Completed")
+            if (orderItem.Order.OrderStatus != OrderStatus.Completed)
             {
                 TempData["ErrorMessage"] = "You can only rate completed orders.";
                 return RedirectToAction("MyOrders", "Orders");
@@ -104,7 +104,7 @@ namespace Project.Controllers
                 return Forbid();
             }
 
-            if (orderItem.Order.OrderStatus != "Completed")
+            if (orderItem.Order.OrderStatus != OrderStatus.Completed)
             {
                 ModelState.AddModelError("", "You can only rate completed orders.");
             }

@@ -1,0 +1,87 @@
+@model Project.ViewModels.AvailabilityViewModel
+
+@{
+    ViewData["Title"] = "Availability";
+}
+
+<div style="max-width:900px;margin:40px auto;">
+    <div style="background:white;padding:30px;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,0.08);margin-bottom:25px;">
+        <h2 style="color:#1f2f46;font-weight:700;">Availability</h2>
+        <p style="color:#666;">These rules apply to new orders. Orders you already have stay as they are.</p>
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+        }
+
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+        }
+
+        <form asp-action="Save" method="post">
+            <div asp-validation-summary="All" class="text-danger"></div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="MaxEventsPerDay" class="form-label"></label>
+                    <input asp-for="MaxEventsPerDay" class="form-control" />
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label asp-for="LeadTimeDays" class="form-label"></label>
+                    <input asp-for="LeadTimeDays" class="form-control" />
+                </div>
+            </div>
+
+            <fieldset class="mb-3">
+                <legend style="font-size:1rem;">Districts you serve</legend>
+                <p class="form-text">Leave all of them empty to serve the whole of Ankara.</p>
+
+                <div class="row">
+                    @foreach (var district in Districts.Ankara)
+                    {
+                        <div class="col-6 col-md-3">
+                            <label class="form-check-label">
+                                <input type="checkbox" name="ServedDistricts" value="@district" class="form-check-input"
+                                       checked="@Model.ServedDistricts.Contains(district)" />
+                                @district
+                            </label>
+                        </div>
+                    }
+                </div>
+            </fieldset>
+
+            <button type="submit" class="btn btn-success">Save</button>
+        </form>
+    </div>
+
+    <div style="background:white;padding:30px;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,0.08);">
+        <h3 style="color:#1f2f46;font-weight:700;">Days off</h3>
+
+        <form asp-action="Block" method="post" class="row g-2 align-items-end mb-3">
+            <div class="col-auto">
+                <label for="block-date" class="form-label">Date</label>
+                <input type="date" id="block-date" name="date" class="form-control" required />
+            </div>
+
+            <div class="col-auto">
+                <button type="submit" class="btn btn-primary">Block this day</button>
+            </div>
+        </form>
+
+        @if (Model.BlockedDates.Count == 0)
+        {
+            <p>You have no days off coming up.</p>
+        }
+
+        @foreach (var date in Model.BlockedDates)
+        {
+            <form asp-action="Unblock" method="post" class="mb-2">
+                <input type="hidden" name="date" value="@date.ToString("yyyy-MM-dd")" />
+                <strong>@date.ToString("dd.MM.yyyy")</strong>
+                <button type="submit" class="btn btn-sm btn-outline-secondary" aria-label="Unblock @date.ToString("dd.MM.yyyy")">Unblock</button>
+            </form>
+        }
+    </div>
+</div>

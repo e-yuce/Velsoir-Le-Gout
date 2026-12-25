@@ -86,7 +86,16 @@ namespace Project.Services
             builder.AppendLine($"Customer: {order.User.FullName}");
             builder.AppendLine($"Customer Email: {order.User.Email}");
             builder.AppendLine($"Order Time: {order.CreatedAt.ToIstanbul():dd.MM.yyyy HH:mm}");
-            builder.AppendLine($"Order Status: {order.OrderStatus}");
+            builder.AppendLine($"Event: {order.EventAt.ToIstanbul():dd.MM.yyyy HH:mm}");
+            builder.AppendLine($"Event Address: {order.EventAddress}, {order.EventDistrict}");
+            builder.AppendLine($"Contact: {order.ContactName}, {order.ContactPhone}");
+
+            if (!string.IsNullOrWhiteSpace(order.EventNotes))
+            {
+                builder.AppendLine($"Notes: {order.EventNotes}");
+            }
+
+            builder.AppendLine($"Order Status: {order.OrderStatus.Label()}");
             builder.AppendLine($"Payment: {order.PaymentStatus} - {order.PaymentMethod}");
             builder.AppendLine($"Total: {order.TotalPrice:0.00} TL");
             builder.AppendLine("------------------------------------");

@@ -37,7 +37,7 @@ namespace Project.Controllers
             ViewBag.TotalLogs = _context.SystemLogs.Count();
 
             ViewBag.TotalRevenue = _context.Orders
-                .Where(o => o.PaymentStatus == "Paid")
+                .Where(o => o.PaymentStatus == PaymentStatus.Paid)
                 .Select(o => (decimal?)o.TotalPrice)
                 .Sum() ?? 0;
 

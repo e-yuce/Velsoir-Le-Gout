@@ -102,7 +102,8 @@ namespace Project.Services
                                 right.Item().Text($"Order ID: #{order.OrderId}");
                                 right.Item().Text($"Receipt Date: {DateTime.UtcNow.ToIstanbul():dd.MM.yyyy HH:mm}");
                                 right.Item().Text($"Order Date: {order.CreatedAt.ToIstanbul():dd.MM.yyyy HH:mm}");
-                                right.Item().Text($"Order Status: {order.OrderStatus}");
+                                right.Item().Text($"Event: {order.EventAt.ToIstanbul():dd.MM.yyyy HH:mm}");
+                                right.Item().Text($"Order Status: {order.OrderStatus.Label()}");
                             });
                         });
 

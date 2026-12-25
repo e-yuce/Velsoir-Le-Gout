@@ -23,6 +23,15 @@ public partial class CatererProfile
 
     public bool IsApproved { get; set; }
 
+    public int MaxEventsPerDay { get; set; } = 2;
+
+    public int LeadTimeDays { get; set; } = 3;
+
+    /// <summary>Empty means the whole of Ankara.</summary>
+    public List<string> ServedDistricts { get; set; } = [];
+
+    public virtual ICollection<CatererBlockedDate> BlockedDates { get; set; } = new List<CatererBlockedDate>();
+
     public virtual ICollection<CatererNotification> CatererNotifications { get; set; } = new List<CatererNotification>();
 
     public virtual ICollection<MenuItem> MenuItems { get; set; } = new List<MenuItem>();

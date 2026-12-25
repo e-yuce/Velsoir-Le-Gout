@@ -49,14 +49,38 @@ public static class Browse
             ("quantity", guests),
             ($"optionQuantities[{world.Lamb.CustomizationOptionId}]", guests));
 
-    // The card fields are what the old form sent. A safe server ignores them.
-    public static Task<HttpResponseMessage> CheckoutAsync(this HttpClient client, decimal? expectedTotal = null) =>
-        client.PostAsync("/Payment/Checkout",
-            [
-                ("CardHolderName", "Test Person"),
-                ("CardNumber", "4242424242424242"),
-                ("ExpiryDate", "12/30"),
-                ("Cvv", "123"),
-                .. expectedTotal is { } total ? [("expectedTotal", (object)total)] : Array.Empty<(string, object)>()
-            ]);
+    /// <summary>A day far enough away for any caterer.</summary>
+    public static readonly DateOnly EventDay = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(30);
+
+    /// <param name="change">Fields to send with another value than the usual one.</param>
+    public static Task<HttpResponseMessage> CheckoutAsync(
+        this HttpClient client, decimal? expectedTotal = null, params (string Name, object Value)[] change)
+    {
+        var fields = new Dictionary<string, object>
+        {
+            // The card fields are what the old form sent. A safe server ignores them.
+            ["CardHolderName"] = "Test Person",
+            ["CardNumber"] = "4242424242424242",
+            ["ExpiryDate"] = "12/30",
+            ["Cvv"] = "123",
+            ["Event.Date"] = EventDay.ToString("yyyy-MM-dd"),
+            ["Event.Time"] = "18:30",
+            ["Event.District"] = "Çankaya",
+            ["Event.Address"] = "Test Street 1",
+            ["Event.ContactName"] = "Deniz Yilmaz",
+            ["Event.ContactPhone"] = "0500 000 00 00"
+        };
+
+        if (expectedTotal is { } total)
+        {
+            fields["expectedTotal"] = total;
+        }
+
+        foreach (var (name, value) in change)
+        {
+            fields[name] = value;
+        }
+
+        return client.PostAsync("/Payment/Checkout", fields.Select(f => (f.Key, f.Value)).ToArray());
+    }
 }

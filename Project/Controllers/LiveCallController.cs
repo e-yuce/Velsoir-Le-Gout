@@ -62,7 +62,7 @@ namespace Project.Controllers
                 );
 
                 TempData["ErrorMessage"] =
-                    "You can only join live calls for completed and paid orders that belong to your account.";
+                    "You can only join live calls for your own paid orders.";
 
                 return Forbid();
             }
@@ -87,8 +87,8 @@ namespace Project.Controllers
                 UserRole = currentRole,
                 CustomerName = order.User?.FullName ?? "Customer",
                 CatererNames = order.CatererProfile.BrandName,
-                OrderStatus = order.OrderStatus,
-                PaymentStatus = order.PaymentStatus
+                OrderStatus = order.OrderStatus.Label(),
+                PaymentStatus = order.PaymentStatus.ToString()
             };
 
             await _logService.LogAsync(

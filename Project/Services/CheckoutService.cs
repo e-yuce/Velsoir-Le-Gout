@@ -10,10 +10,12 @@ namespace Project.Services
         EmptyCart,
         NotOrderable,
         TotalChanged,
-        AlreadyPlaced
+        AlreadyPlaced,
+        NotAvailable
     }
 
-    public record CheckoutResult(CheckoutOutcome Outcome, List<Order> Orders);
+    /// <param name="Problem">What to tell the customer when a caterer cannot take the event.</param>
+    public record CheckoutResult(CheckoutOutcome Outcome, List<Order> Orders, string? Problem = null);
 
     public class CheckoutService
     {
@@ -29,7 +31,8 @@ namespace Project.Services
         }
 
         /// <summary>Turns the cart into one order per caterer. Saves everything or nothing.</summary>
-        public async Task<CheckoutResult> PlaceOrdersAsync(int userId, decimal? expectedTotal)
+        /// <param name="details">Must already be validated.</param>
+        public async Task<CheckoutResult> PlaceOrdersAsync(int userId, EventDetailsViewModel details, decimal? expectedTotal)
         {
             await using var transaction = await _context.Database.BeginTransactionAsync();
 
@@ -63,10 +66,19 @@ namespace Project.Services
                 return Refuse(CheckoutOutcome.AlreadyPlaced);
             }
 
+            // Always in the same order, so two carts with the same caterers cannot block each other.
+            foreach (int catererProfileId in cart.Items.Select(i => i.CatererProfileId).Distinct().Order())
+            {
+                if (await FindProblemAsync(catererProfileId, details) is { } problem)
+                {
+                    return new CheckoutResult(CheckoutOutcome.NotAvailable, [], problem);
+                }
+            }
+
             DateTime now = _clock.GetUtcNow().UtcDateTime;
             var orders = cart.Items
                 .GroupBy(i => i.CatererProfileId)
-                .Select(items => BuildOrder(userId, items.Key, items.ToList(), now))
+                .Select(items => BuildOrder(userId, items.Key, items.ToList(), details, now))
                 .ToList();
 
             _context.Orders.AddRange(orders);
@@ -90,16 +102,64 @@ namespace Project.Services
             return new CheckoutResult(CheckoutOutcome.Placed, orders);
         }
 
-        private static Order BuildOrder(int userId, int catererProfileId, List<CartItemViewModel> items, DateTime now) =>
+        private async Task<string?> FindProblemAsync(int catererProfileId, EventDetailsViewModel details)
+        {
+            DateOnly date = details.Date!.Value;
+
+            // The lock lasts until the transaction ends, so only one customer at a time can count and take a slot.
+            var caterer = await _context.CatererProfiles
+                .FromSql($"SELECT * FROM CatererProfiles WITH (UPDLOCK) WHERE CatererProfileId = {catererProfileId}")
+                .AsNoTracking()
+                .SingleAsync();
+
+            bool isBlocked = await _context.CatererBlockedDates
+                .AnyAsync(b => b.CatererProfileId == catererProfileId && b.Date == date);
+
+            DateTime dayStart = Istanbul.ToUtc(date, TimeOnly.MinValue);
+            DateTime dayEnd = Istanbul.ToUtc(date.AddDays(1), TimeOnly.MinValue);
+            int eventsThatDay = await _context.Orders.CountAsync(o =>
+                o.CatererProfileId == catererProfileId &&
+                o.EventAt >= dayStart && o.EventAt < dayEnd &&
+                !BookingRules.FreesTheDay.Contains(o.OrderStatus));
+
+            return BookingRules.Check(
+                caterer, date, details.Time!.Value, details.District!, isBlocked, eventsThatDay, _clock);
+        }
+
+        private static Order BuildOrder(
+            int userId, int catererProfileId, List<CartItemViewModel> items, EventDetailsViewModel details, DateTime now) =>
             new()
             {
                 UserId = userId,
                 CatererProfileId = catererProfileId,
                 TotalPrice = items.Sum(i => i.Subtotal),
-                OrderStatus = "Completed",
-                PaymentStatus = "Paid",
+                OrderStatus = OrderStatus.AwaitingCaterer,
+                PaymentStatus = PaymentStatus.Paid,
                 PaymentMethod = "Demo (no real payment)",
                 CreatedAt = now,
+                EventAt = Istanbul.ToUtc(details.Date!.Value, details.Time!.Value),
+                EventDistrict = details.District!,
+                EventAddress = details.Address!.Trim(),
+                ContactName = details.ContactName!.Trim(),
+                ContactPhone = details.ContactPhone!.Trim(),
+                EventNotes = details.Notes?.Trim(),
+                // The demo payment always succeeds at once, so both steps happen here.
+                StatusChanges =
+                [
+                    new OrderStatusChange
+                    {
+                        ToStatus = OrderStatus.AwaitingPayment,
+                        ChangedByUserId = userId,
+                        ChangedAt = now
+                    },
+                    new OrderStatusChange
+                    {
+                        FromStatus = OrderStatus.AwaitingPayment,
+                        ToStatus = OrderStatus.AwaitingCaterer,
+                        ChangedByUserId = userId,
+                        ChangedAt = now
+                    }
+                ],
                 OrderItems = items.Select(item => new OrderItem
                 {
                     MenuItemId = item.MenuItemId,

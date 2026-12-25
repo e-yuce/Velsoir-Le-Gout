@@ -92,7 +92,10 @@ namespace Project.Services
                             info.Item().Text($"Related Order ID: #{order.OrderId}");
                             info.Item().Text($"Generated Date: {DateTime.UtcNow.ToIstanbul():dd.MM.yyyy HH:mm}");
                             info.Item().Text($"Order Date: {order.CreatedAt.ToIstanbul():dd.MM.yyyy HH:mm}");
-                            info.Item().Text($"Order Status: {order.OrderStatus}");
+                            info.Item().Text($"Event: {order.EventAt.ToIstanbul():dd.MM.yyyy HH:mm}");
+                            info.Item().Text($"Event Address: {order.EventAddress}, {order.EventDistrict}");
+                            info.Item().Text($"Event Contact: {order.ContactName}, {order.ContactPhone}");
+                            info.Item().Text($"Order Status: {order.OrderStatus.Label()}");
                             info.Item().Text($"Payment Status: {order.PaymentStatus}");
                             info.Item().Text($"Total Agreement Amount: {totalAmount:0.00} TL").Bold();
                         });
@@ -145,7 +148,7 @@ namespace Project.Services
                             );
 
                             subject.Item().Text(
-                                "The Agreement is generated automatically from the completed order data. The ordered items, selected customization options, quantities, prices, customer information, caterer information, order time, payment status, and order status are inserted dynamically by the system."
+                                "The Agreement is generated automatically from the order data. The ordered items, selected customization options, quantities, prices, customer information, caterer information, order time, payment status, and order status are inserted dynamically by the system."
                             );
                         });
 

@@ -17,6 +17,8 @@ public partial class VelsoirLeGoutContext : DbContext
 
     public virtual DbSet<CartLine> CartLines { get; set; }
 
+    public virtual DbSet<CatererBlockedDate> CatererBlockedDates { get; set; }
+
     public virtual DbSet<CatererNotification> CatererNotifications { get; set; }
 
     public virtual DbSet<CatererProfile> CatererProfiles { get; set; }
@@ -32,6 +34,8 @@ public partial class VelsoirLeGoutContext : DbContext
     public virtual DbSet<OrderItem> OrderItems { get; set; }
 
     public virtual DbSet<OrderItemCustomization> OrderItemCustomizations { get; set; }
+
+    public virtual DbSet<OrderStatusChange> OrderStatusChanges { get; set; }
 
     public virtual DbSet<Rating> Ratings { get; set; }
 
@@ -56,6 +60,12 @@ public partial class VelsoirLeGoutContext : DbContext
             entity.HasIndex(e => e.UserId, "IX_CartLines_UserId");
             entity.HasOne<User>().WithMany().HasForeignKey(e => e.UserId).OnDelete(DeleteBehavior.Cascade);
             entity.HasOne<MenuItem>().WithMany().HasForeignKey(e => e.MenuItemId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<CatererBlockedDate>(entity =>
+        {
+            entity.HasKey(e => new { e.CatererProfileId, e.Date });
+            entity.HasOne<CatererProfile>().WithMany(p => p.BlockedDates).HasForeignKey(e => e.CatererProfileId);
         });
 
         modelBuilder.Entity<CatererNotification>(entity =>
@@ -91,6 +101,8 @@ public partial class VelsoirLeGoutContext : DbContext
         modelBuilder.Entity<CatererProfile>(entity =>
         {
             entity.HasKey(e => e.CatererProfileId);
+
+            entity.ToTable(t => t.HasCheckConstraint("CK_CatererProfiles_Booking", "[MaxEventsPerDay] >= 1 AND [LeadTimeDays] >= 0"));
 
             entity.HasIndex(e => e.UserId, "UQ_CatererProfiles_UserId").IsUnique();
 
@@ -181,12 +193,19 @@ public partial class VelsoirLeGoutContext : DbContext
                 .HasDefaultValueSql("(getutcdate())")
                 .HasColumnType("datetime");
             entity.Property(e => e.OrderStatus)
-                .HasMaxLength(50)
-                .HasDefaultValue("Pending");
+                .HasConversion<string>()
+                .HasMaxLength(50);
             entity.Property(e => e.PaymentMethod).HasMaxLength(50);
             entity.Property(e => e.PaymentStatus)
-                .HasMaxLength(50)
-                .HasDefaultValue("Unpaid");
+                .HasConversion<string>()
+                .HasMaxLength(50);
+            entity.HasIndex(e => new { e.CatererProfileId, e.EventAt }, "IX_Orders_CatererProfileId_EventAt");
+            entity.Property(e => e.EventAt).HasColumnType("datetime");
+            entity.Property(e => e.EventDistrict).HasMaxLength(50);
+            entity.Property(e => e.EventAddress).HasMaxLength(300);
+            entity.Property(e => e.ContactName).HasMaxLength(150);
+            entity.Property(e => e.ContactPhone).HasMaxLength(30);
+            entity.Property(e => e.EventNotes).HasMaxLength(1000);
             entity.HasOne(d => d.CatererProfile).WithMany(p => p.Orders)
                 .HasForeignKey(d => d.CatererProfileId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
@@ -237,6 +256,22 @@ public partial class VelsoirLeGoutContext : DbContext
                 .HasForeignKey(d => d.OrderItemId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_OrderItemCustomizations_OrderItems");
+        });
+
+        modelBuilder.Entity<OrderStatusChange>(entity =>
+        {
+            entity.Property(e => e.FromStatus).HasConversion<string>().HasMaxLength(50);
+            entity.Property(e => e.ToStatus).HasConversion<string>().HasMaxLength(50);
+            entity.Property(e => e.ChangedAt).HasColumnType("datetime");
+            entity.Property(e => e.Reason).HasMaxLength(500);
+
+            entity.HasOne(d => d.Order).WithMany(p => p.StatusChanges)
+                .HasForeignKey(d => d.OrderId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(d => d.ChangedByUser).WithMany()
+                .HasForeignKey(d => d.ChangedByUserId)
+                .OnDelete(DeleteBehavior.Restrict);
         });
 
         modelBuilder.Entity<Rating>(entity =>

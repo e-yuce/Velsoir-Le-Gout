@@ -8,13 +8,63 @@
     <div class="row">
         <div class="col-md-7">
             <div style="background:white;padding:30px;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,0.08);">
-                <h2>Confirm your order</h2>
+                <h2>Your event</h2>
                 <p>This is a demo: no payment is taken and no card details are asked for.</p>
 
-                <div asp-validation-summary="All" class="text-danger"></div>
-
                 <form asp-action="Checkout" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+
                     <input type="hidden" name="expectedTotal" value="@Model.Cart.TotalPrice.ToString(System.Globalization.CultureInfo.InvariantCulture)" />
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Event.Date" class="form-label"></label>
+                            <input asp-for="Event.Date" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" required
+                                   min="@Model.EarliestDate.ToString("yyyy-MM-dd")" max="@Model.LatestDate.ToString("yyyy-MM-dd")" />
+                            <div class="form-text">Earliest possible date: @Model.EarliestDate.ToString("dd.MM.yyyy")</div>
+                            <span asp-validation-for="Event.Date" class="text-danger"></span>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Event.Time" class="form-label">Start time</label>
+                            <input asp-for="Event.Time" type="time" asp-format="{0:HH:mm}" class="form-control" required />
+                            <span asp-validation-for="Event.Time" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Event.District" class="form-label">District in Ankara</label>
+                        <select asp-for="Event.District" asp-items="@(new SelectList(Districts.Ankara))" class="form-select" required>
+                            <option value="">Choose a district</option>
+                        </select>
+                        <span asp-validation-for="Event.District" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Event.Address" class="form-label"></label>
+                        <input asp-for="Event.Address" class="form-control" autocomplete="street-address" required />
+                        <span asp-validation-for="Event.Address" class="text-danger"></span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Event.ContactName" class="form-label"></label>
+                            <input asp-for="Event.ContactName" class="form-control" autocomplete="name" required />
+                            <span asp-validation-for="Event.ContactName" class="text-danger"></span>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Event.ContactPhone" class="form-label"></label>
+                            <input asp-for="Event.ContactPhone" type="tel" class="form-control" autocomplete="tel" required />
+                            <span asp-validation-for="Event.ContactPhone" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Event.Notes" class="form-label">Notes for the caterer (optional)</label>
+                        <textarea asp-for="Event.Notes" class="form-control" rows="3"></textarea>
+                        <span asp-validation-for="Event.Notes" class="text-danger"></span>
+                    </div>
 
                     <button type="submit" class="btn btn-success">
                         Place Order

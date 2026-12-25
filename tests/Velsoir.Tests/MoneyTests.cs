@@ -18,7 +18,7 @@ public class MoneyTests : AppTest
         await customer.AddAlphaAsync(World);
 
         string page = await customer.GetStringAsync("/Payment/Checkout");
-        await customer.PostAsync("/Payment/Checkout");
+        await customer.CheckoutAsync();
 
         Assert.DoesNotContain("CardNumber", page);
         Assert.DoesNotContain("Cvv", page);

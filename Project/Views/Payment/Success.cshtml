@@ -15,8 +15,10 @@
             <h4 style="color:#1f2f46;">@order.CatererProfile.BrandName</h4>
             <p>Order ID: <strong>#@order.OrderId</strong></p>
             <p>Total: <strong>@order.TotalPrice.ToString("0.00") TL</strong></p>
-            <p>Status: <strong>@order.OrderStatus</strong></p>
+            <p>Status: <strong>@order.OrderStatus.Label()</strong></p>
             <p>Date: <strong>@order.CreatedAt.ToIstanbul().ToString("dd.MM.yyyy HH:mm")</strong></p>
+
+            <partial name="_EventDetails" model="order" />
 
             <a asp-controller="Documents"
                asp-action="Receipt"

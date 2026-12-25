@@ -1,0 +1,13 @@
+@model Project.Models.Order
+
+<p style="margin-bottom:5px;">
+    Event: <strong>@Model.EventAt.ToIstanbul().ToString("dd.MM.yyyy HH:mm")</strong>
+    | @Model.EventAddress, @Model.EventDistrict
+</p>
+
+<p style="margin-bottom:5px;">Contact: @Model.ContactName, @Model.ContactPhone</p>
+
+@if (!string.IsNullOrWhiteSpace(Model.EventNotes))
+{
+    <p style="margin-bottom:5px;">Notes: @Model.EventNotes</p>
+}

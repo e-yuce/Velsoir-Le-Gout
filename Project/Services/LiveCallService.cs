@@ -9,13 +9,13 @@ namespace Project.Services
             return $"velsoir-order-{order.OrderId}-{order.RoomToken}";
         }
 
+        /// <summary>Calls are for planning the event, so they open once the order is paid and stay open unless it is called off.</summary>
+        public static bool IsOpen(Order order) =>
+            order.PaymentStatus == PaymentStatus.Paid && !BookingRules.FreesTheDay.Contains(order.OrderStatus);
+
         public bool CanAccessLiveCall(Order order, int currentUserId, string currentRole)
         {
-            bool orderIsCompletedAndPaid =
-                string.Equals(order.OrderStatus, "Completed", StringComparison.OrdinalIgnoreCase) &&
-                string.Equals(order.PaymentStatus, "Paid", StringComparison.OrdinalIgnoreCase);
-
-            if (!orderIsCompletedAndPaid)
+            if (!IsOpen(order))
             {
                 return false;
             }

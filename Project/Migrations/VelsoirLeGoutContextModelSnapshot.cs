@@ -52,6 +52,19 @@ namespace Project.Migrations
                     b.ToTable("CartLines");
                 });
 
+            modelBuilder.Entity("Project.Models.CatererBlockedDate", b =>
+                {
+                    b.Property<int>("CatererProfileId")
+                        .HasColumnType("int");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date");
+
+                    b.HasKey("CatererProfileId", "Date");
+
+                    b.ToTable("CatererBlockedDates");
+                });
+
             modelBuilder.Entity("Project.Models.CatererNotification", b =>
                 {
                     b.Property<int>("CatererNotificationId")
@@ -137,12 +150,22 @@ namespace Project.Migrations
                     b.Property<decimal?>("Latitude")
                         .HasColumnType("decimal(9, 6)");
 
+                    b.Property<int>("LeadTimeDays")
+                        .HasColumnType("int");
+
                     b.Property<decimal?>("Longitude")
                         .HasColumnType("decimal(9, 6)");
+
+                    b.Property<int>("MaxEventsPerDay")
+                        .HasColumnType("int");
 
                     b.Property<string>("ProfileImagePath")
                         .HasMaxLength(300)
                         .HasColumnType("nvarchar(300)");
+
+                    b.PrimitiveCollection<string>("ServedDistricts")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("UserId")
                         .HasColumnType("int");
@@ -152,7 +175,10 @@ namespace Project.Migrations
                     b.HasIndex(new[] { "UserId" }, "UQ_CatererProfiles_UserId")
                         .IsUnique();
 
-                    b.ToTable("CatererProfiles");
+                    b.ToTable("CatererProfiles", t =>
+                        {
+                            t.HasCheckConstraint("CK_CatererProfiles_Booking", "[MaxEventsPerDay] >= 1 AND [LeadTimeDays] >= 0");
+                        });
                 });
 
             modelBuilder.Entity("Project.Models.CustomizationGroup", b =>
@@ -314,17 +340,42 @@ namespace Project.Migrations
                     b.Property<int>("CatererProfileId")
                         .HasColumnType("int");
 
+                    b.Property<string>("ContactName")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("ContactPhone")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
                     b.Property<DateTime>("CreatedAt")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetime")
                         .HasDefaultValueSql("(getutcdate())");
 
+                    b.Property<string>("EventAddress")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<DateTime>("EventAt")
+                        .HasColumnType("datetime");
+
+                    b.Property<string>("EventDistrict")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("EventNotes")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
                     b.Property<string>("OrderStatus")
                         .IsRequired()
-                        .ValueGeneratedOnAdd()
                         .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)")
-                        .HasDefaultValue("Pending");
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<string>("PaymentMethod")
                         .HasMaxLength(50)
@@ -332,10 +383,8 @@ namespace Project.Migrations
 
                     b.Property<string>("PaymentStatus")
                         .IsRequired()
-                        .ValueGeneratedOnAdd()
                         .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)")
-                        .HasDefaultValue("Unpaid");
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<string>("RoomToken")
                         .IsRequired()
@@ -350,9 +399,9 @@ namespace Project.Migrations
 
                     b.HasKey("OrderId");
 
-                    b.HasIndex("CatererProfileId");
-
                     b.HasIndex("UserId");
+
+                    b.HasIndex(new[] { "CatererProfileId", "EventAt" }, "IX_Orders_CatererProfileId_EventAt");
 
                     b.ToTable("Orders", t =>
                         {
@@ -435,6 +484,45 @@ namespace Project.Migrations
                     b.HasIndex("OrderItemId");
 
                     b.ToTable("OrderItemCustomizations");
+                });
+
+            modelBuilder.Entity("Project.Models.OrderStatusChange", b =>
+                {
+                    b.Property<int>("OrderStatusChangeId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("OrderStatusChangeId"));
+
+                    b.Property<DateTime>("ChangedAt")
+                        .HasColumnType("datetime");
+
+                    b.Property<int>("ChangedByUserId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("FromStatus")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<int>("OrderId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("ToStatus")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("OrderStatusChangeId");
+
+                    b.HasIndex("ChangedByUserId");
+
+                    b.HasIndex("OrderId");
+
+                    b.ToTable("OrderStatusChanges");
                 });
 
             modelBuilder.Entity("Project.Models.Rating", b =>
@@ -636,6 +724,15 @@ namespace Project.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Project.Models.CatererBlockedDate", b =>
+                {
+                    b.HasOne("Project.Models.CatererProfile", null)
+                        .WithMany("BlockedDates")
+                        .HasForeignKey("CatererProfileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Project.Models.CatererNotification", b =>
                 {
                     b.HasOne("Project.Models.CatererProfile", "CatererProfile")
@@ -761,6 +858,25 @@ namespace Project.Migrations
                     b.Navigation("OrderItem");
                 });
 
+            modelBuilder.Entity("Project.Models.OrderStatusChange", b =>
+                {
+                    b.HasOne("Project.Models.User", "ChangedByUser")
+                        .WithMany()
+                        .HasForeignKey("ChangedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Project.Models.Order", "Order")
+                        .WithMany("StatusChanges")
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("ChangedByUser");
+
+                    b.Navigation("Order");
+                });
+
             modelBuilder.Entity("Project.Models.Rating", b =>
                 {
                     b.HasOne("Project.Models.CatererProfile", "CatererProfile")
@@ -827,6 +943,8 @@ namespace Project.Migrations
 
             modelBuilder.Entity("Project.Models.CatererProfile", b =>
                 {
+                    b.Navigation("BlockedDates");
+
                     b.Navigation("CatererNotifications");
 
                     b.Navigation("MenuItems");
@@ -862,6 +980,8 @@ namespace Project.Migrations
                     b.Navigation("OrderItems");
 
                     b.Navigation("Ratings");
+
+                    b.Navigation("StatusChanges");
                 });
 
             modelBuilder.Entity("Project.Models.OrderItem", b =>

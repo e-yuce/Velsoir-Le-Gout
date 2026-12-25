@@ -19,8 +19,8 @@ namespace Project.Controllers
 
         public IActionResult MyOrders(
             string? searchTerm,
-            string orderStatusFilter = "All",
-            string paymentStatusFilter = "All",
+            OrderStatus? orderStatusFilter = null,
+            PaymentStatus? paymentStatusFilter = null,
             int page = 1)
         {
             var userIdValue = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
@@ -51,30 +51,14 @@ namespace Project.Controllers
                     o.OrderItems.Any(i => i.MenuItemName.Contains(trimmedSearch)));
             }
 
-            if (orderStatusFilter == "Completed")
+            if (orderStatusFilter != null)
             {
-                query = query.Where(o => o.OrderStatus == "Completed");
-            }
-            else if (orderStatusFilter == "Pending")
-            {
-                query = query.Where(o => o.OrderStatus == "Pending");
-            }
-            else if (orderStatusFilter == "Cancelled")
-            {
-                query = query.Where(o => o.OrderStatus == "Cancelled");
+                query = query.Where(o => o.OrderStatus == orderStatusFilter);
             }
 
-            if (paymentStatusFilter == "Paid")
+            if (paymentStatusFilter != null)
             {
-                query = query.Where(o => o.PaymentStatus == "Paid");
-            }
-            else if (paymentStatusFilter == "Unpaid")
-            {
-                query = query.Where(o => o.PaymentStatus == "Unpaid");
-            }
-            else if (paymentStatusFilter == "Failed")
-            {
-                query = query.Where(o => o.PaymentStatus == "Failed");
+                query = query.Where(o => o.PaymentStatus == paymentStatusFilter);
             }
 
             int totalItems = query.Count();

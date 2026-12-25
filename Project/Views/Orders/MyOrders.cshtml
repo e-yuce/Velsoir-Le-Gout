@@ -28,81 +28,21 @@
         </div>
 
         <div class="col-md-3 mb-2">
-            <select name="orderStatusFilter" class="form-select">
-                @if (Model.OrderStatusFilter == "All")
+            <select name="orderStatusFilter" class="form-select" aria-label="Order status">
+                <option value="">All Order Statuses</option>
+                @foreach (var status in Enum.GetValues<OrderStatus>())
                 {
-                    <option value="All" selected>All Order Statuses</option>
-                }
-                else
-                {
-                    <option value="All">All Order Statuses</option>
-                }
-
-                @if (Model.OrderStatusFilter == "Completed")
-                {
-                    <option value="Completed" selected>Completed</option>
-                }
-                else
-                {
-                    <option value="Completed">Completed</option>
-                }
-
-                @if (Model.OrderStatusFilter == "Pending")
-                {
-                    <option value="Pending" selected>Pending</option>
-                }
-                else
-                {
-                    <option value="Pending">Pending</option>
-                }
-
-                @if (Model.OrderStatusFilter == "Cancelled")
-                {
-                    <option value="Cancelled" selected>Cancelled</option>
-                }
-                else
-                {
-                    <option value="Cancelled">Cancelled</option>
+                    <option value="@status" selected="@(Model.OrderStatusFilter == status)">@status.Label()</option>
                 }
             </select>
         </div>
 
         <div class="col-md-3 mb-2">
-            <select name="paymentStatusFilter" class="form-select">
-                @if (Model.PaymentStatusFilter == "All")
+            <select name="paymentStatusFilter" class="form-select" aria-label="Payment status">
+                <option value="">All Payment Statuses</option>
+                @foreach (var status in Enum.GetValues<PaymentStatus>())
                 {
-                    <option value="All" selected>All Payment Statuses</option>
-                }
-                else
-                {
-                    <option value="All">All Payment Statuses</option>
-                }
-
-                @if (Model.PaymentStatusFilter == "Paid")
-                {
-                    <option value="Paid" selected>Paid</option>
-                }
-                else
-                {
-                    <option value="Paid">Paid</option>
-                }
-
-                @if (Model.PaymentStatusFilter == "Unpaid")
-                {
-                    <option value="Unpaid" selected>Unpaid</option>
-                }
-                else
-                {
-                    <option value="Unpaid">Unpaid</option>
-                }
-
-                @if (Model.PaymentStatusFilter == "Failed")
-                {
-                    <option value="Failed" selected>Failed</option>
-                }
-                else
-                {
-                    <option value="Failed">Failed</option>
+                    <option value="@status" selected="@(Model.PaymentStatusFilter == status)">@status</option>
                 }
             </select>
         </div>
@@ -133,13 +73,15 @@
 
                         <p>
                             Date: @order.CreatedAt.ToIstanbul().ToString("dd.MM.yyyy HH:mm") |
-                            Status: <strong>@order.OrderStatus</strong> |
+                            Status: <strong>@order.OrderStatus.Label()</strong> |
                             Payment: <strong>@order.PaymentStatus</strong>
                         </p>
+
+                        <partial name="_EventDetails" model="order" />
                     </div>
 
                     <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                        @if (order.OrderStatus == "Completed" && order.PaymentStatus == "Paid")
+                        @if (LiveCallService.IsOpen(order))
                         {
                             <a asp-controller="LiveCall"
                                asp-action="Room"
@@ -209,7 +151,7 @@
                                 <td>@item.Subtotal.ToString("0.00") TL</td>
 
                                 <td>
-                                    @if (order.OrderStatus == "Completed")
+                                    @if (order.OrderStatus == OrderStatus.Completed)
                                     {
                                         if (alreadyRated)
                                         {
