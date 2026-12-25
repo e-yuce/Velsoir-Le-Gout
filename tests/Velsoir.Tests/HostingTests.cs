@@ -55,6 +55,15 @@ public class HostingTests : AppTest
             Assert.Single(response.Headers.GetValues("Strict-Transport-Security")));
     }
 
+    [Fact]
+    public async Task The_error_page_loads_without_developer_advice()
+    {
+        var response = await App.Browser().GetAsync("/Home/Error");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.DoesNotContain("ASPNETCORE_ENVIRONMENT", await response.Content.ReadAsStringAsync());
+    }
+
     private static async Task<string> PolicyAsync(HttpClient client)
     {
         var response = await client.GetAsync("/");

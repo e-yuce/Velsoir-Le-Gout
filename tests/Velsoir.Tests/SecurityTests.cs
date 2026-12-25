@@ -260,6 +260,7 @@ public class TwoFactorTests : AppTest
         await customer.PostAsync("/Account/Login",
             ("Email", World.Customer.Email), ("Password", World.Password));
         string code = Regex.Match(Assert.Single(App.Email.Sent).Body, @"\d{6}").Value;
+        Assert.Equal(HttpStatusCode.OK, (await customer.GetAsync("/Account/VerifyTwoFactor")).StatusCode);
 
         App.Clock.Offset = TimeSpan.FromMinutes(minutes);
         var response = await customer.PostAsync("/Account/VerifyTwoFactor", ("Code", code));
