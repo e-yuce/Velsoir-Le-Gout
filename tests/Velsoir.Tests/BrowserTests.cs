@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Playwright;
 using Project.Models;
 using static Microsoft.Playwright.Assertions;
@@ -238,12 +239,45 @@ public class BrowserTests : AppTest
     private static async Task CheckScreenAsync(IPage page, string name)
     {
         var output = Environment.GetEnvironmentVariable("VELSOIR_SCREENSHOTS");
+        var axePath = Environment.GetEnvironmentVariable("VELSOIR_AXE_JS");
+        string? axeScript = !string.IsNullOrWhiteSpace(axePath) && File.Exists(axePath)
+            ? await File.ReadAllTextAsync(axePath)
+            : null;
+
         foreach (var width in new[] { 375, 768, 1440 })
         {
             await page.SetViewportSizeAsync(width, width == 375 ? 812 : width == 768 ? 1024 : 900);
             await FitsAsync(page);
+
+            int brokenImages = await page.EvaluateAsync<int>(
+                "async () => { await Promise.all([...document.images].map(i => { i.loading = 'eager'; return i.decode().catch(() => {}); })); return [...document.images].filter(i => !i.naturalWidth).length; }");
+            Assert.Equal(0, brokenImages);
+
+            if (axeScript != null)
+            {
+                bool hasAxe = await page.EvaluateAsync<bool>("() => Boolean(window.axe)");
+                if (!hasAxe)
+                {
+                    await page.AddScriptTagAsync(new() { Content = axeScript });
+                }
+
+                string[] violations = await page.EvaluateAsync<string[]>(
+                    @"async () => {
+                        const res = await axe.run({
+                            runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] },
+                            resultTypes: ['violations']
+                        });
+                        return res.violations.map(v => `${v.id} (${v.nodes.length}): ${v.nodes[0]?.target?.join(' ')} - ${v.nodes[0]?.failureSummary}`);
+                    }");
+
+                Assert.True(violations.Length == 0, $"{name} @ {width}px had axe violations:\n{string.Join('\n', violations)}");
+            }
+
             if (!string.IsNullOrWhiteSpace(output))
+            {
+                Directory.CreateDirectory(output);
                 await page.ScreenshotAsync(new() { Path = Path.Combine(output, $"{name}-{width}.png"), FullPage = true });
+            }
         }
     }
 
@@ -266,13 +300,108 @@ public class BrowserTests : AppTest
         await page.GetByLabel("Password").FillAsync(World.Password);
         await ClickAsync(page, "Continue");
         await Expect(page).Not.ToHaveURLAsync(new Regex("/Account/Login"));
-        foreach (var path in new[] { "/Menu", $"/Menu/Details/{World.Alpha.MenuItemId}", "/Orders/MyOrders" })
+        foreach (var path in new[] { "/Menu", "/Planner", $"/Menu/Details/{World.Alpha.MenuItemId}", "/Orders/MyOrders" })
         {
             await page.GotoAsync(path);
             await Expect(page).ToHaveURLAsync(App.Address + path);
             await Expect(page.Locator("html")).ToHaveAttributeAsync("lang", "en");
             await FitsAsync(page);
         }
+    }
+
+    [Fact]
+    public async Task Event_planner_guides_missing_details_and_hands_off_safely_in_chrome()
+    {
+        // 1. Anonymous visitor in Turkish default -> switch to English -> submit free-text prompt.
+        var guest = await OpenAsync(english: false);
+        await guest.GotoAsync("/Planner");
+        await Expect(guest.Locator("html")).ToHaveAttributeAsync("lang", "tr");
+        await CheckScreenAsync(guest, "planner-landing");
+
+        await ClickAsync(guest, "EN · English");
+        await Expect(guest.Locator("html")).ToHaveAttributeAsync("lang", "en");
+
+        await guest.Locator("#planner-prompt").FillAsync("80 people, garden wedding, June, 15 vegetarians, 60,000 TL");
+        await guest.GetByRole(AriaRole.Button, new() { Name = "Plan packages" }).ClickAsync();
+
+        await Expect(guest.Locator(".planner-brief")).ToBeVisibleAsync();
+        await Expect(guest.Locator(".planner-followup")).ToBeVisibleAsync();
+        await Expect(guest.Locator("#missing-date")).ToBeVisibleAsync();
+        await Expect(guest.Locator("#missing-district")).ToBeVisibleAsync();
+        await Expect(guest.Locator("#missing-guests")).ToHaveCountAsync(0);
+        await Expect(guest.Locator("#missing-budget")).ToHaveCountAsync(0);
+        await CheckScreenAsync(guest, "planner-results");
+
+        // 2. Complete ONLY the missing details (exact date + Ankara district) and re-plan.
+        await guest.Locator("#missing-date").FillAsync(Browse.EventDay.ToString("yyyy-MM-dd"));
+        await guest.Locator("#missing-district").SelectOptionAsync("Çankaya");
+        await guest.GetByRole(AriaRole.Button, new() { Name = "Update plan" }).ClickAsync();
+
+        await Expect(guest.Locator(".planner-followup")).ToHaveCountAsync(0);
+        await Expect(guest.Locator(".planner-card").First).ToBeVisibleAsync();
+        await Expect(guest.Locator(".planner-card-footer a[href*='/Account/Login?menu=']").First).ToBeVisibleAsync();
+
+        // 3. Signed-in Customer hands off directly from /Planner to /Menu/Details/{id}.
+        var customer = await SignInAsync(World.Customer);
+        await customer.GotoAsync("/Planner");
+        await customer.Locator("#planner-prompt").FillAsync("20 guests, Çankaya, 3000 TL");
+        await customer.GetByRole(AriaRole.Button, new() { Name = "Plan packages" }).ClickAsync();
+
+        var customize = customer.Locator($".planner-card-footer a[href='/Menu/Details/{World.Alpha.MenuItemId}']");
+        await Expect(customize).ToBeVisibleAsync();
+        await customize.ClickAsync();
+        await Expect(customer).ToHaveURLAsync($"{App.Address}/Menu/Details/{World.Alpha.MenuItemId}");
+    }
+
+    [Fact]
+    public async Task Event_planner_sample_catalog_fits_and_has_zero_errors_in_chrome()
+    {
+        await using var sampleApp = new App(realPort: true);
+        using (var scope = sampleApp.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<VelsoirLeGoutContext>();
+            App.EnsureThrowaway(db);
+            await db.Database.EnsureCreatedAsync();
+            await Project.Data.SampleData.AddAsync(db);
+        }
+
+        var errors = new List<string>();
+        var context = await _chrome.NewContextAsync(new() { BaseURL = sampleApp.Address, IgnoreHTTPSErrors = true });
+        var page = await context.NewPageAsync();
+        page.PageError += (_, msg) => errors.Add(msg);
+        page.Console += (_, msg) => { if (msg.Type == "error") errors.Add(msg.Text); };
+
+        // 1. Turkish Home page with new Planner CTA & nav link.
+        await page.GotoAsync("/");
+        await Expect(page.Locator("a[href='/Planner']").First).ToBeVisibleAsync();
+        await CheckScreenAsync(page, "home-p5");
+
+        // 2. Turkish Planner landing & 80-guest garden wedding prompt.
+        await page.GotoAsync("/Planner");
+        await CheckScreenAsync(page, "planner-tr-landing");
+
+        await page.Locator("#planner-prompt").FillAsync("80 kişi, bahçe düğünü, Haziran, 15 vejetaryen, 60.000 TL");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Paketleri planla" }).ClickAsync();
+        await Expect(page.Locator(".planner-card").First).ToBeVisibleAsync();
+        await CheckScreenAsync(page, "planner-tr-garden");
+
+        // 3. Turkish corporate lunch with a future date showing Available + Within budget + unconfirmed allergens on Luna Banquet House.
+        string futureDateTr = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(21)).ToString("dd.MM.yyyy");
+        await page.Locator("#planner-prompt").FillAsync($"30 kişilik kurumsal öğle yemeği, Çankaya, {futureDateTr}, 45.000 TL");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Paketleri planla" }).ClickAsync();
+        await Expect(page.GetByText("6 seçenekte alerjen bilgisi firma tarafından henüz onaylanmadı")).ToBeVisibleAsync();
+        await Expect(page.Locator(".planner-pill-ok", new() { HasText = "Müsait" }).First).ToBeVisibleAsync();
+        await CheckScreenAsync(page, "planner-tr-unconfirmed");
+
+        // 4. English Planner results for portfolio screenshot & EN audit.
+        await context.AddCookiesAsync([new Cookie { Name = "Velsoir.Language", Value = "en", Url = sampleApp.Address }]);
+        await page.GotoAsync("/Planner");
+        await page.Locator("#planner-prompt").FillAsync("80 people, garden wedding, June, 15 vegetarians, 60,000 TL");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Plan packages" }).ClickAsync();
+        await Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Opal Garden Vegetarian Package" })).ToBeVisibleAsync();
+        await CheckScreenAsync(page, "planner-en-garden");
+
+        Assert.Empty(errors);
     }
 
     private static async Task FitsAsync(IPage page)

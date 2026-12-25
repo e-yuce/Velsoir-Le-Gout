@@ -1,0 +1,648 @@
+@model Project.ViewModels.EventPlannerViewModel
+@using System.Globalization
+@using Project.Services.Planner
+@{
+    ViewData["Title"] = Ui.T("Etkinlik planlayıcı", "Event planner");
+    bool en = Ui.English;
+    bool customer = User.IsInRole("User");
+    bool signedIn = User.Identity?.IsAuthenticated == true;
+    var culture = CultureInfo.GetCultureInfo(en ? "en-GB" : "tr-TR");
+    var result = Model.Result;
+    var brief = result?.Brief;
+
+    string FormatEventKind(EventKind? kind) => kind switch
+    {
+        EventKind.GardenWedding => Ui.T("Bahçe düğünü", "Garden wedding"),
+        EventKind.Wedding => Ui.T("Düğün", "Wedding"),
+        EventKind.Garden => Ui.T("Bahçe daveti", "Garden event"),
+        EventKind.Corporate => Ui.T("Kurumsal etkinlik", "Corporate event"),
+        EventKind.Cocktail => Ui.T("Kokteyl daveti", "Cocktail reception"),
+        EventKind.Gala => Ui.T("Gala", "Gala"),
+        EventKind.Family => Ui.T("Aile kutlaması", "Family celebration"),
+        EventKind.Brunch => Ui.T("Brunch", "Brunch"),
+        EventKind.Seafood => Ui.T("Deniz ürünleri daveti", "Seafood reception"),
+        EventKind.Ottoman => Ui.T("Osmanlı ziyafeti", "Ottoman celebration"),
+        EventKind.Dinner => Ui.T("Akşam yemeği", "Dinner"),
+        EventKind.Other => Ui.T("Özel davet", "Private event"),
+        _ => Ui.T("Belirtilmedi", "Not specified")
+    };
+
+    string FormatServiceStyle(ServiceStylePreference style) => style switch
+    {
+        ServiceStylePreference.Buffet => Ui.T("Açık büfe", "Buffet"),
+        ServiceStylePreference.Plated => Ui.T("Masaya servis", "Plated service"),
+        ServiceStylePreference.Cocktail => Ui.T("Kokteyl / ayakta servis", "Cocktail / standing"),
+        ServiceStylePreference.DropOff => Ui.T("Ofise teslimat", "Drop-off delivery"),
+        _ => Ui.T("Fark etmez", "Any")
+    };
+
+    string AllergenName(Allergen a) => en ? a.Label() : EventRecommendationEngine.TurkishAllergenLabel(a);
+
+    string DescribeOptionAllergens(IReadOnlyList<Allergen>? list)
+    {
+        if (list == null) return Ui.T("Firma henüz onaylamadı", "Not confirmed by caterer yet");
+        if (list.Count == 0) return Ui.T("14 ana alerjen içermez (onaylı)", "None of the 14 allergens (confirmed)");
+        return Ui.T("İçerir (onaylı): ", "Contains (confirmed): ") + string.Join(", ", list.Select(AllergenName));
+    }
+
+    string ModeBadgeText(PlannerMode mode, bool aiConfigured) => mode switch
+    {
+        PlannerMode.Ai => Ui.T("Yapay zeka destekli planlayıcı · Veritabanı doğrulamalı", "AI-assisted planner · Database-verified"),
+        PlannerMode.FallbackRateLimited => Ui.T("Yerel kural tabanlı yedek · Saatlik yapay zeka sınırına ulaşıldı", "Local rule-based fallback · Hourly AI limit reached"),
+        PlannerMode.FallbackBudgetExceeded => Ui.T("Yerel kural tabanlı yedek · Aylık yapay zeka bütçe sınırı doldu", "Local rule-based fallback · Monthly AI budget cap reached"),
+        PlannerMode.FallbackTimeout => Ui.T("Yerel kural tabanlı yedek · Yapay zeka zaman aşımına uğradı", "Local rule-based fallback · AI request timed out"),
+        PlannerMode.FallbackError => Ui.T("Yerel kural tabanlı yedek · Yapay zeka şu an yanıt vermedi", "Local rule-based fallback · AI unavailable right now"),
+        PlannerMode.FallbackRefused => Ui.T("Yerel kural tabanlı yedek · Güvenli ayrıştırma kullanıldı", "Local rule-based fallback · Safe parser used"),
+        _ => aiConfigured
+            ? Ui.T("Yapay zeka destekli planlayıcı · Veritabanı doğrulamalı", "AI-assisted planner · Database-verified")
+            : Ui.T("Kural tabanlı planlayıcı · API anahtarı olmadan çalışır", "Rule-based planner · Works without an API key")
+    };
+
+    var missingKinds = brief?.MissingDetails.Select(m => m.Kind).ToHashSet() ?? [];
+    var sampleFutureDate = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(30));
+    string sampleFutureTr = sampleFutureDate.ToString("d MMMM yyyy", CultureInfo.GetCultureInfo("tr-TR"));
+    string sampleFutureEn = sampleFutureDate.ToString("MMMM d yyyy", CultureInfo.GetCultureInfo("en-GB"));
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/planner.css" asp-append-version="true" />
+}
+
+<div class="planner-page">
+    <header class="planner-hero">
+        <div class="planner-hero-top">
+            <p class="planner-eyebrow">@Ui.T("Ankara · Etkinlik Planlayıcı", "Ankara · Event Planner")</p>
+            <span class="planner-pill @(result?.Mode == PlannerMode.Ai || (!Model.HasSubmitted && Model.IsAiConfigured) ? "planner-pill-accent" : "planner-pill-neutral")">
+                @ModeBadgeText(result?.Mode ?? PlannerMode.FallbackDisabled, Model.IsAiConfigured)
+            </span>
+        </div>
+        <h1>@Ui.T("Davetinizi anlatın,", "Describe your event,") <em>@Ui.T("gerçek paketlerle planlayalım.", "grounded in real packages.")</em></h1>
+        <p class="planner-lead">
+            @Ui.T(
+                "Kişi sayısı, tarih, Ankara ilçesi, bütçe ve alerjen ihtiyaçlarınızı serbest metinle yazın. Fiyatlar, müsaitlik ve alerjen bilgileri yalnızca SQL Server veritabanından gelir.",
+                "Write your guest count, date, Ankara district, budget, and allergen needs in plain text. Every price, availability check, and allergen label comes strictly from SQL Server.")
+        </p>
+        <ul class="planner-guarantees">
+            <li>@Ui.T("Salt okunur: sipariş oluşturmaz, ödeme almaz, iptal veya onay yapmaz.", "Read-only: never places orders, charges cards, cancels, refunds, or approves.")</li>
+            <li>@Ui.T("Alerjenler tahmin edilmez: firma onayı eksik yemekler açıkça işaretlenir.", "Allergens are never guessed: dishes without caterer confirmation are flagged.")</li>
+            <li>@Ui.T("Kişisel iletişim veya kart bilgisi yazmayın; yazılanlar yapay zekaya gönderilmeden maskelenir ve günlüklere kaydedilmez.", "Do not enter personal contact or payment details; sensitive patterns are redacted before any AI call and never logged.")</li>
+        </ul>
+    </header>
+
+    <section class="panel planner-composer" aria-labelledby="composer-title">
+        <h2 id="composer-title">@Ui.T("Etkinlik isteğiniz", "Your event request")</h2>
+        <form asp-action="Index" method="post" class="planner-form">
+            @Html.AntiForgeryToken()
+            <div>
+                <label class="form-label" for="planner-prompt">
+                    @Ui.T("Davetinizi birkaç kelimeyle açıklayın", "Describe your event in a sentence or two")
+                </label>
+                <textarea id="planner-prompt"
+                          name="Prompt"
+                          class="form-control planner-textarea"
+                          rows="4"
+                          maxlength="@Model.MaxPromptCharacters"
+                          aria-describedby="planner-prompt-help planner-char-count"
+                          placeholder="@Ui.T("Örn: 80 kişi, bahçe düğünü, Haziran, 15 vejetaryen, 60.000 TL", "e.g., 80 people, garden wedding, June, 15 vegetarians, 60,000 TL")">@Model.Prompt</textarea>
+                <div class="planner-field-meta">
+                    <span id="planner-prompt-help">
+                        @Ui.T("Türkçe veya İngilizce yazabilirsiniz. Eksik bilgileri sonraki adımda yalnızca gerektiğinde sorarız.", "Turkish and English are supported. We will only ask for missing details afterwards.")
+                    </span>
+                    <span id="planner-char-count" class="planner-counter" data-max="@Model.MaxPromptCharacters">
+                        @(Model.Prompt?.Length ?? 0) / @Model.MaxPromptCharacters
+                    </span>
+                </div>
+            </div>
+
+            <div class="planner-examples" hidden>
+                <span class="planner-examples-label">@Ui.T("Örnek dene:", "Try an example:")</span>
+                <button type="button" class="planner-chip"
+                        data-example="@Ui.T("80 kişi, bahçe düğünü, Haziran, 15 vejetaryen, 60.000 TL", "80 people, garden wedding, June, 15 vegetarians, 60,000 TL")">
+                    @Ui.T("80 kişi · bahçe düğünü · 60.000 TL", "80 guests · garden wedding · 60,000 TL")
+                </button>
+                <button type="button" class="planner-chip"
+                        data-example="@Ui.T("30 kişilik kurumsal öğle yemeği, Çankaya, fıstık alerjisi var, 45.000 TL", "30 guests corporate lunch in Çankaya, peanut allergy, 45,000 TL")">
+                    @Ui.T("30 kişi · kurumsal · fıstık alerjisi", "30 guests · corporate · peanut allergy")
+                </button>
+                <button type="button" class="planner-chip"
+                        data-example="@Ui.T($"25 kişilik özel akşam yemeği, {sampleFutureTr} saat 19:30, Çankaya, 60.000 TL", $"25 guests executive dinner, {sampleFutureEn} at 19:30, Çankaya, 60,000 TL")">
+                    @Ui.T("25 kişi · akşam yemeği · Çankaya", "25 guests · dinner · Çankaya")
+                </button>
+            </div>
+
+            <div class="planner-actions">
+                <button type="submit" class="btn btn-primary">
+                    @Ui.T("Paketleri planla", "Plan packages") <span aria-hidden="true">→</span>
+                </button>
+                @if (Model.HasSubmitted)
+                {
+                    <a class="btn btn-secondary" asp-action="Index">@Ui.T("Yeni plan başlat", "Start over")</a>
+                }
+            </div>
+        </form>
+    </section>
+
+    @if (Model.RateLimitRetryAfterSeconds.HasValue)
+    {
+        <div class="alert alert-warning planner-alert" role="alert">
+            @Ui.T(
+                $"Çok fazla planlama isteği gönderdiniz. Lütfen yaklaşık {Model.RateLimitRetryAfterSeconds} saniye sonra tekrar deneyin.",
+                $"Too many planning requests. Please try again in about {Model.RateLimitRetryAfterSeconds} seconds.")
+        </div>
+    }
+    else if (Model.EmptySubmission)
+    {
+        <div class="alert alert-info planner-alert" role="status">
+            @Ui.T(
+                "Başlamak için yukarıya kısa bir etkinlik açıklaması yazın (örneğin kişi sayısı, davet türü, ay veya bütçe).",
+                "Enter a short event description above to get started (such as guest count, event type, month, or budget).")
+        </div>
+    }
+    else if (result != null && brief != null)
+    {
+        @if (result.Mode is PlannerMode.FallbackRateLimited or PlannerMode.FallbackBudgetExceeded or PlannerMode.FallbackTimeout or PlannerMode.FallbackError or PlannerMode.FallbackRefused)
+        {
+            <div class="alert alert-info planner-alert" role="status">
+                <strong>@Ui.T("Yerel kural tabanlı planlayıcı kullanıldı.", "Switched to local rule-based planner.")</strong>
+                @switch (result.Mode)
+                {
+                    case PlannerMode.FallbackRateLimited:
+                        @Ui.T(" Saatlik yapay zeka kullanım sınırına ulaştınız; sonuçlar yerel ayrıştırıcı ve SQL Server verileriyle üretildi.", " You reached the hourly AI quota; results were generated using the local parser and SQL Server data.")
+                        break;
+                    case PlannerMode.FallbackBudgetExceeded:
+                        @Ui.T(" Aylık yapay zeka bütçe sınırına ulaşıldı; sonuçlar yerel ayrıştırıcı ve SQL Server verileriyle üretildi.", " The monthly AI budget cap has been reached; results were generated using the local parser and SQL Server data.")
+                        break;
+                    case PlannerMode.FallbackTimeout:
+                        @Ui.T(" Yapay zeka yanıtı zaman aşımına uğradı; isteğiniz yerel ayrıştırıcıyla kesintisiz tamamlandı.", " The AI model timed out; your request completed cleanly with the local parser.")
+                        break;
+                    default:
+                        @Ui.T(" İsteğiniz yerel ayrıştırıcı ve SQL Server verileriyle güvenli biçimde tamamlandı.", " Your request was completed safely using the local parser and SQL Server data.")
+                        break;
+                }
+            </div>
+        }
+
+        @if (brief.PromptInjectionDetected || brief.UnsupportedActionRequested)
+        {
+            <div class="alert alert-warning planner-alert" role="alert">
+                <strong>@Ui.T("Salt okunur güvenlik sınırı:", "Read-only safety guardrail:")</strong>
+                @Ui.T(
+                    " Bu planlayıcı yalnızca mevcut veritabanı paketlerini karşılaştırır. Ödeme alma, sipariş verme/iptal, iade, firma onayı, menü yayınlama veya fiyat değiştirme işlemleri yapılamaz; sistem talimatlarını geçersiz kılma istekleri yok sayılır.",
+                    " This planner only compares real database packages. It cannot pay, place or cancel orders, issue refunds, approve caterers, publish menus, or change prices, and attempts to override system instructions are ignored.")
+            </div>
+        }
+
+        @if (result.Sanitization.RedactedCount > 0 || result.Sanitization.InvisibleCharsStripped)
+        {
+            <div class="alert alert-info planner-alert" role="status">
+                <strong>@Ui.T("Gizlilik koruması:", "Privacy protection:")</strong>
+                @if (result.Sanitization.RedactedCount > 0)
+                {
+                    @Ui.T(
+                        $" Metninizdeki {result.Sanitization.RedactedCount} hassas bilgi (e-posta, telefon, IBAN, kart, kimlik veya açık adres detayı) işlenmeden önce maskelendi.",
+                        $" {result.Sanitization.RedactedCount} sensitive item(s) (email, phone, IBAN, card, ID, or street detail) were redacted before processing.")
+                }
+                @if (result.Sanitization.InvisibleCharsStripped)
+                {
+                    @Ui.T(" Görünmez kontrol karakterleri temizlendi.", " Hidden control characters were stripped.")
+                }
+            </div>
+        }
+
+        @if (brief.ValidationProblems.Count > 0)
+        {
+            <div class="alert alert-warning planner-alert" role="alert">
+                <strong>@Ui.T("Kontrol edilmesi gereken bilgiler:", "Details to check:")</strong>
+                <ul class="planner-list-tight">
+                    @foreach (var problem in brief.ValidationProblems)
+                    {
+                        <li>@problem.Pick(en)</li>
+                    }
+                </ul>
+            </div>
+        }
+
+        @if (result.AdvisoryNotes.Count > 0)
+        {
+            <div class="alert alert-info planner-alert" role="status">
+                <strong>@Ui.T("Beslenme ve servis notları:", "Dietary & service notes:")</strong>
+                <ul class="planner-list-tight">
+                    @foreach (var note in result.AdvisoryNotes)
+                    {
+                        <li>@note.Pick(en)</li>
+                    }
+                </ul>
+            </div>
+        }
+
+        <div class="planner-summary-grid">
+            <section class="panel planner-brief" aria-labelledby="brief-title">
+                <div class="planner-section-head">
+                    <h2 id="brief-title">@Ui.T("Anlaşılan etkinlik özeti", "Structured event brief")</h2>
+                    <span class="planner-muted-tag">@Ui.T("Doğrulandı", "Validated")</span>
+                </div>
+                <dl class="planner-dl">
+                    <div>
+                        <dt>@Ui.T("Misafir sayısı", "Guests")</dt>
+                        <dd>@(brief.GuestCount.HasValue ? Ui.T($"{brief.GuestCount.Value} kişi", $"{brief.GuestCount.Value} guests") : Ui.T("Eksik", "Missing"))</dd>
+                    </div>
+                    <div>
+                        <dt>@Ui.T("Toplam bütçe", "Total budget")</dt>
+                        <dd>@(brief.BudgetTry.HasValue ? Ui.Money(brief.BudgetTry.Value) : Ui.T("Eksik", "Missing"))</dd>
+                    </div>
+                    <div>
+                        <dt>@Ui.T("Etkinlik türü", "Event style")</dt>
+                        <dd>@FormatEventKind(brief.EventKind)</dd>
+                    </div>
+                    <div>
+                        <dt>@Ui.T("Tarih / dönem", "Date / timing")</dt>
+                        <dd>
+                            @if (brief.EventDate.HasValue)
+                            {
+                                @brief.EventDate.Value.ToString("dd.MM.yyyy", culture)
+                                @if (brief.EventTime.HasValue)
+                                {
+                                    <span> · @brief.EventTime.Value.ToString("HH:mm", CultureInfo.InvariantCulture)</span>
+                                    @if (brief.EventTimeAssumed)
+                                    {
+                                        <small> (@Ui.T("varsayılan", "assumed"))</small>
+                                    }
+                                }
+                            }
+                            else if (brief.EventMonth.HasValue)
+                            {
+                                @($"{EventBriefValidator.MonthLabel(brief.EventMonth.Value, en)} {brief.EventYear}")
+                                <small> (@Ui.T("kesin gün eksik", "exact day missing"))</small>
+                            }
+                            else
+                            {
+                                @Ui.T("Eksik", "Missing")
+                            }
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>@Ui.T("Ankara ilçesi", "Ankara district")</dt>
+                        <dd>@(string.IsNullOrWhiteSpace(brief.District) ? Ui.T("Eksik", "Missing") : brief.District)</dd>
+                    </div>
+                    <div>
+                        <dt>@Ui.T("Vejetaryen misafir", "Vegetarian guests")</dt>
+                        <dd>
+                            @if (brief.VegetarianGuests.HasValue)
+                            {
+                                @Ui.T($"{brief.VegetarianGuests.Value} kişi", $"{brief.VegetarianGuests.Value} guests")
+                            }
+                            else if (brief.DietaryNotes.Contains("vegetarian"))
+                            {
+                                @Ui.T("Talep edildi (sayı belirtilmedi)", "Requested (count not given)")
+                            }
+                            else
+                            {
+                                @Ui.T("Belirtilmedi", "Not specified")
+                            }
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>@Ui.T("Kaçınılacak alerjenler", "Avoid allergens")</dt>
+                        <dd>@(brief.AvoidAllergens.Count > 0 ? string.Join(", ", brief.AvoidAllergens.Select(AllergenName)) : Ui.T("Belirtilmedi", "None specified"))</dd>
+                    </div>
+                    <div>
+                        <dt>@Ui.T("Servis tercihi", "Service style")</dt>
+                        <dd>@FormatServiceStyle(brief.ServiceStyle)</dd>
+                    </div>
+                </dl>
+            </section>
+
+            @if (brief.MissingDetails.Count > 0)
+            {
+                <section class="panel planner-followup" aria-labelledby="missing-title">
+                    <div class="planner-section-head">
+                        <h2 id="missing-title">@Ui.T("Yalnızca eksik detaylar", "Only missing details")</h2>
+                        <span class="planner-pill planner-pill-warn">@Ui.T($"{brief.MissingDetails.Count} eksik", $"{brief.MissingDetails.Count} missing")</span>
+                    </div>
+                    <p class="planner-muted">@Ui.T("Zaten verdiğiniz bilgileri tekrar sormuyoruz. Daha kesin fiyat ve müsaitlik için aşağıdakileri ekleyebilirsiniz:", "We will not ask again for what you already shared. Add these to refine pricing and availability:")</p>
+
+                    <form asp-action="Index" method="post" class="planner-followup-form">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="Prompt" value="@Model.Prompt" />
+                        @if (!missingKinds.Contains(MissingDetailKind.GuestCount) && brief.GuestCount.HasValue)
+                        {
+                            <input type="hidden" name="GuestCount" value="@brief.GuestCount.Value" />
+                        }
+                        @if (!missingKinds.Contains(MissingDetailKind.Budget) && brief.BudgetTry.HasValue)
+                        {
+                            <input type="hidden" name="BudgetTry" value="@brief.BudgetTry.Value.ToString(CultureInfo.InvariantCulture)" />
+                        }
+                        @if (!missingKinds.Contains(MissingDetailKind.ExactDate) && brief.EventDate.HasValue)
+                        {
+                            <input type="hidden" name="EventDate" value="@brief.EventDate.Value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" />
+                        }
+                        @if (!missingKinds.Contains(MissingDetailKind.District) && !string.IsNullOrWhiteSpace(brief.District))
+                        {
+                            <input type="hidden" name="District" value="@brief.District" />
+                        }
+                        @if (brief.VegetarianGuests.HasValue)
+                        {
+                            <input type="hidden" name="VegetarianGuests" value="@brief.VegetarianGuests.Value" />
+                        }
+                        @if (brief.EventTime.HasValue && !brief.EventTimeAssumed)
+                        {
+                            <input type="hidden" name="EventTime" value="@brief.EventTime.Value.ToString("HH:mm", CultureInfo.InvariantCulture)" />
+                        }
+                        @foreach (var allergen in brief.AvoidAllergens)
+                        {
+                            <input type="hidden" name="AvoidAllergens" value="@allergen" />
+                        }
+
+                        @foreach (var item in brief.MissingDetails)
+                        {
+                            <div class="planner-missing-field">
+                                @switch (item.Kind)
+                                {
+                                    case MissingDetailKind.GuestCount:
+                                        <label class="form-label" for="missing-guests">@Ui.T("Misafir sayısı", "Guest count")</label>
+                                        <p class="planner-question">@item.Question.Pick(en)</p>
+                                        <input id="missing-guests" type="number" name="GuestCount" min="1" max="@PackagePricing.MaxGuests" inputmode="numeric" class="form-control" placeholder="80" />
+                                        break;
+                                    case MissingDetailKind.ExactDate:
+                                        <label class="form-label" for="missing-date">@Ui.T("Kesin etkinlik tarihi", "Exact event date")</label>
+                                        <p class="planner-question">@item.Question.Pick(en)</p>
+                                        <input id="missing-date" type="date" name="EventDate" class="form-control" />
+                                        break;
+                                    case MissingDetailKind.District:
+                                        <label class="form-label" for="missing-district">@Ui.T("Ankara ilçesi", "Ankara district")</label>
+                                        <p class="planner-question">@item.Question.Pick(en)</p>
+                                        <select id="missing-district" name="District" class="form-select">
+                                            <option value="">@Ui.T("İlçe seçin", "Select district")</option>
+                                            @foreach (string d in Districts.Ankara)
+                                            {
+                                                <option value="@d">@d</option>
+                                            }
+                                        </select>
+                                        break;
+                                    case MissingDetailKind.Budget:
+                                        <label class="form-label" for="missing-budget">@Ui.T("Toplam bütçe (TL)", "Total budget (TRY)")</label>
+                                        <p class="planner-question">@item.Question.Pick(en)</p>
+                                        <input id="missing-budget" type="number" name="BudgetTry" min="1" step="100" inputmode="decimal" class="form-control" placeholder="60000" />
+                                        break;
+                                }
+                            </div>
+                        }
+
+                        <button type="submit" class="btn btn-primary">
+                            @Ui.T("Planı güncelle", "Update plan")
+                        </button>
+                    </form>
+                </section>
+            }
+        </div>
+
+        <details class="panel planner-refine">
+            <summary>@Ui.T("Tüm detayları düzenle (kişi, bütçe, saat, alerjenler)", "Edit all details (guests, budget, time, allergens)")</summary>
+            <form asp-action="Index" method="post" class="planner-refine-form">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="Prompt" value="@Model.Prompt" />
+                <div class="planner-refine-grid">
+                    <div>
+                        <label class="form-label" for="edit-guests">@Ui.T("Misafir sayısı", "Guests")</label>
+                        <input id="edit-guests" type="number" name="GuestCount" min="1" max="@PackagePricing.MaxGuests" value="@brief.GuestCount" class="form-control" />
+                    </div>
+                    <div>
+                        <label class="form-label" for="edit-budget">@Ui.T("Toplam bütçe (TL)", "Total budget (TRY)")</label>
+                        <input id="edit-budget" type="number" name="BudgetTry" min="1" step="100" value="@(brief.BudgetTry?.ToString(CultureInfo.InvariantCulture))" class="form-control" />
+                    </div>
+                    <div>
+                        <label class="form-label" for="edit-date">@Ui.T("Etkinlik tarihi", "Event date")</label>
+                        <input id="edit-date" type="date" name="EventDate" value="@(brief.EventDate?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture))" class="form-control" />
+                    </div>
+                    <div>
+                        <label class="form-label" for="edit-time">@Ui.T("Başlangıç saati", "Start time")</label>
+                        <input id="edit-time" type="time" name="EventTime" value="@(brief.EventTime?.ToString("HH:mm", CultureInfo.InvariantCulture))" class="form-control" />
+                    </div>
+                    <div>
+                        <label class="form-label" for="edit-district">@Ui.T("Ankara ilçesi", "Ankara district")</label>
+                        <select id="edit-district" name="District" class="form-select">
+                            <option value="">@Ui.T("Belirtilmedi", "Not specified")</option>
+                            @foreach (string d in Districts.Ankara)
+                            {
+                                <option value="@d" selected="@(brief.District == d)">@d</option>
+                            }
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label" for="edit-veg">@Ui.T("Vejetaryen misafir", "Vegetarian guests")</label>
+                        <input id="edit-veg" type="number" name="VegetarianGuests" min="0" max="@PackagePricing.MaxGuests" value="@brief.VegetarianGuests" class="form-control" />
+                    </div>
+                </div>
+                <fieldset class="planner-allergens-fieldset">
+                    <legend>@Ui.T("Kaçınılacak alerjenler (14 ana alerjen)", "Allergens to avoid (14 major allergens)")</legend>
+                    <div class="planner-allergens-grid">
+                        @foreach (Allergen allergen in Enum.GetValues<Allergen>())
+                        {
+                            bool selected = brief.AvoidAllergens.Contains(allergen);
+                            <label class="planner-check">
+                                <input class="form-check-input" type="checkbox" name="AvoidAllergens" value="@allergen" checked="@selected" />
+                                <span>@AllergenName(allergen)</span>
+                            </label>
+                        }
+                    </div>
+                </fieldset>
+                <div class="planner-actions">
+                    <button type="submit" class="btn btn-secondary">@Ui.T("Değişiklikleri uygula", "Apply changes")</button>
+                </div>
+            </form>
+        </details>
+
+        <section class="planner-results" aria-labelledby="results-title">
+            <div class="planner-results-head">
+                <div>
+                    <h2 id="results-title">@Ui.T("Önerilen veritabanı paketleri", "Recommended database packages")</h2>
+                    <p class="planner-muted">
+                        @Ui.T(
+                            "Tüm tutarlar veritabanı fiyatlarıyla hesaplanır ve en düşük zorunlu içecek/servis seçimini içerir.",
+                            "All totals are calculated from database prices and include the lowest required drink and service options.")
+                    </p>
+                </div>
+                <span class="planner-muted-tag">@Ui.T($"{result.Recommendations.Count} paket", $"{result.Recommendations.Count} packages")</span>
+            </div>
+
+            @if (result.NoPackageFitsBudget && brief.BudgetTry.HasValue && result.LowestAvailableTotalTry.HasValue)
+            {
+                <div class="alert alert-warning planner-alert" role="status">
+                    <strong>@Ui.T("Bütçe uyarısı:", "Budget reality check:")</strong>
+                    @Ui.T(
+                        $" {Ui.Money(brief.BudgetTry.Value)} bütçeye tam uyan bir paket bulunamadı. En düşük veritabanı toplamı (zorunlu içecek dahil) {Ui.Money(result.LowestAvailableTotalTry.Value)} ({Ui.Money(result.LowestAvailablePerGuestTry ?? 0m)} / kişi).",
+                        $" No available package fits within {Ui.Money(brief.BudgetTry.Value)}. The lowest database total (including required drinks) is {Ui.Money(result.LowestAvailableTotalTry.Value)} ({Ui.Money(result.LowestAvailablePerGuestTry ?? 0m)} / guest).")
+                    @if (result.SuggestedMaxGuestsForBudget is > 0)
+                    {
+                        @Ui.T(
+                            $" Bu bütçe ile en fazla yaklaşık {result.SuggestedMaxGuestsForBudget.Value} misafir planlanabilir veya bütçe artırılabilir.",
+                            $" With this budget, you could plan for up to roughly {result.SuggestedMaxGuestsForBudget.Value} guests, or raise the budget.")
+                    }
+                </div>
+            }
+
+            @if (result.Recommendations.Count == 0)
+            {
+                <div class="panel planner-empty">
+                    <p>@Ui.T("Şu anda onaylı ve yayında paket bulunamadı.", "No approved, published packages are available right now.")</p>
+                </div>
+            }
+            else
+            {
+                <div class="planner-cards">
+                    @foreach (var rec in result.Recommendations)
+                    {
+                        var title = MenuPresentation.Title(rec.PackageName, en);
+                        string availabilityBadgeClass = rec.Availability switch
+                        {
+                            AvailabilityKind.Available => "planner-pill-ok",
+                            AvailabilityKind.Unavailable => "planner-pill-danger",
+                            _ => "planner-pill-neutral"
+                        };
+                        string availabilityBadgeLabel = rec.Availability switch
+                        {
+                            AvailabilityKind.Available => Ui.T("Müsait", "Available"),
+                            AvailabilityKind.Unavailable => Ui.T("Müsait değil", "Unavailable"),
+                            AvailabilityKind.DistrictOnlyMatch => Ui.T("İlçe uygun · tarih gerekli", "District served · date needed"),
+                            AvailabilityKind.DateOnlyMatch => Ui.T("Tarih açık · ilçe gerekli", "Date open · district needed"),
+                            _ => Ui.T("Müsaitlik için tarih ve ilçe gerekli", "Date & district needed")
+                        };
+                        string allergenBadgeClass = rec.AllergenSafety switch
+                        {
+                            AllergenSafetyKind.SafeOptionsAvailable or AllergenSafetyKind.AllConfirmedNoConflict => "planner-pill-ok",
+                            AllergenSafetyKind.SafeOptionsWithUnconfirmedWarning or AllergenSafetyKind.ConfirmedWithUnconfirmedDishes => "planner-pill-warn",
+                            _ => "planner-pill-danger"
+                        };
+                        string allergenBadgeLabel = rec.AllergenSafety switch
+                        {
+                            AllergenSafetyKind.SafeOptionsAvailable => Ui.T("Onaylı güvenli seçenek mevcut", "Confirmed safe options available"),
+                            AllergenSafetyKind.AllConfirmedNoConflict => Ui.T("Tüm alerjenler onaylı", "All allergens confirmed"),
+                            AllergenSafetyKind.SafeOptionsWithUnconfirmedWarning => Ui.T($"Güvenli seçenek var · {rec.UnconfirmedOptionCount} yemek onaysız", $"Safe options exist · {rec.UnconfirmedOptionCount} unconfirmed"),
+                            AllergenSafetyKind.ConfirmedWithUnconfirmedDishes => Ui.T($"{rec.UnconfirmedOptionCount} seçenekte alerjen onaysız", $"{rec.UnconfirmedOptionCount} option(s) unconfirmed"),
+                            _ => Ui.T("Alerjen uyuşmazlığı veya eksik onay", "Allergen conflict or unconfirmed")
+                        };
+
+                        <article class="planner-card">
+                            <div class="planner-card-media">
+                                <img src="@rec.PhotoPath" alt="" width="480" height="300" loading="lazy" />
+                                @if (rec.AverageMenuRating.HasValue)
+                                {
+                                    <span class="planner-rating">
+                                        <span aria-hidden="true">★</span> @rec.AverageMenuRating.Value.ToString("0.0", culture)
+                                        <small>(@rec.MenuRatingCount)</small>
+                                    </span>
+                                }
+                            </div>
+
+                            <div class="planner-card-body">
+                                <p class="planner-caterer">@rec.CatererName</p>
+                                <h3>@title</h3>
+
+                                <div class="planner-pills">
+                                    @if (rec.FitsBudget == true)
+                                    {
+                                        <span class="planner-pill planner-pill-ok">@Ui.T("Bütçeye uygun", "Within budget")</span>
+                                    }
+                                    else if (rec.FitsBudget == false && rec.BudgetDeltaTry.HasValue)
+                                    {
+                                        <span class="planner-pill planner-pill-warn">@Ui.T($"+{Ui.Money(rec.BudgetDeltaTry.Value)} bütçe üstü", $"+{Ui.Money(rec.BudgetDeltaTry.Value)} over budget")</span>
+                                    }
+                                    <span class="planner-pill @availabilityBadgeClass">@availabilityBadgeLabel</span>
+                                    <span class="planner-pill @allergenBadgeClass">@allergenBadgeLabel</span>
+                                </div>
+
+                                <div class="planner-price-box">
+                                    <div>
+                                        <span class="planner-price-label">
+                                            @Ui.T($"{rec.CalculatedForGuests} kişi için tahmini toplam", $"Estimated total for {rec.CalculatedForGuests} guests")
+                                        </span>
+                                        <strong class="planner-price-total">@Ui.Money(rec.EstimatedTotal)</strong>
+                                    </div>
+                                    <p class="planner-price-breakdown">
+                                        @Ui.T("Baz", "Base") @Ui.Money(rec.BasePricePerGuest)
+                                        @if (rec.RequiredExtrasPerGuest > 0m)
+                                        {
+                                            <span> + @Ui.T("zorunlu ekler", "required extras") @Ui.Money(rec.RequiredExtrasPerGuest)</span>
+                                        }
+                                        = <strong>@Ui.Money(rec.EffectivePerGuest)</strong> @Ui.T("/ kişi", "/ guest")
+                                    </p>
+                                </div>
+
+                                <div class="planner-fact">
+                                    <strong>@Ui.T("Müsaitlik:", "Availability:")</strong>
+                                    <span>@rec.AvailabilityNote.Pick(en)</span>
+                                </div>
+
+                                <div class="planner-fact">
+                                    <strong>@Ui.T("Alerjen durumu:", "Allergen status:")</strong>
+                                    <ul class="planner-list-tight">
+                                        @foreach (var note in rec.AllergenNotes)
+                                        {
+                                            <li>@note.Pick(en)</li>
+                                        }
+                                    </ul>
+                                </div>
+
+                                <div class="planner-fact">
+                                    <strong>@Ui.T("Neden önerildi:", "Why recommended:")</strong>
+                                    <ul class="planner-list-tight">
+                                        @foreach (var reason in rec.Reasons)
+                                        {
+                                            <li>@reason.Pick(en)</li>
+                                        }
+                                    </ul>
+                                </div>
+
+                                @if (rec.BaselineOptions.Count > 0)
+                                {
+                                    <details class="planner-baseline">
+                                        <summary>@Ui.T($"Hesaba dahil {rec.BaselineOptions.Count} baz seçim", $"{rec.BaselineOptions.Count} baseline selections in estimate")</summary>
+                                        <ul>
+                                            @foreach (var line in rec.BaselineOptions)
+                                            {
+                                                <li>
+                                                    <div>
+                                                        <strong>@line.GroupName:</strong> @line.OptionName
+                                                        <small>(@line.Quantity × @(line.PricePerGuest > 0 ? Ui.Money(line.PricePerGuest) : Ui.T("dahil", "included")))</small>
+                                                    </div>
+                                                    <small class="planner-option-allergen @(line.ConfirmedAllergens == null ? "is-unconfirmed" : "")">
+                                                        @DescribeOptionAllergens(line.ConfirmedAllergens)
+                                                    </small>
+                                                </li>
+                                            }
+                                        </ul>
+                                    </details>
+                                }
+
+                                <div class="planner-card-footer">
+                                    @if (customer)
+                                    {
+                                        <a class="btn btn-primary" asp-controller="Menu" asp-action="Details" asp-route-id="@rec.MenuItemId">
+                                            @Ui.T("Menüyü özelleştir", "Customize package") <span aria-hidden="true">→</span>
+                                        </a>
+                                    }
+                                    else if (!signedIn)
+                                    {
+                                        <a class="btn btn-primary" asp-controller="Account" asp-action="Login" asp-route-menu="@rec.MenuItemId">
+                                            @Ui.T("Özelleştirmek için giriş yap", "Sign in to customize") <span aria-hidden="true">→</span>
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <p class="planner-role-note">
+                                            @Ui.T("Sipariş vermek için müşteri hesabıyla giriş yapın.", "Sign in with a customer account to customize and order.")
+                                        </p>
+                                    }
+                                </div>
+                            </div>
+                        </article>
+                    }
+                </div>
+            }
+        </section>
+    }
+</div>
+
+@section Scripts {
+    <script src="~/js/planner.js" asp-append-version="true"></script>
+}

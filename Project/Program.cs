@@ -11,6 +11,7 @@ using Project.Controllers;
 using Project.Data;
 using Project.Models;
 using Project.Services;
+using Project.Services.Planner;
 using QuestPDF.Infrastructure;
 
 QuestPDF.Settings.License = LicenseType.Community;
@@ -38,6 +39,9 @@ builder.Services.Configure<EmailSettings>(
 
 builder.Services.Configure<GoogleMapsSettings>(
     builder.Configuration.GetSection("GoogleMaps"));
+
+builder.Services.Configure<EventPlannerOptions>(
+    builder.Configuration.GetSection(EventPlannerOptions.SectionName));
 
 builder.Services.AddMemoryCache();
 
@@ -67,6 +71,12 @@ builder.Services.AddScoped<IAgreementPdfService, AgreementPdfService>();
 builder.Services.AddScoped<ILiveCallService, LiveCallService>();
 
 builder.Services.AddHttpClient<IGoogleMapsService, GoogleMapsService>();
+builder.Services.AddHttpClient(OpenAiCompatibleEventBriefModel.HttpClientName);
+builder.Services.AddSingleton<IPlannerRateLimiter, PlannerRateLimiter>();
+builder.Services.AddSingleton<IPlannerBudgetTracker, PlannerBudgetTracker>();
+builder.Services.AddScoped<IEventBriefModel, OpenAiCompatibleEventBriefModel>();
+builder.Services.AddScoped<EventRecommendationEngine>();
+builder.Services.AddScoped<EventPlannerService>();
 
 var cookieSecurePolicy = builder.Environment.IsDevelopment()
     ? CookieSecurePolicy.SameAsRequest

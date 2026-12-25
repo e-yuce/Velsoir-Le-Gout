@@ -62,7 +62,7 @@ public sealed class World
                 Description = $"{name} description",
                 BasePrice = price,
                 MinimumOrderQuantity = 10,
-                ImagePath = "/images/placeholder.svg",
+                ImagePath = "/images/no-photo.svg",
                 IsAvailable = true
             };
             db.MenuItems.Add(menu);

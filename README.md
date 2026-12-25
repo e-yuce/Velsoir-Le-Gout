@@ -8,7 +8,7 @@ This is a portfolio project. It takes no real payments, and all caterers, custom
 
 ![Velsoir Le Goût home page with a featured dinner and the latest menus](docs/screenshots/home.png)
 
-[Phone view](docs/screenshots/home-mobile.png) · [Search and compare menus](docs/screenshots/menu.png) · [Design process and accessibility checks](docs/design/README.md)
+[Phone view](docs/screenshots/home-mobile.png) · [Search and compare menus](docs/screenshots/menu.png) · [Event planner](docs/screenshots/planner.png) · [Design process and accessibility checks](docs/design/README.md)
 
 ## Start it
 
@@ -50,7 +50,7 @@ Open <http://localhost:5023>. Emails are written to the console instead of being
 
 ## What it does
 
-- **Customers** search packages, choose dishes per guest and see their allergens, book a date and place, pay on a pretend payment page, cancel or report a problem, download a PDF receipt and agreement, join a video call and leave a review.
+- **Customers** search packages, plan an event from plain text on `/Planner`, choose dishes per guest and see their allergens, book a date and place, pay on a pretend payment page, cancel or report a problem, download a PDF receipt and agreement, join a video call and leave a review.
 - **Caterers** create packages with their own option groups, prices and allergens, set when and where they work, and move each order from accepted to delivered.
 - **Admins** approve caterers, settle disputes with a full or partial refund, edit any package and read the activity log.
 
@@ -65,6 +65,18 @@ Open <http://localhost:5023>. Emails are written to the console instead of being
 The payment page lets you try what usually goes wrong: a payment that fails, one that is reported twice, and one that is reported late. It moves no money and asks for no card.
 
 ![The pretend payment page with a button for each case](docs/screenshots/pay.png)
+
+## Event planner (optional AI)
+
+`/Planner` turns a plain Turkish or English description such as `"80 people, garden wedding, June, 15 vegetarians, 60,000 TL"` into a validated event brief, asks only for the missing details, and recommends real packages from SQL Server.
+
+- **Works without an API key.** AI extraction is off by default (`EventPlanner:EnableAi = false`) and falls back automatically to a deterministic Turkish/English parser if no key is set or when a timeout, rate limit, provider error, or monthly budget cap is reached.
+- **Database-only prices, availability, and allergens.** Every total uses `PackagePricing` (including required drinks), every availability check uses `BookingRules`, and allergen status uses caterer-confirmed declarations only—unconfirmed dishes are named and flagged rather than guessed.
+- **Read-only and untrusted-input safe.** The model only extracts structured JSON through a swappable interface (`IEventBriefModel`) and cannot place orders, charge, cancel, refund, publish, approve, or alter prices. Personal contact/payment details are redacted before outbound calls, prompts are never written to `SystemLogs`, and attacks are tested across 36 Turkish/English evaluations ([PlannerEvalTests](tests/Velsoir.Tests/PlannerEvalTests.cs)) and security guard tests ([PlannerSecurityTests](tests/Velsoir.Tests/PlannerSecurityTests.cs)).
+
+| Plain text to structured brief & missing details | Database-grounded totals, availability & allergen flags |
+| --- | --- |
+| ![Event planner structured brief and targeted missing-details form](docs/screenshots/planner.png) | ![Recommended database packages with confirmed and unconfirmed allergen badges](docs/screenshots/planner-results.png) |
 
 ## Problems worth reading about
 
@@ -89,7 +101,7 @@ ASP.NET Core MVC on .NET 10, EF Core, SQL Server, Razor, Bootstrap and QuestPDF.
 | Folder | Contents |
 | --- | --- |
 | `Project/Controllers`, `Project/Views` | Pages for each role |
-| `Project/Services` | Pricing, payments, booking rules, order steps, email, PDFs, maps and logging |
+| `Project/Services` | Pricing, payments, booking rules, order steps, event planner (`Planner/`), email, PDFs, maps and logging |
 | `Project/Data` | Sample data |
 | `Project/Migrations` | Database schema |
 | `tests/Velsoir.Tests` | Tests that run the real app against SQL Server |
@@ -120,6 +132,8 @@ dotnet user-secrets --project Project set "GoogleMaps:ApiKey" "<key>"
 | `EmailSettings:FromEmail`, `EmailSettings:Username`, `EmailSettings:Password` | Real emails (Gmail by default) |
 | `SiteUrl` | Links in emails. Required outside Development, for example `https://example.com` |
 | `Security:EnableTwoFactor` = `true` | A sign-in code by email, which needs the email settings |
+| `EventPlanner:EnableAi` = `true`, `EventPlanner:ApiKey` | Optional AI brief extraction on `/Planner` (off without both; swap `EventPlanner:Endpoint` and `EventPlanner:Model` for any OpenAI-compatible Chat Completions endpoint) |
+| `EventPlanner:MonthlyBudgetUsd`, `EventPlanner:MaxAiRequestsPerHourPerVisitor`, `EventPlanner:TimeoutSeconds` | Monthly spend cap, per-visitor hourly AI limit, and outbound call timeout before falling back to the local parser |
 
 User secrets apply when you start the app without Docker.
 
@@ -128,6 +142,7 @@ User secrets apply when you start the app without Docker.
 - Menu descriptions, dish names and reviews keep their original language. Some validation messages, emails, PDFs and log entries are in English.
 - Map and distance controls depend on configuration. Checkout checks service districts and capacity independently. Loading a live meeting contacts Jitsi.
 - The [browser review](docs/design/README.md#browser-checks) covers Chrome at three widths. Screen-reader and cross-browser testing remain open.
+- Automated tests verify the AI planner against real SQL Server, stubbed OpenAI-compatible HTTP responses, and the built-in fallback without making paid third-party API calls.
 
 ## License
 
