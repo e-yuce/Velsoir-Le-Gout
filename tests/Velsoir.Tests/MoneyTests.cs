@@ -195,21 +195,3 @@ public class MoneyTests : AppTest
         .Where(g => g.CustomizationGroupId == member.CustomizationGroupId)
         .ExecuteUpdateAsync(s => s.SetProperty(g => g.GroupName, name)));
 }
-
-public class SchemaTests
-{
-    [Fact]
-    public async Task Migrations_build_the_whole_schema_on_an_empty_database()
-    {
-        await using var app = new App();
-        using var scope = app.Services.CreateScope();
-        var db = scope.ServiceProvider.GetRequiredService<VelsoirLeGoutContext>();
-        App.EnsureThrowaway(db);
-
-        await db.Database.MigrateAsync();
-
-        Assert.False(db.Database.HasPendingModelChanges());
-        Assert.Equal(0, await db.CatererNotifications.CountAsync());
-        Assert.Equal(0, await db.CustomizationOptions.CountAsync());
-    }
-}

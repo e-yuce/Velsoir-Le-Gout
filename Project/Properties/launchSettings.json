@@ -1,4 +1,4 @@
-﻿{
+{
   "$schema": "https://json.schemastore.org/launchsettings.json",
   "profiles": {
     "Project": {
@@ -7,7 +7,8 @@
       "launchBrowser": true,
       "applicationUrl": "https://localhost:7023;http://localhost:5023",
       "environmentVariables": {
-        "ASPNETCORE_ENVIRONMENT": "Development"
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "DemoDatabase": "true"
       }
     },
     "http": {
@@ -16,7 +17,8 @@
       "launchBrowser": true,
       "applicationUrl": "http://localhost:5023",
       "environmentVariables": {
-        "ASPNETCORE_ENVIRONMENT": "Development"
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "DemoDatabase": "true"
       }
     },
     "https": {
@@ -25,7 +27,8 @@
       "launchBrowser": true,
       "applicationUrl": "https://localhost:7023;http://localhost:5023",
       "environmentVariables": {
-        "ASPNETCORE_ENVIRONMENT": "Development"
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "DemoDatabase": "true"
       }
     }
   }

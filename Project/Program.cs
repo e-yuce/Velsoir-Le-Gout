@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Project.Data;
 using Project.Models;
 using Project.Services;
 using QuestPDF.Infrastructure;
@@ -108,6 +109,16 @@ builder.Services.AddSession(options =>
 });
 
 var app = builder.Build();
+
+// Creates the database with sample accounts whose passwords are public. For local use only.
+if (app.Configuration.GetValue<bool>("DemoDatabase"))
+{
+    await using var scope = app.Services.CreateAsyncScope();
+    var db = scope.ServiceProvider.GetRequiredService<VelsoirLeGoutContext>();
+
+    await db.Database.MigrateAsync();
+    await SampleData.AddAsync(db);
+}
 
 app.UseForwardedHeaders(new ForwardedHeadersOptions
 {

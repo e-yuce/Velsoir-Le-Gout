@@ -1,0 +1,200 @@
+using System.Net;
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Project.Data;
+using Project.Models;
+using Project.Services;
+
+namespace Velsoir.Tests;
+
+public class SchemaTests
+{
+    [Fact]
+    public async Task Migrations_build_the_whole_schema_on_an_empty_database()
+    {
+        await using var app = new App();
+        using var scope = app.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<VelsoirLeGoutContext>();
+        App.EnsureThrowaway(db);
+
+        await db.Database.MigrateAsync();
+
+        Assert.False(db.Database.HasPendingModelChanges());
+        Assert.Equal(0, await db.CatererNotifications.CountAsync());
+        Assert.Equal(0, await db.CustomizationOptions.CountAsync());
+    }
+}
+
+public class DatabaseRuleTests : AppTest
+{
+    [Fact]
+    public async Task A_description_the_form_accepts_can_be_saved()
+    {
+        var caterer = await App.SignInAsync(World.CatererA.User.Email);
+
+        var response = await caterer.PostAsync("/Caterer/CreateMenu",
+            ("Name", "Long Story Menu"),
+            ("BasePrice", 100),
+            ("MinimumOrderQuantity", 10),
+            ("Description", new string('a', 700)),
+            ("IsAvailable", "true"));
+
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        Assert.Equal(700, await App.DbAsync(db => db.MenuItems
+            .Where(m => m.Name == "Long Story Menu")
+            .Select(m => m.Description!.Length)
+            .SingleAsync()));
+    }
+
+    [Theory]
+    [InlineData("UPDATE MenuItems SET BasePrice = 0")]
+    [InlineData("UPDATE MenuItems SET MinimumOrderQuantity = 0")]
+    [InlineData("UPDATE CustomizationOptions SET PriceChange = -1")]
+    [InlineData("UPDATE CustomizationGroups SET MinSelection = 5, MaxSelection = 2")]
+    public async Task The_database_itself_refuses_impossible_values(string sql)
+    {
+        await Assert.ThrowsAsync<SqlException>(() => App.DbAsync(db => db.Database.ExecuteSqlRawAsync(sql)));
+    }
+}
+
+/// <summary>What someone sees after cloning the project and starting it.</summary>
+public class SampleDataTests : IAsyncLifetime
+{
+    private readonly App _app = new();
+
+    public async ValueTask InitializeAsync()
+    {
+        using var scope = _app.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<VelsoirLeGoutContext>();
+        App.EnsureThrowaway(db);
+
+        await db.Database.MigrateAsync();
+        await SampleData.AddAsync(db);
+    }
+
+    public async ValueTask DisposeAsync() => await _app.DisposeAsync();
+
+    [Fact]
+    public async Task Adding_it_twice_changes_nothing()
+    {
+        var before = await CountAsync();
+        await _app.DbAsync(async db =>
+        {
+            await SampleData.AddAsync(db);
+            return true;
+        });
+
+        Assert.Equal((11, 165, 165), before);
+        Assert.Equal(before, await CountAsync());
+    }
+
+    [Fact]
+    public async Task Every_package_can_be_ordered_with_its_default_options()
+    {
+        var menus = await _app.DbAsync(db => db.MenuItems
+            .Include(m => m.CatererProfile)
+            .Include(m => m.CustomizationGroups).ThenInclude(g => g.CustomizationOptions)
+            .ToListAsync());
+
+        Assert.All(menus, menu =>
+        {
+            Assert.Equal(6, menu.CustomizationGroups.Count);
+
+            var defaults = menu.CustomizationGroups
+                .SelectMany(g => g.CustomizationOptions)
+                .Where(o => o.IsDefault)
+                .ToDictionary(o => o.CustomizationOptionId, _ => menu.MinimumOrderQuantity);
+
+            Assert.Null(PackagePricing.Price(menu, menu.MinimumOrderQuantity, defaults).Problem);
+        });
+    }
+
+    [Fact]
+    public async Task Every_page_loads_for_a_visitor()
+    {
+        var visitor = _app.Browser();
+
+        await AssertLoadsAsync(visitor, "/", "/Account/Login", "/Account/Register", "/Account/AccessDenied");
+    }
+
+    [Fact]
+    public async Task Every_page_loads_for_a_customer()
+    {
+        var customer = await _app.SignInAsync(SampleData.CustomerEmail, SampleData.CustomerPassword);
+        var (menuId, orderId, orderItemId) = await PlaceOrderAsync(customer);
+
+        await AssertLoadsAsync(customer,
+            "/", "/Menu", $"/Menu/Details/{menuId}", "/Cart", "/Orders/MyOrders", "/User/Location", "/Profile/EditUser",
+            $"/Payment/Success/{orderId}", $"/Ratings/Create?orderItemId={orderItemId}", $"/LiveCall/Room?orderId={orderId}",
+            $"/Documents/Receipt?orderId={orderId}", $"/Documents/Agreement?orderId={orderId}");
+    }
+
+    [Fact]
+    public async Task Every_page_loads_for_a_caterer()
+    {
+        var caterer = await _app.SignInAsync(SampleData.CatererEmail, SampleData.CatererPassword);
+        var (menuId, orderId) = await _app.DbAsync(db => db.OrderItems
+            .Where(i => i.MenuItem.CatererProfile.User.Email == SampleData.CatererEmail)
+            .Select(i => new ValueTuple<int, int>(i.MenuItemId, i.OrderId))
+            .FirstAsync());
+
+        await AssertLoadsAsync(caterer,
+            "/", "/Caterer/Dashboard", "/Caterer/MyMenus", "/Caterer/CreateMenu", $"/Caterer/EditMenu/{menuId}",
+            $"/Caterer/ManageCustomizations/{menuId}", "/CatererOrders", "/Profile/EditCaterer",
+            $"/LiveCall/Room?orderId={orderId}", $"/Documents/Receipt?orderId={orderId}", $"/Documents/Agreement?orderId={orderId}");
+    }
+
+    [Fact]
+    public async Task Every_page_loads_for_an_admin()
+    {
+        var admin = await _app.SignInAsync(SampleData.AdminEmail, SampleData.AdminPassword);
+        int menuId = await _app.DbAsync(db => db.MenuItems.Select(m => m.MenuItemId).FirstAsync());
+
+        await AssertLoadsAsync(admin,
+            "/Admin", "/Admin/Caterers", "/Admin/Menus", "/Admin/Logs", $"/Admin/EditMenu/{menuId}",
+            $"/Admin/ManageCustomizations/{menuId}");
+    }
+
+    private async Task<(int MenuId, int OrderId, int OrderItemId)> PlaceOrderAsync(HttpClient customer)
+    {
+        var menu = await _app.DbAsync(db => db.MenuItems
+            .Include(m => m.CustomizationGroups).ThenInclude(g => g.CustomizationOptions)
+            .FirstAsync());
+
+        var fields = new List<(string, object)>
+        {
+            ("menuItemId", menu.MenuItemId),
+            ("quantity", menu.MinimumOrderQuantity)
+        };
+
+        foreach (var group in menu.CustomizationGroups)
+        {
+            int optionId = group.CustomizationOptions.Single(o => o.IsDefault).CustomizationOptionId;
+            fields.Add(group.AppliesToAllGuests
+                ? ("selectedCustomizationOptionIds", optionId)
+                : ($"optionQuantities[{optionId}]", menu.MinimumOrderQuantity));
+        }
+
+        await customer.PostAsync("/Cart/Add", [.. fields]);
+        await AssertLoadsAsync(customer, "/Cart", "/Payment/Checkout");
+        await customer.CheckoutAsync();
+
+        var item = await _app.DbAsync(db => db.OrderItems.SingleAsync(i => i.Order.User.Email == SampleData.CustomerEmail));
+        return (menu.MenuItemId, item.OrderId, item.OrderItemId);
+    }
+
+    private Task<(int, int, int)> CountAsync() => _app.DbAsync(async db => (
+        await db.CatererProfiles.CountAsync(),
+        await db.Orders.CountAsync(),
+        await db.Ratings.CountAsync()));
+
+    private static async Task AssertLoadsAsync(HttpClient client, params string[] pages)
+    {
+        foreach (string page in pages)
+        {
+            var response = await client.GetAsync(page);
+            Assert.True(response.StatusCode == HttpStatusCode.OK, $"{page} returned {(int)response.StatusCode}");
+        }
+    }
+}
