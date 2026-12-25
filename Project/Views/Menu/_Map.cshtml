@@ -1,0 +1,43 @@
+@model Project.ViewModels.MenuIndexViewModel
+@using System.Text.Json
+@{
+    var data = new
+    {
+        user = Model.UserHasLocation ? new
+        {
+            lat = Model.UserLatitude,
+            lng = Model.UserLongitude,
+            title = Ui.T("Kayıtlı konumunuz", "Your Saved Location"),
+            address = Model.UserAddress,
+            distance = Ui.T($"Mesafe tercihi: {Model.UserMaxDistanceKm:0.##} km", $"Maximum distance: {Model.UserMaxDistanceKm:0.##} km")
+        } : null,
+        markers = Model.MapMarkers.Select(m => new
+        {
+            lat = m.Latitude,
+            lng = m.Longitude,
+            title = m.CatererName,
+            address = m.Address == "Address not specified" ? Ui.T("Adres belirtilmedi", "Address not specified") : m.Address,
+            distance = string.Join(" · ", new[] { m.DistanceText, m.DurationText }.Where(s => !string.IsNullOrWhiteSpace(s))),
+            menu = MenuPresentation.Title(m.MenuItemName, Ui.English),
+            price = Ui.T($"Kişi başı baz fiyat: {Ui.Money(m.BasePrice)}", $"Base price: {Ui.Money(m.BasePrice)} per guest"),
+            minimum = Ui.T($"En az {m.MinimumOrderQuantity} kişi", $"Minimum: {m.MinimumOrderQuantity} guests"),
+            url = m.DetailsUrl
+        }),
+        link = Ui.T("Menüyü incele", "View package details")
+    };
+}
+<details class="menu-map" data-map-key="@Model.GoogleMapsApiKey" data-language="@Ui.T("tr", "en")">
+    <summary>@Ui.T("Haritada göster", "Show map")</summary>
+    <p role="status" data-error="@Ui.T("Harita yüklenemedi. Aşağıdaki listeden devam edebilirsiniz.", "The map could not load. You can still browse the list below.")">
+        @Ui.T("Harita yükleniyor…", "Loading map…")
+    </p>
+    <div id="menu-location-map" hidden aria-label="@Ui.T("Firma konumları", "Caterer locations")"></div>
+    <div class="menu-legend" hidden>
+        @if (Model.UserHasLocation)
+        {
+            <span>@Ui.T("Mavi: kayıtlı konumunuz", "Blue marker: your saved location")</span>
+        }
+        <span>@Ui.T("Kırmızı: sonuçlardaki firmalar", "Red markers: caterers in the results")</span>
+    </div>
+    <script type="application/json">@Html.Raw(JsonSerializer.Serialize(data))</script>
+</details>

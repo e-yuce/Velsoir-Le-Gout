@@ -1,0 +1,133 @@
+@model Project.ViewModels.CustomizationManagementViewModel
+@{
+    bool admin = ViewContext.RouteData.Values["controller"]?.ToString() == "Admin";
+}
+
+<section class="panel mg-group-builder">
+    <h2>@(admin ? Ui.T("Seçenek grubu ekle", "Add Customization Group") : Ui.T("Seçenek grubu ekle", "Add Option Group"))</h2>
+    <p>@Ui.T("Başlangıç, ana yemek veya tatlı gibi her bölüm için bir grup oluşturun. Çoklu seçimde en az ve en fazla kaç seçenek işaretlenebileceğini belirleyin.", "Create a group for each course, such as starters, mains or desserts. For multiple choices, set the minimum and maximum number of selections.")</p>
+    <form asp-action="AddCustomizationGroup" method="post" class="mg-group-fields">
+        <input type="hidden" name="menuItemId" value="@Model.MenuItemId" />
+        <div class="mg-group-name">
+            <label for="groupName" class="form-label">@Ui.T("Grup adı", "Group Name")</label>
+            <input id="groupName" name="groupName" class="form-control" maxlength="150" required
+                   placeholder="@(admin ? Ui.T("Başlangıç seçimi", "Starter Selection") : Ui.T("Ana yemek seçimi", "Main Course Selection"))" />
+        </div>
+        <div>
+            <label for="selectionType" class="form-label">@Ui.T("Seçim türü", "Selection Type")</label>
+            <select id="selectionType" name="selectionType" class="form-select">
+                <option value="Single">@Ui.T("Tekli", "Single")</option>
+                <option value="Multiple">@Ui.T("Çoklu", "Multiple")</option>
+            </select>
+        </div>
+        <div>
+            <label for="isRequired" class="form-label">@Ui.T("Zorunlu mu?", "Required")</label>
+            <select id="isRequired" name="isRequired" class="form-select">
+                <option value="true">@Ui.T("Evet", admin ? "Required" : "Yes")</option>
+                <option value="false">@Ui.T("Hayır", admin ? "Optional" : "No")</option>
+            </select>
+        </div>
+        <div>
+            <label for="minSelection" class="form-label">@Ui.T("En az", "Min")</label>
+            <input type="number" id="minSelection" name="minSelection" value="1" min="0" class="form-control" required />
+        </div>
+        <div>
+            <label for="maxSelection" class="form-label">@Ui.T("En fazla", "Max")</label>
+            <input type="number" id="maxSelection" name="maxSelection" value="1" min="1" class="form-control" required />
+        </div>
+        <div class="mg-portion">
+            <label class="form-label" for="appliesToAllGuests">@Ui.T("Seçimler nasıl sunulsun?", "Who gets this choice?")</label>
+            <select name="appliesToAllGuests" id="appliesToAllGuests" class="form-select">
+                <option value="false">@Ui.T("Seçenekler misafirlere paylaştırılır", "Guests are split between options")</option>
+                <option value="true">@Ui.T("Her seçim tüm misafirlere sunulur", "Every guest gets each chosen option")</option>
+            </select>
+        </div>
+        <button type="submit" class="btn btn-primary">@Ui.T("Grup ekle", "Add")</button>
+    </form>
+</section>
+
+@if (Model.CustomizationGroups.Count == 0)
+{
+    <p class="mg-empty">@Ui.T("Henüz grup yok. Önce bir grup oluşturun, ardından seçeneklerini ekleyin.", admin ? "No customization groups found." : "No option groups yet. Add a group above, then add options inside it.")</p>
+}
+
+@foreach (var group in Model.CustomizationGroups.OrderBy(g => g.DisplayOrder))
+{
+    var groupId = group.CustomizationGroupId;
+    <section class="mg-group" aria-labelledby="group-@groupId">
+        <div class="mg-heading">
+            <div>
+                <h2 id="group-@groupId">@group.GroupName</h2>
+                <div class="mg-meta">
+                    <span>@(group.SelectionType == "Multiple" ? Ui.T("Çoklu seçim", "Multiple") : Ui.T("Tek seçim", "Single"))</span>
+                    <span>@(group.IsRequired ? Ui.T("Zorunlu", "Required") : Ui.T("İsteğe bağlı", "Optional"))</span>
+                    <span>@Ui.T("En az", "Min"): @group.MinSelection</span>
+                    <span>@Ui.T("En fazla", "Max"): @group.MaxSelection</span>
+                    <span>@(group.AppliesToAllGuests ? Ui.T("Tüm misafirlere", "Every guest") : Ui.T("Misafirlere paylaştırılır", "Split between guests"))</span>
+                </div>
+            </div>
+            <form asp-action="DeleteCustomizationGroup" method="post">
+                <input type="hidden" name="menuItemId" value="@Model.MenuItemId" />
+                <input type="hidden" name="groupId" value="@groupId" />
+                <button type="submit" class="btn btn-sm btn-outline-danger" aria-describedby="group-@groupId">@Ui.T("Grubu sil", "Delete Group")</button>
+            </form>
+        </div>
+
+        @if (group.CustomizationOptions.Count == 0)
+        {
+            <p class="mg-empty">@Ui.T("Bu grupta henüz seçenek yok.", admin ? "No options in this group." : "No options in this group yet.")</p>
+        }
+        @foreach (var option in group.CustomizationOptions.OrderBy(o => o.DisplayOrder))
+        {
+            var optionId = option.CustomizationOptionId;
+            <div class="mg-option">
+                <div class="mg-option-line">
+                    <div>
+                        <h3 id="option-@optionId">@option.OptionName</h3>
+                        <small class="mg-help">@Ui.T(OrderPresentation.Allergens(option.Allergens), AllergenText.Describe(option.Allergens))</small>
+                    </div>
+                    <div class="mg-price">
+                        <strong>@(option.PriceChange > 0 ? "+" : "")@Ui.Money(option.PriceChange)</strong> / @Ui.T("kişi", "guest")
+                    </div>
+                    <div class="mg-meta">
+                        @if (option.IsDefault)
+                        {
+                            <span class="mg-state is-active">@Ui.T("Varsayılan", "Default")</span>
+                        }
+                        <span>@(option.IsAvailable ? Ui.T("Aktif", "Available") : Ui.T("Gizli", "Hidden"))</span>
+                    </div>
+                    <form asp-action="DeleteCustomizationOption" method="post">
+                        <input type="hidden" name="menuItemId" value="@Model.MenuItemId" />
+                        <input type="hidden" name="optionId" value="@optionId" />
+                        <button type="submit" class="btn btn-sm btn-outline-danger" aria-describedby="option-@optionId">@Ui.T("Sil", "Delete")</button>
+                    </form>
+                </div>
+                @if (!admin)
+                {
+                    <details class="mg-option-edit">
+                        <summary>@Ui.T("Düzenle", "Edit") @option.OptionName</summary>
+                        <form asp-action="UpdateCustomizationOption" method="post" class="panel">
+                            <input type="hidden" name="menuItemId" value="@Model.MenuItemId" />
+                            <input type="hidden" name="optionId" value="@optionId" />
+                            <partial name="~/Views/Caterer/_OptionFields.cshtml" model="option" />
+                            <partial name="_AllergenFields" model="option" />
+                            <button type="submit" class="btn btn-primary">@Ui.T("Kaydet", "Save")</button>
+                        </form>
+                    </details>
+                }
+            </div>
+        }
+
+        <form asp-action="AddCustomizationOption" method="post" class="panel mg-new-option" aria-labelledby="add-@groupId group-@groupId">
+            <h3 id="add-@groupId">@Ui.T("Seçenek ekle", "Add Option")</h3>
+            <input type="hidden" name="menuItemId" value="@Model.MenuItemId" />
+            <input type="hidden" name="customizationGroupId" value="@groupId" />
+            <partial name="~/Views/Caterer/_OptionFields.cshtml" model="new CustomizationOption { CustomizationGroupId = groupId, IsAvailable = true }" />
+            @if (!admin)
+            {
+                <partial name="_AllergenFields" model="new CustomizationOption()" />
+            }
+            <button type="submit" class="btn btn-primary">@Ui.T("Seçenek ekle", "Add Option")</button>
+        </form>
+    </section>
+}

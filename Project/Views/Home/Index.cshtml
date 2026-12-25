@@ -1,309 +1,90 @@
-﻿@model Project.ViewModels.HomeIndexViewModel
-
+@model Project.ViewModels.HomeIndexViewModel
 @{
-    ViewData["Title"] = "Home";
+    ViewData["Title"] = Ui.T("Ankara’da catering", "Catering in Ankara");
+    bool caterer = User.IsInRole("Caterer");
+    bool customer = User.IsInRole("User");
+    string? Destination(MenuItem item) => caterer ? Url.Action("Dashboard", "Caterer") : customer
+        ? Url.Action("Details", "Menu", new { id = item.MenuItemId })
+        : Url.Action("Login", "Account", new { menu = item.MenuItemId });
+    string[] covers = ["dinner", "wedding", "gala"];
 }
-
-<style>
-    .home-section {
-        margin-bottom: 36px;
-    }
-
-    .home-card {
-        background: #ffffff;
-        border-radius: 18px;
-        padding: 28px;
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
-    }
-
-    .hero-section {
-        background: #1f2f46;
-        border-radius: 20px;
-        padding: 80px 45px;
-        color: white;
-    }
-
-    .hero-section h6 {
-        color: #d4b06a;
-        font-size: 15px;
-        text-transform: uppercase;
-        letter-spacing: 2px;
-        margin-bottom: 14px;
-        font-weight: 700;
-    }
-
-    .hero-section h1 {
-        font-size: 46px;
-        font-weight: 800;
-        margin-bottom: 18px;
-        color: #ffffff;
-    }
-
-    .hero-section p {
-        font-size: 18px;
-        max-width: 760px;
-        color: #f3f3f3;
-        margin-bottom: 24px;
-    }
-
-    .section-title {
-        color: #1f2f46;
-        font-weight: 800;
-        margin-bottom: 10px;
-    }
-
-    .section-subtitle {
-        color: #666;
-        margin-bottom: 22px;
-    }
-
-    .process-grid {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 18px;
-    }
-
-    .process-step {
-        background: #ffffff;
-        border: 1px solid #e5e5e5;
-        border-radius: 16px;
-        padding: 22px;
-        height: 100%;
-    }
-
-    .process-number {
-        width: 38px;
-        height: 38px;
-        border-radius: 50%;
-        background: #c8a96a;
-        color: white;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-weight: 800;
-        margin-bottom: 12px;
-    }
-
-    .process-step h4 {
-        color: #1f2f46;
-        font-weight: 800;
-        margin-bottom: 10px;
-    }
-
-    .process-step p {
-        color: #666;
-        margin-bottom: 0;
-    }
-
-    .menu-card {
-        background: #ffffff;
-        border-radius: 18px;
-        overflow: hidden;
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
-        margin-bottom: 30px;
-        height: 100%;
-    }
-
-    .menu-card img {
-        width: 100%;
-        height: 220px;
-        object-fit: contain;
-        background: #fafafa;
-        padding: 10px;
-    }
-
-    .menu-card-body {
-        padding: 24px;
-    }
-
-    .caterer-name {
-        color: #c8a96a;
-        font-weight: 700;
-        font-size: 13px;
-        text-transform: uppercase;
-        letter-spacing: 1px;
-        margin-bottom: 10px;
-    }
-
-    .menu-card h4 {
-        color: #1f2f46;
-        font-weight: 800;
-        font-size: 20px;
-        margin-bottom: 10px;
-    }
-
-    .price-row {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 12px;
-        flex-wrap: wrap;
-        margin-top: 18px;
-    }
-
-    .price {
-        font-size: 22px;
-        font-weight: 800;
-        color: #1f2f46;
-    }
-
-    @@media (max-width: 991px) {
-        .process-grid {
-            grid-template-columns: 1fr;
-        }
-
-        .hero-section h1 {
-            font-size: 36px;
-        }
-    }
-</style>
-
-<div class="home-section hero-section">
-    <h6>Welcome to Velsoir Le Goût</h6>
-
-    <h1>Luxury catering for private and corporate events</h1>
-
-    <p>
-        Velsoir Le Goût connects users with premium caterers. Browse catering packages,
-        compare service styles, customise menu selections, and complete the ordering process
-        from one platform.
-    </p>
-
-    @if (User.Identity != null && User.Identity.IsAuthenticated && User.IsInRole("User"))
-    {
-        <a asp-controller="Menu" asp-action="Index" class="btn btn-success">
-            Browse Catering Packages
-        </a>
-    }
-    else if (User.Identity != null && User.Identity.IsAuthenticated && User.IsInRole("Caterer"))
-    {
-        <a asp-controller="Caterer" asp-action="Dashboard" class="btn btn-success">
-            Go to Caterer Dashboard
-        </a>
-    }
-    else
-    {
-        <a asp-controller="Account" asp-action="Login" class="btn btn-success">
-            Login to Continue
-        </a>
-    }
-</div>
-
-<div class="home-section home-card">
-    <h2 class="section-title">The Seamless Execution Process</h2>
-
-    <p class="section-subtitle">
-        High-net-worth individuals and corporate event planners value time above all else.
-        Velsoir Le Goût keeps the event planning process simple.
-    </p>
-
-    <div class="process-grid">
-        <div class="process-step">
-            <div class="process-number">1</div>
-
-            <h4>Select Your Atelier</h4>
-
-            <p>
-                Choose a catering house that aligns with your event’s design DNA.
-            </p>
-        </div>
-
-        <div class="process-step">
-            <div class="process-number">2</div>
-
-            <h4>Tailor the Menu</h4>
-
-            <p>
-                Collaborate directly with executive chefs to customize a bespoke menu.
-            </p>
-        </div>
-
-        <div class="process-step">
-            <div class="process-number">3</div>
-
-            <h4>Flawless Execution</h4>
-
-            <p>
-                The collective handles white-glove staffing, visual styling, and elite gastronomy on-site.
-            </p>
-        </div>
-    </div>
-</div>
-
-<div class="home-section">
-    <h2 class="section-title">Featured Catering Packages</h2>
-
-    <p class="section-subtitle">
-        Recent catering packages available from approved caterers.
-    </p>
-
-    @if (Model.FeaturedMenus != null && Model.FeaturedMenus.Count > 0)
-    {
-        <div class="row">
-            @foreach (var item in Model.FeaturedMenus)
+@section Styles {
+    <link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
+}
+<section class="cover-story" aria-label="@Ui.T("Ankara’da catering", "Catering in Ankara")">
+    <picture>
+        <source media="(max-width:700px)" srcset="/images/menus/dinner.webp" />
+        <img class="scene" src="/images/menus/dinner-wide.webp" alt="" width="1600" height="900" fetchpriority="high" />
+    </picture>
+    <div class="shell story-body">
+        <div>
+            <p class="eyebrow">@Ui.T("Ankara’da catering", "Catering in Ankara")</p>
+            <h1>@Ui.T("Bir sofra,", "One table,")<br /><em>@Ui.T("binbir lezzet.", "many tastes.")</em></h1>
+            <p class="intro-text">@Ui.T("Menünüzü seçin, porsiyonları misafirlerinizin damak zevkine göre paylaşın.", "Choose a menu and divide the portions to suit your guests.")</p>
+            @if (caterer)
             {
-                var imagePath = string.IsNullOrWhiteSpace(item.ImagePath)
-                    ? "/images/no-photo.svg"
-                    : item.ImagePath;
-
-                var catererName = item.CatererProfile != null
-                    ? item.CatererProfile.BrandName
-                    : "Catering Partner";
-
-                <div class="col-lg-6 mb-4">
-                    <div class="menu-card">
-                        <img src="@imagePath"
-                             alt="@item.Name"
-                             onerror="this.src='/images/no-photo.svg';" />
-
-                        <div class="menu-card-body">
-                            <div class="caterer-name">@catererName</div>
-
-                            <h4>@item.Name</h4>
-
-                            <p style="color:#666;">
-                                @item.Description
-                            </p>
-
-                            <p style="color:#666;margin-bottom:0;">
-                                <strong>Minimum Guest Count:</strong>
-                                @item.MinimumOrderQuantity
-                            </p>
-
-                            <div class="price-row">
-                                <div class="price">
-                                    @item.BasePrice.ToString("0.00") TL
-                                </div>
-
-                                @if (User.Identity != null && User.Identity.IsAuthenticated && User.IsInRole("User"))
-                                {
-                                    <a asp-controller="Menu"
-                                       asp-action="Details"
-                                       asp-route-id="@item.MenuItemId"
-                                       class="btn btn-success">
-                                        View Package
-                                    </a>
-                                }
-                                else
-                                {
-                                    <a asp-controller="Account"
-                                       asp-action="Login"
-                                       class="btn btn-secondary">
-                                        Login to Order
-                                    </a>
-                                }
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                <a class="btn btn-primary" asp-controller="Caterer" asp-action="Dashboard">@Ui.T("Panelime git", "Open dashboard") <span aria-hidden="true">→</span></a>
+            }
+            else
+            {
+                <a class="btn btn-primary" href="@(customer ? Url.Action("Index", "Menu") : "#menus")">@Ui.T("Menüleri keşfet", "Explore menus") <span aria-hidden="true">→</span></a>
             }
         </div>
+        <div class="gallery" hidden>
+            @for (int i = 0; i < covers.Length; i++)
+            {
+                string[] labels = [Ui.T("Akşam yemeği", "Dinner"), Ui.T("Düğün sofrası", "Wedding table"), Ui.T("Gala", "Gala")];
+                <button type="button" data-photo="@covers[i]" aria-label="@labels[i]" aria-pressed="@(i == 0 ? "true" : "false")"><img src="/images/menus/@(covers[i]).webp" width="60" height="60" alt="" fetchpriority="low" /></button>
+            }
+            <button type="button" class="circle" data-direction="-1" aria-label="@Ui.T("Önceki fotoğraf", "Previous photo")">←</button>
+            <button type="button" class="circle" data-direction="1" aria-label="@Ui.T("Sonraki fotoğraf", "Next photo")">→</button>
+        </div>
+    </div>
+</section>
+<section id="menus" class="shell selection" aria-labelledby="selection-title">
+    <div class="selection-title">
+        <h2 id="selection-title">@Ui.T("Yeni menüler", "Latest menus")</h2>
+        @if (customer)
+        {
+            <a asp-controller="Menu" asp-action="Index">@Ui.T("Tüm menüler", "All menus") →</a>
+        }
+    </div>
+    @if (Model.FeaturedMenus.Count == 0)
+    {
+        <p>@Ui.T("Henüz menü yok. Firmalar menülerini yayınladığında burada görebilirsiniz.", "No menus yet. They will appear here when caterers publish them.")</p>
     }
     else
     {
-        <div class="home-card">
-            <h4>No catering packages available yet.</h4>
-            <p>Caterers will appear here after they create menus.</p>
+        <div class="quick-filter" hidden>
+            <label><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="m16 16 5 5"/></svg>
+                <input type="search" placeholder="@Ui.T("Menü veya firma ara", "Find a menu or caterer")" aria-label="@Ui.T("Yeni menülerde ara", "Search recent menus")" />
+            </label>
+            <label><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 8m2 3q4 1 4 6"/></svg>
+                <input type="number" min="1" max="@PackagePricing.MaxGuests" inputmode="numeric" placeholder="@Ui.T("Kişi sayısı", "Guests")" aria-label="@Ui.T("Kişi sayısı", "Guests")" />
+            </label>
+            <button type="button" class="plain" aria-label="@Ui.T("Filtreleri temizle", "Clear filters")">×</button>
         </div>
+        <p class="match-count" role="status" data-label="@Ui.T("menü", "menus")" data-empty="@Ui.T("Eşleşen menü yok. Filtreleri değiştirin veya temizleyin.", "No menus match. Change or clear the filters.")"></p>
+        <div class="menu-grid">
+            @foreach (var item in Model.FeaturedMenus)
+            {
+                <a class="menu-tile" href="@Destination(item)" data-min="@item.MinimumOrderQuantity">
+                    <div class="dish"><img src="@MenuPresentation.Photo(item.ImagePath)" loading="lazy" alt="" width="480" height="300" /></div>
+                    <p>@item.CatererProfile.BrandName</p>
+                    <h3>@MenuPresentation.Title(item.Name, Ui.English)</h3>
+                    <div class="tile-meta"><span>@Ui.T($"En az {item.MinimumOrderQuantity} kişi", $"Min. {item.MinimumOrderQuantity} guests")</span><span>@Ui.Money(item.BasePrice) @Ui.T("/ kişi", "/ guest")</span></div>
+                </a>
+            }
+        </div>
+        <p class="selection-note">@Ui.T("Fiyatlar kişi başı temel ücrettir. İçecekler ve diğer ücretli seçimler ayrıca hesaplanır.", "Base prices are per guest. Drinks and other paid selections cost extra.")</p>
     }
-</div>
+</section>
+<section class="shell guide" id="how">
+    <h2>@Ui.T("Nasıl çalışır?", "How it works")</h2>
+    <ol>
+        <li>@Ui.T("Menüleri karşılaştırın. Seçenekleri görmek için giriş yapın.", "Compare menus. Sign in to see each package’s options.")</li>
+        <li>@Ui.T("Kişi sayısını girin ve her yemekten kaç porsiyon istediğinizi seçin.", "Enter your guest count and choose how many portions of each dish to serve.")</li>
+        <li>@Ui.T("Adres ve tarihinizi girin. Deneme ödemesinden sonra firma yanıtını siparişlerinizden takip edin.", "Enter your address and date. After demo payment, check your orders for the caterer’s response.")</li>
+    </ol>
+</section>
+@section Scripts { <script src="~/js/home.js" asp-append-version="true"></script> }

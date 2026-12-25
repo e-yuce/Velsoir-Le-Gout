@@ -1,93 +1,99 @@
 @model Project.Models.Payment
 @inject PaymentService Payments
-
 @{
     var state = Payments.StateOf(Model);
-    // The money went straight back.
     bool cameTooLate = state == PaymentState.Paid && Model.Orders.All(o => o.Refund?.RequestedAt == Model.PaidAt);
-
     var (title, text) = state switch
     {
-        PaymentState.Paid when cameTooLate =>
-            ("Paid too late", "Your payment arrived after the time was over, so the order was already cancelled. You get all of it back."),
-        PaymentState.Paid =>
-            ("Order Placed", "This is a demo: no real payment was taken. You can download the receipt and agreement for each order."),
-        PaymentState.Failed =>
-            ("Payment failed", "The payment did not go through. Your date is still held for you, so you can try again."),
-        PaymentState.TimeIsUp =>
-            ("Time is up", "The order was not paid in time, so the date is no longer held. If you did pay, you get the money back."),
-        _ =>
-            ("Waiting for your payment", "The payment company has not confirmed it yet. If you have paid, this page updates by itself.")
+        PaymentState.Paid when cameTooLate => (
+            Ui.T("Ödeme geç ulaştı", "Paid too late"),
+            Ui.T("Ödemeniz ulaştığında süre dolmuş ve sipariş iptal edilmişti. Tutarın tamamı iade edilecek.", "Your payment arrived after the order was cancelled. You will get a full refund.")),
+        PaymentState.Paid => (
+            Ui.T("Siparişiniz alındı", "Order Placed"),
+            Ui.T("Demo ödeme tamamlandı. Gerçek bir ödeme alınmadı. Her siparişin makbuzunu ve sözleşmesini aşağıdan indirebilirsiniz.", "This is a demo: no real payment was taken. You can download the receipt and agreement for each order.")),
+        PaymentState.Failed => (
+            Ui.T("Ödeme başarısız", "Payment failed"),
+            Ui.T("Seçtiğiniz tarih hâlâ sizin için ayrılmış durumda. Tekrar deneyebilirsiniz.", "The payment did not go through. Your date is still held for you, so you can try again.")),
+        PaymentState.TimeIsUp => (
+            Ui.T("Ödeme süresi doldu", "Time is up"),
+            Ui.T("Ödeme süresi dolduğu için tarih artık size ayrılmıyor. Ödeme yaptıysanız tutar iade edilecek.", "The order was not paid in time, so the date is no longer held. If you did pay, you get the money back.")),
+        _ => (
+            Ui.T("Ödeme onayı bekleniyor", "Waiting for your payment"),
+            Ui.T("Ödeme kuruluşundan onay bekliyoruz. Ödeme yaptıysanız bu sayfa kendiliğinden güncellenecek.", "The payment company has not confirmed it yet. If you have paid, this page updates by itself."))
     };
-
     ViewData["Title"] = title;
 }
 
-<div style="max-width:820px;margin:70px auto;background:white;padding:40px;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,0.08);text-align:center;">
-    <h2 style="color:#1f2f46;font-weight:700;">@title</h2>
-
-    <p>@text</p>
-
-    @if (state is PaymentState.Waiting or PaymentState.Failed)
-    {
-        <p>Pay before <strong>@Model.ExpiresAt.ToIstanbul().ToString("HH:mm")</strong>, or the order is cancelled.</p>
-
-        <a asp-action="Pay" asp-route-id="@Model.PaymentId" class="btn btn-success">
-            @(state == PaymentState.Failed ? "Try again" : "Go to payment")
-        </a>
-    }
-
+<div class="ord-page ord-result ord-stack">
+    <header class="ord-outcome">
+        @if (state == PaymentState.Waiting)
+        {
+            <span class="spinner-border" aria-hidden="true"></span>
+        }
+        else if (state == PaymentState.Paid && !cameTooLate)
+        {
+            <svg width="56" height="56" viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="28" cy="28" r="26"/><path d="M16 28l8 8 16-17"/></svg>
+        }
+        <h1>@title</h1>
+        <p>@text</p>
+        @if (state is PaymentState.Waiting or PaymentState.Failed)
+        {
+            <p>@Ui.T("Siparişin iptal edilmemesi için son ödeme saati:", "Pay before") <strong>@Model.ExpiresAt.ToIstanbul().ToString("HH:mm")</strong>@Ui.T(" (Türkiye saati).", " (Istanbul time), or the order is cancelled.")</p>
+            <a asp-action="Pay" asp-route-id="@Model.PaymentId" class="btn btn-primary">@(state == PaymentState.Failed ? Ui.T("Tekrar dene", "Try again") : Ui.T("Ödemeye git", "Go to payment"))</a>
+        }
+        @if (state != PaymentState.Paid)
+        {
+            <div id="payment-retry" class="alert alert-warning mt-3" role="status" hidden>@Ui.T("Ödeme durumu güncellenemedi. Yeniden deneniyor…", "Could not update payment status. Retrying…")</div>
+            <noscript><p>@Ui.T("Güncel durumu görmek için sayfayı yenileyin.", "Refresh the page to check payment status.")</p></noscript>
+        }
+    </header>
     @foreach (var order in Model.Orders.OrderBy(o => o.OrderId))
     {
-        <div style="background:#f8f8f8;border-radius:14px;padding:20px;margin:25px 0;text-align:left;">
-            <h4 style="color:#1f2f46;">@order.CatererProfile.BrandName</h4>
-            <p>Order ID: <strong>#@order.OrderId</strong></p>
-            <p>Total: <strong>@order.TotalPrice.ToString("0.00") TL</strong></p>
-            <p>Status: <strong>@order.OrderStatus.Label()</strong></p>
-            <p><partial name="_PaymentStatus" model="order" /></p>
-            <p>Date: <strong>@order.CreatedAt.ToIstanbul().ToString("dd.MM.yyyy HH:mm")</strong></p>
-
+        <article class="panel">
+            <div class="ord-between">
+                <div>
+                    <div class="ord-label">@Ui.T("Sipariş", "Order ID:") #@order.OrderId · @order.CreatedAt.ToIstanbul().ToString("dd.MM.yyyy HH:mm")</div>
+                    <h2>@order.CatererProfile.BrandName</h2>
+                </div>
+                <div class="ord-total">@Ui.T("Toplam", "Total") <strong>@Ui.Money(order.TotalPrice)</strong></div>
+            </div>
+            <p class="ord-status">
+                <span>@Ui.T("Durum:", "Status:") <strong>@Ui.T(OrderPresentation.Status(order.OrderStatus), order.OrderStatus.Label())</strong></span>
+                <partial name="_PaymentStatus" model="order" />
+            </p>
             <partial name="_EventDetails" model="order" />
-
             @if (order.PaymentStatus != PaymentStatus.Unpaid)
             {
-                <a asp-controller="Documents"
-                   asp-action="Receipt"
-                   asp-route-orderId="@order.OrderId"
-                   class="btn btn-success">
-                    Download Receipt PDF
-                </a>
-
-                <a asp-controller="Documents"
-                   asp-action="Agreement"
-                   asp-route-orderId="@order.OrderId"
-                   class="btn btn-warning">
-                    Download Agreement PDF
-                </a>
+                <div class="ord-actions">
+                    <a asp-controller="Documents" asp-action="Receipt" asp-route-orderId="@order.OrderId" class="btn btn-secondary">@Ui.T("Makbuzu indir (PDF)", "Download Receipt PDF")</a>
+                    <a asp-controller="Documents" asp-action="Agreement" asp-route-orderId="@order.OrderId" class="btn btn-secondary">@Ui.T("Sözleşmeyi indir (PDF)", "Download Agreement PDF")</a>
+                </div>
             }
-        </div>
+        </article>
     }
-
-    <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">
-        <a asp-controller="Orders" asp-action="MyOrders" class="btn btn-primary">
-            View My Orders
-        </a>
-
-        <a asp-controller="Home" asp-action="Index" class="btn btn-secondary">
-            Back to Home
-        </a>
+    <div class="ord-actions justify-content-center">
+        <a asp-controller="Orders" asp-action="MyOrders" class="btn btn-primary">@Ui.T("Siparişlerime git", "View My Orders")</a>
+        <a asp-controller="Home" asp-action="Index" class="btn btn-secondary">@Ui.T("Ana sayfaya dön", "Back to Home")</a>
     </div>
 </div>
 
 @if (state != PaymentState.Paid)
 {
     <script>
-        setInterval(async () => {
-            const response = await fetch("@Url.Action("State", new { id = Model.PaymentId })").catch(() => null);
-
-            if (response?.ok && await response.text() !== "@state") {
-                location.reload();
+        async function checkPayment() {
+            const warning = document.getElementById('payment-retry');
+            try {
+                const response = await fetch('@Url.Action("State", new { id = Model.PaymentId })', { cache: 'no-store' });
+                warning.hidden = response.ok;
+                if (response.ok && await response.text() !== '@state') {
+                    location.reload();
+                    return;
+                }
+            } catch {
+                warning.hidden = false;
             }
-        }, 3000);
+            setTimeout(checkPayment, 3000);
+        }
+        setTimeout(checkPayment, 3000);
     </script>
 }

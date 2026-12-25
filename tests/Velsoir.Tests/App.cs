@@ -81,11 +81,16 @@ public sealed class App : WebApplicationFactory<Program>
         return await query(scope.ServiceProvider.GetRequiredService<VelsoirLeGoutContext>());
     }
 
-    public HttpClient Browser() => CreateClient(new WebApplicationFactoryClientOptions
+    public HttpClient Browser(bool english = true)
     {
-        BaseAddress = new Uri("https://localhost"),
-        AllowAutoRedirect = false
-    });
+        var client = CreateClient(new WebApplicationFactoryClientOptions
+        {
+            BaseAddress = new Uri("https://localhost"),
+            AllowAutoRedirect = false
+        });
+        if (english) client.DefaultRequestHeaders.Add("Cookie", "Velsoir.Language=en");
+        return client;
+    }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {

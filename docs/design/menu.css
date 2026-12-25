@@ -1,0 +1,260 @@
+* { box-sizing:border-box }
+body {
+  --paper:#fbf8f0; --ink:#29271f; --muted:#655f54; --accent:#94432e; --line:#d9d2c5;
+  --button:var(--accent); --button-text:#fff; --display:News,Georgia,serif; --weight:430;
+  --gutter:clamp(20px,5.7vw,100px); --gap:clamp(22px,2.2vw,38px);
+  margin:0; background:var(--paper); color:var(--ink); font:500 15px/1.5 DM,Arial,sans-serif;
+}
+.pazar {
+  --paper:#fffef9; --ink:#143e30; --muted:#506058; --line:#d9dfd4; --accent:#17543e;
+  --display:DM,Arial,sans-serif; --weight:730; --radius:20px; --gap:22px;
+}
+.gece {
+  --paper:#221617; --ink:#fff6e7; --line:#594142; --muted:#dbc9c0; --accent:#edbc85;
+  --button-text:#321b16; --radius:4px; --weight:400;
+}
+h1,h2,p { margin:0 }
+h1,h2,.details strong { font-family:var(--display); font-weight:var(--weight); letter-spacing:-.035em; line-height:1.06 }
+h2 { font-size:clamp(31px,3.1vw,50px) }
+small { font-size:12px; font-weight:720; letter-spacing:.17em; text-transform:uppercase; color:var(--accent) }
+input,select,button { background:none; border:none; font:inherit; color:inherit; padding:0; min-width:0 }
+button,select,a { cursor:pointer; touch-action:manipulation }
+button,a,.city,.sort,.rating,.terms,form label { display:inline-flex; align-items:center; gap:8px }
+button,a,select { min-height:44px; text-decoration:none; color:inherit }
+button { justify-content:center }
+button:hover,a:hover { color:var(--accent) }
+:focus-visible { outline:3px solid #1384ff; outline-offset:3px; box-shadow:0 0 0 3px #fff }
+#catalogue:focus { outline:0; box-shadow:none }
+.symbols,.sr,.skip:not(:focus) { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+.skip:focus { position:fixed; top:12px; left:12px; z-index:5; background:var(--paper); padding:12px }
+.icon { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; flex:none }
+.wrap { width:min(100% - 2 * var(--gutter),1440px); margin-inline:auto }
+header { border-bottom:1px solid var(--line) }
+.top,.actions,nav,.toolbar,footer,.feature-info,.pager,.reel,.categories,form,#status { display:flex; align-items:center }
+.top,footer,.feature-info { justify-content:space-between }
+.top { min-height:72px; gap:6px; font-size:14px; font-weight:620 }
+.brand { display:block; font:550 clamp(22px,3vw,34px)/1 News,Georgia,serif; letter-spacing:-.055em; min-height:0; padding:12px 0 7px; white-space:nowrap }
+.brand em { font-weight:420; color:var(--accent) }
+nav,.city { display:none }
+.actions { gap:10px }
+.actions button { min-width:42px; position:relative }
+[data-action=lang] { color:var(--muted); font-size:12px; gap:5px }
+.current { color:var(--ink); font-weight:800 }
+[data-action=saved] { border-radius:50%; border:1px solid var(--line); width:44px }
+[data-action=saved] b { position:absolute; right:-6px; top:-3px; background:var(--button); color:var(--button-text); border-radius:40px; min-width:20px; font-size:12px; line-height:20px }
+.primary,.primary:hover { background:var(--button); color:var(--button-text); min-height:50px; padding:0 22px; gap:16px; font-weight:700; border-radius:var(--radius,2px); white-space:nowrap }
+.primary:hover { filter:brightness(1.12) }
+form { background:var(--paper); border:1px solid #aca599; padding:5px; border-radius:var(--radius,3px); flex-wrap:wrap }
+form label { flex:1; min-width:0; padding:0 12px; color:var(--muted); font-size:14px }
+form input { width:100%; color:var(--ink); min-height:45px }
+form input::placeholder { color:var(--muted); opacity:1 }
+form label:first-child { flex-basis:100%; border-bottom:1px solid var(--line); margin-bottom:5px }
+form input[type=number] { appearance:textfield; -moz-appearance:textfield }
+form input::-webkit-inner-spin-button { appearance:none }
+.feature { position:relative; isolation:isolate; overflow:hidden; color:white }
+.cover,.feature::before { position:absolute; inset:0; height:100%; width:100%; object-fit:cover; z-index:-2 }
+.feature::before { content:''; z-index:-1; background:linear-gradient(transparent 45%,#170f04ce) }
+.feature-info { gap:12px }
+.feature-info small { display:block; color:inherit; font-size:10px }
+.pager { gap:8px }
+.pager button { width:44px; border-radius:50%; border:1px solid #fffc; color:white; background:#10090042 }
+.pager button:hover { color:#261913; background:white }
+.pager button:first-child svg { transform:rotate(180deg) }
+
+/* A: split cover and spacious three-column menu. */
+.sofra .intro { display:grid; align-items:center; gap:28px; padding-block:32px; border-bottom:1px solid var(--line) }
+.lead small { display:flex; align-items:center; gap:13px }
+.lead small::before { content:''; width:36px; height:1px; background:currentColor }
+.lead h1 { font-size:clamp(49px,13vw,78px); line-height:.99; font-weight:400; margin:24px 0 14px }
+.lead em { color:var(--accent) }
+.lead p { color:var(--muted); font-size:clamp(16px,1.29vw,20px); max-width:44ch; line-height:1.55; font-weight:440 }
+.lead form { margin-top:24px; background:#fffdf9 }
+.sofra .feature { min-height:245px; aspect-ratio:1.55; width:100%; display:flex; align-items:end; border-radius:3px }
+.sofra .feature-info { width:100%; padding:18px }
+.sofra [data-menu]:not(.menu) { display:block; text-align:left; font:440 23px/1.05 News,Georgia,serif; letter-spacing:-.02em; color:white }
+.sofra [data-menu] small { font-family:DM,Arial,sans-serif; margin-bottom:11px; font-weight:660; letter-spacing:.12em }
+.sofra .feature .icon-right { vertical-align:middle }
+.sofra [data-menu] .icon-right { display:none }
+
+/* B: filter by occasion, then compare compact cards. */
+.pazar header { border:0 }
+.pazar .brand { font-family:DM,Arial,sans-serif; font-weight:850; letter-spacing:-.075em; padding:8px 0 }
+.pazar .brand em { font:italic 550 1.08em News,Georgia,serif; letter-spacing:-.055em }
+.pazar .intro { background:#ecf1df; padding:34px 0 24px; text-align:center }
+.pazar h1 { font-size:clamp(37px,4.1vw,68px); letter-spacing:-.055em }
+.pazar h1 em { font:italic 520 1.11em/.97 News,Georgia,serif; color:#245d43 }
+.pazar form { max-width:760px; margin:24px auto 14px; border-color:#93a78e; padding:7px; box-shadow:0 4px 0 #2243140d }
+.pazar .primary { border-radius:40px }
+.categories { flex-wrap:wrap; gap:7px; justify-content:center }
+.categories button { font-size:13px; gap:6px; font-weight:650; border:1px solid #b1c2a7; padding:0 12px; border-radius:30px }
+.categories button:hover { border-color:var(--ink) }
+.categories [aria-pressed=true] { background:#ffce7a; border-color:#ffce7a; color:#392812 }
+.categories svg { width:18px }
+.pazar h2 { font-size:clamp(25px,2.1vw,36px) }
+.pazar .photo { aspect-ratio:1.32 }
+.pazar .details strong { font-size:21px; line-height:1.16 }
+.pazar .price b { color:var(--accent) }
+
+/* C: a manually browsable dinner selection and a price list. */
+.gece header { position:absolute; inset:0 0 auto; z-index:2; border-color:#ffffff45; background:#21131559; --line:#ffffff80; --muted:#f2dfd2 }
+.gece .feature { padding:154px 0 30px; background:#251a17 }
+.gece .feature::before { background:linear-gradient(90deg,#1f1215eb,transparent 100%),linear-gradient(#130809c7,transparent 40%,#180f1073) }
+.gece .cover { object-position:60% 63% }
+.gece .feature-info { flex-direction:column; align-items:start; gap:40px }
+.gece .feature-info small { font-size:12px; color:var(--accent) }
+.gece h1 { max-width:10ch; text-wrap:balance; font-size:clamp(54px,7vw,116px); line-height:.97; margin:26px 0 16px; font-weight:390; letter-spacing:-.04em }
+.gece .feature-copy p { display:flex; flex-wrap:wrap; gap:2px 8px; font-size:15px; color:#fff5e7 }
+.gece .feature-copy i { font-style:normal; color:var(--accent) }
+.gece .feature-copy .primary { margin-top:26px }
+.reel { gap:8px; width:100% }
+.reel .pager { margin-left:auto }
+[data-slide] { width:56px; height:56px; padding:3px; border:1px solid transparent; border-radius:5px }
+[data-slide] img { width:100%; height:100%; object-fit:cover; border-radius:3px }
+[data-slide][aria-pressed=true] { border-color:var(--accent) }
+.gece .toolbar { flex-wrap:wrap; gap:20px 5px }
+.gece form { order:3; width:100%; border-color:#8b716d }
+.gece .sort { border:0; padding:0 }
+.gece .sort svg { display:none }
+.gece .sort select { max-width:105px }
+.gece .photo { aspect-ratio:1.9 }
+.gece .price b { color:var(--accent) }
+
+/* Catalogue and detail panel. */
+.toolbar { padding:34px 0 22px; justify-content:space-between; gap:8px }
+.sort { font-size:14px; font-weight:650; border:1px solid var(--line); border-radius:var(--radius,2px); padding:0 10px }
+.sort select { font-size:13px; width:106px; background:transparent }
+.sort option { background:var(--paper) }
+.sort svg { width:16px }
+#status { justify-content:space-between; color:var(--muted) }
+#status button { text-decoration:underline }
+#status:has(button) { margin-bottom:16px }
+#cards { display:grid; gap:32px var(--gap); grid-template-columns:minmax(0,1fr) }
+article { position:relative; min-width:0 }
+.menu { display:block; width:100%; text-align:left; color:inherit }
+.photo { display:block; overflow:hidden; aspect-ratio:1.55; border-radius:var(--radius,3px); background:var(--line) }
+.photo img { display:block; width:100%; height:100%; object-fit:cover; transition:transform .4s ease }
+.photo img[src*="seafood"] { object-position:50% 67% }
+.menu:hover .photo img { transform:scale(1.035) }
+.save,[data-action=close] { position:absolute; top:14px; right:14px; width:44px; background:#fffdf7; color:#34291c; border-radius:50%; box-shadow:0 1px 6px #2421102e }
+.save:hover { color:#8c301a }
+.save[aria-pressed=true] { color:#982e24 }
+[aria-pressed=true] .icon-heart { fill:currentColor }
+.details { padding:17px 1px 0; display:grid; grid-template-columns:1fr auto; align-items:center; gap:10px; font-size:14px }
+.vendor,.terms { color:var(--muted) }
+.rating { gap:4px; justify-self:end; font-weight:700; color:var(--ink) }
+.rating span { color:var(--muted); font-weight:470 }
+.icon-star,.terms svg { width:16px; height:16px; vertical-align:text-bottom }
+.icon-star { color:var(--accent) }
+.details strong { grid-column:1/-1; font-size:clamp(26px,2vw,34px) }
+.price { text-align:right; white-space:nowrap; color:var(--muted) }
+.price b { color:var(--ink); font-size:17px }
+.note,footer { color:var(--muted); font-size:14px; margin-top:32px }
+footer { border-top:1px solid var(--line); padding-block:24px; gap:20px }
+footer a { text-decoration:underline }
+dialog { width:min(465px,92vw); max-height:90dvh; padding:30px; background:var(--paper); color:var(--ink); border:none; border-radius:var(--radius,5px) }
+dialog::backdrop { background:#1c1613a6 }
+body:has(dialog[open]) { overflow:hidden }
+dialog h2 { font-size:32px; margin:5px 38px 12px 0 }
+dialog p { margin:10px 0 18px }
+dialog img { width:100%; height:170px; object-fit:cover; border-radius:var(--radius,2px) }
+dialog .row { width:100%; justify-content:space-between; border-top:1px solid var(--line); padding:10px 0; text-align:left }
+dialog .row b { white-space:nowrap }
+dl { display:grid; grid-template-columns:1fr auto; row-gap:6px; border-top:1px solid var(--line); padding-top:15px }
+dd { margin:0; text-align:right }
+dl :nth-last-child(-n+2) { font-weight:750 }
+dialog .primary { width:100% }
+dialog .note { margin-bottom:0 }
+@media(max-width:440px) {
+  .toolbar h2 { font-size:25px }
+  .sort { padding:0 4px }
+  .sort svg,.gece .feature-copy i:first-of-type { display:none }
+  .gece .feature-copy p span:first-child { flex-basis:100% }
+  .sofra .feature-info { padding:14px; gap:6px }
+  .sofra [data-menu]:not(.menu) { font-size:20px }
+  .reel { gap:3px }
+  .details { font-size:13px }
+  .price b { font-size:15px }
+}
+@media(min-width:620px) {
+  .actions { gap:22px }
+  .city { display:inline-flex }
+  .city svg { width:18px }
+  form { flex-wrap:nowrap }
+  form label:first-child { flex:1.75; border-bottom:0; border-right:1px solid var(--line); margin-bottom:0 }
+  .sofra .intro { grid-template-columns:.98fr 1.02fr; gap:4vw; padding-block:42px }
+  .lead h1 { font-size:6.6vw }
+  .sofra .feature { height:100%; aspect-ratio:auto }
+  .sofra .feature-info { padding:24px }
+  .sofra [data-menu] .icon-right { display:inline }
+  .pazar form { border-radius:50px; margin:30px auto 24px }
+  .pazar form label { font-size:16px; padding:0 20px; gap:12px }
+  .pazar .primary { padding:0 32px }
+  .pazar .intro { padding-block:52px 36px }
+  .categories { gap:12px }
+  .categories button { font-size:14px; padding:0 18px }
+  .toolbar { padding:40px 0 26px }
+  .sort { padding:0 16px }
+  .sort select,.gece .sort select { width:134px; font-size:14px; max-width:none }
+  #cards { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .gece .feature { padding:176px 0 48px }
+  .gece .feature-info { flex-direction:row; align-items:end; gap:20px }
+  .gece .feature::before { background:linear-gradient(90deg,#1f1215fa,#21111594 36%,transparent 80%),linear-gradient(#130809b8,transparent 34%,#180f108a) }
+  .reel { width:auto; flex-wrap:wrap; justify-content:end; max-width:240px; gap:14px }
+  [data-slide] { width:68px; height:68px }
+  .gece form { margin-left:auto }
+  .gece #cards { grid-template-columns:1fr; gap:0 }
+  .gece article { border-top:1px solid var(--line); padding-block:20px }
+  .gece .menu { display:flex; gap:22px; padding-right:58px }
+  .gece .photo { width:26%; flex:none; aspect-ratio:1.65 }
+  .gece .details { flex:1; padding:0 }
+  .gece .details strong { grid-column:1 }
+  .gece .price { grid-area:2/2/4/3; align-self:end }
+  .gece .save { top:50%; transform:translateY(-50%); right:0; color:var(--accent); background:none; border:1px solid var(--line) }
+}
+@media(min-width:620px) and (max-width:1110px) {
+  .categories { max-width:540px; margin-inline:auto }
+  .lead form { flex-wrap:wrap }
+  .lead form label:first-child { flex-basis:100%; border:0; border-bottom:1px solid var(--line); margin-bottom:5px }
+  .sofra .feature-info { flex-wrap:wrap }
+  .sofra .pager { margin-left:auto }
+  .sofra .feature::before { background:linear-gradient(transparent 30%,#170f04e8) }
+}
+@media(max-width:939px) {
+  .top { flex-wrap:wrap; padding-top:7px }
+  nav { display:flex; order:3; width:100%; justify-content:space-between; gap:8px; font-size:13px }
+  .gece header { background:#211315a8 }
+}
+@media(min-width:940px) {
+  .top { min-height:86px; font-size:15px }
+  nav { display:flex; gap:clamp(24px,3vw,54px) }
+  .actions { gap:26px }
+  .sofra .intro { min-height:clamp(490px,40vw,660px); padding-block:clamp(36px,3.2vw,60px) }
+  .lead h1 { font-size:clamp(68px,6.5vw,108px); margin-block:32px 16px }
+  .lead form { margin-top:34px }
+  .sofra .feature-info { padding:32px }
+  .sofra [data-menu]:not(.menu) { font-size:31px }
+  #cards { grid-template-columns:repeat(3,minmax(0,1fr)) }
+  .gece .feature { padding:clamp(164px,12.4vw,220px) 0 64px }
+  .gece .toolbar { gap:24px }
+  .gece form { width:min(47vw,565px); order:0 }
+  .gece .sort svg { display:inline }
+  .gece .menu { gap:36px; padding-right:8% }
+  .gece .photo { width:20%; max-width:260px }
+  .gece .details { grid-template-columns:1fr .45fr .5fr; column-gap:26px; font-size:16px }
+  .gece .details strong { grid-row:2; font-size:clamp(28px,2.6vw,48px) }
+  .gece .rating { grid-area:1/2/2/3; justify-self:start }
+  .gece .terms { grid-area:2/2/3/3 }
+  .gece .price { grid-area:1/3/3/4; align-self:center }
+  .gece .price b { font-size:24px }
+  .gece .feature-copy p { font-size:17px; gap:14px }
+  .reel { max-width:none; gap:12px }
+  [data-slide] { width:82px; height:82px }
+  .reel .pager { margin-left:14px }
+}
+@media(min-width:1280px) {
+  .pazar #cards { grid-template-columns:repeat(4,minmax(0,1fr)) }
+  .gece .cover { object-position:50% 59% }
+}
+@media(prefers-reduced-motion:reduce) {
+  .menu:hover .photo img { transform:none; transition:none }
+}

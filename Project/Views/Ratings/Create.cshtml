@@ -1,60 +1,60 @@
 @model Project.ViewModels.RatingCreateViewModel
-
 @{
-    ViewData["Title"] = "Rate Order";
+    ViewData["Title"] = Ui.T("Siparişi değerlendir", "Rate Order");
+    var scores = new[]
+    {
+        Ui.T("Zayıf", "Poor"), Ui.T("Orta", "Fair"), Ui.T("İyi", "Good"),
+        Ui.T("Çok iyi", "Very Good"), Ui.T("Mükemmel", "Excellent")
+    };
 }
 
-<div style="max-width:760px;margin:45px auto;background:white;padding:35px;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,0.08);">
-    <h2 style="color:#1f2f46;font-weight:700;">Rate Your Order</h2>
-
-    <p style="color:#666;">
-        Ratings are linked to completed purchases only.
-    </p>
-
-    <div style="background:#f8f8f8;padding:18px;border-radius:14px;margin-bottom:25px;">
-        <p style="margin-bottom:6px;"><strong>Menu Item:</strong> @Model.MenuItemName</p>
-        <p style="margin-bottom:0;"><strong>Caterer:</strong> @Model.CatererName</p>
-    </div>
-
-    <div asp-validation-summary="All" class="text-danger mb-3"></div>
-
-    <form asp-action="Create" method="post">
+<div class="ord-page ord-rating">
+    <header class="ord-head">
+        <div class="ord-overline">@Ui.T("Sipariş", "Order") #@Model.OrderId</div>
+        <h1>@Ui.T("Siparişinizi değerlendirin", "Rate Your Order")</h1>
+        <p>@Ui.T("Yalnızca tamamlanan siparişler için değerlendirme yapabilirsiniz.", "Ratings are linked to completed purchases only.")</p>
+    </header>
+    <form asp-action="Create" method="post" class="panel ord-form">
+        <div class="ord-rating-title">
+            <div class="ord-label">@Model.CatererName</div>
+            <h2>@MenuPresentation.Title(Model.MenuItemName ?? "", Ui.English)</h2>
+        </div>
+        <div asp-validation-summary="All" class="text-danger" role="alert"></div>
         <input type="hidden" asp-for="OrderItemId" />
-
-        <div class="mb-3">
-            <label asp-for="MenuRating" class="form-label">Menu Item Rating</label>
-            <select asp-for="MenuRating" class="form-select">
-                <option value="">Select rating</option>
-                <option value="5">5 - Excellent</option>
-                <option value="4">4 - Very Good</option>
-                <option value="3">3 - Good</option>
-                <option value="2">2 - Fair</option>
-                <option value="1">1 - Poor</option>
-            </select>
-            <span asp-validation-for="MenuRating" class="text-danger"></span>
+        <div class="ord-pair">
+            <div>
+                <label asp-for="MenuRating" class="form-label">@Ui.T("Menü puanı", "Menu Item Rating")</label>
+                <select asp-for="MenuRating" class="form-select" required aria-describedby="menu-error" data-val-required="@Ui.T("Menü puanı seçin.", "Select a menu item rating.")">
+                    <option value="">@Ui.T("Puan seçin", "Select rating")</option>
+                    @for (var i = scores.Length; i >= 1; i--)
+                    {
+                        <option value="@i">@i - @scores[i - 1]</option>
+                    }
+                </select>
+                <span asp-validation-for="MenuRating" id="menu-error" class="text-danger"></span>
+            </div>
+            <div>
+                <label asp-for="CatererRating" class="form-label">@Ui.T("Firma puanı", "Caterer Rating")</label>
+                <select asp-for="CatererRating" class="form-select" required aria-describedby="caterer-error" data-val-required="@Ui.T("Firma puanı seçin.", "Select a caterer rating.")">
+                    <option value="">@Ui.T("Puan seçin", "Select rating")</option>
+                    @for (var i = scores.Length; i >= 1; i--)
+                    {
+                        <option value="@i">@i - @scores[i - 1]</option>
+                    }
+                </select>
+                <span asp-validation-for="CatererRating" id="caterer-error" class="text-danger"></span>
+            </div>
         </div>
-
-        <div class="mb-3">
-            <label asp-for="CatererRating" class="form-label">Caterer Rating</label>
-            <select asp-for="CatererRating" class="form-select">
-                <option value="">Select rating</option>
-                <option value="5">5 - Excellent</option>
-                <option value="4">4 - Very Good</option>
-                <option value="3">3 - Good</option>
-                <option value="2">2 - Fair</option>
-                <option value="1">1 - Poor</option>
-            </select>
-            <span asp-validation-for="CatererRating" class="text-danger"></span>
+        <div>
+            <label asp-for="Comment" class="form-label">@Ui.T("Yorum (isteğe bağlı)", "Comment")</label>
+            <textarea asp-for="Comment" class="form-control" rows="5" maxlength="1000" aria-describedby="comment-error"
+                      placeholder="@Ui.T("Yemekler ve servis nasıldı?", "How were the food and service?")"></textarea>
+            <span asp-validation-for="Comment" id="comment-error" class="text-danger"></span>
         </div>
-
-        <div class="mb-3">
-            <label asp-for="Comment" class="form-label">Comment</label>
-            <textarea asp-for="Comment" class="form-control" rows="5" placeholder="Write your experience..."></textarea>
-            <span asp-validation-for="Comment" class="text-danger"></span>
+        <div class="ord-actions">
+            <button type="submit" class="btn btn-primary">@Ui.T("Değerlendirmeyi gönder", "Submit Rating")</button>
+            <a asp-controller="Orders" asp-action="MyOrders" class="btn btn-secondary">@Ui.T("Vazgeç", "Cancel")</a>
         </div>
-
-        <button type="submit" class="btn btn-success">Submit Rating</button>
-        <a asp-controller="Orders" asp-action="MyOrders" class="btn btn-secondary">Cancel</a>
     </form>
 </div>
 

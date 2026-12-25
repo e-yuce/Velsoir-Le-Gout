@@ -200,8 +200,12 @@ namespace Project.Controllers
         }
 
         [HttpGet]
-        public IActionResult Login()
+        public IActionResult Login(int? menu = null)
         {
+            // Only a package id can cross sign-in, never a user-supplied redirect URL.
+            if (menu is > 0) HttpContext.Session.SetInt32("SelectedMenu", menu.Value);
+            else HttpContext.Session.Remove("SelectedMenu");
+
             bool twoFactorEnabled = IsTwoFactorEnabled();
 
             if (!twoFactorEnabled)
@@ -664,6 +668,11 @@ namespace Project.Controllers
 
         private IActionResult RedirectByRole(User user)
         {
+            int? menu = HttpContext.Session.GetInt32("SelectedMenu");
+            HttpContext.Session.Remove("SelectedMenu");
+            if (user.Role.Name == "User" && menu.HasValue)
+                return RedirectToAction("Details", "Menu", new { id = menu.Value });
+
             if (user.Role.Name == "Admin")
             {
                 return RedirectToAction("Index", "Admin");

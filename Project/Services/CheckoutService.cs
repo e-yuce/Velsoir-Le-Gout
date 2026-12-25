@@ -15,7 +15,7 @@ namespace Project.Services
     }
 
     /// <param name="Problem">What to tell the customer when a caterer cannot take the event.</param>
-    public record CheckoutResult(CheckoutOutcome Outcome, List<Order> Orders, string? Problem = null);
+    public record CheckoutResult(CheckoutOutcome Outcome, List<Order> Orders, BookingProblem? Problem = null);
 
     public class CheckoutService
     {
@@ -98,7 +98,7 @@ namespace Project.Services
             return new CheckoutResult(CheckoutOutcome.Placed, orders);
         }
 
-        private async Task<string?> FindProblemAsync(int catererProfileId, EventDetailsViewModel details)
+        private async Task<BookingProblem?> FindProblemAsync(int catererProfileId, EventDetailsViewModel details)
         {
             DateOnly date = details.Date!.Value;
 

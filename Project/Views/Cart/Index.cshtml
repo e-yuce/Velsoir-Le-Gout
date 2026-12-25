@@ -1,158 +1,96 @@
 @model Project.ViewModels.CartViewModel
-
 @{
-    ViewData["Title"] = "Cart";
+    ViewData["Title"] = Ui.T("Sepetim", "Cart");
 }
 
-<div style="max-width:1100px;margin:40px auto;background:white;padding:30px;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,0.08);">
-    <h2 style="color:#1f2f46;font-weight:700;">Your Catering Cart</h2>
-
-    <p style="color:#666;">
-        Guest count applies to the package. Each selection group can be split by guest count.
-    </p>
-
-    @if (TempData["SuccessMessage"] != null)
-    {
-        <div class="alert alert-success">@TempData["SuccessMessage"]</div>
-    }
-
-    @if (TempData["ErrorMessage"] != null)
-    {
-        <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
-    }
-
+<div class="ord-page">
+    <partial name="~/Views/Orders/_Messages.cshtml" />
     @if (Model.Items.Count == 0)
     {
-        <p>Your cart is empty.</p>
-
-        <a asp-controller="Menu" asp-action="Index" class="btn btn-primary">
-            Browse Menu Table
-        </a>
+        <section class="ord-empty">
+            <svg viewBox="0 0 80 64" width="80" height="64" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                <path d="M6 46h68l-5 6H11zM11 46a29 29 0 0 1 58 0M40 17v-5M21 37q3-8 12-11" />
+                <circle cx="40" cy="9" r="3" />
+            </svg>
+            <h1>@Ui.T("Sepetiniz boş.", "Your cart is empty.")</h1>
+            <p>@Ui.T("Menünüzü seçin, ardından her yemeği kaç kişiye servis edeceğinizi belirleyin.", "Choose a menu and decide how many guests to serve each dish to.")</p>
+            <a asp-controller="Menu" asp-action="Index" class="btn btn-primary">@Ui.T("Menüleri keşfet", "Browse Menu Table")</a>
+        </section>
     }
     else
     {
-        <div class="table-responsive">
-            <table class="table table-bordered align-middle">
-                <thead>
-                    <tr>
-                        <th>Package</th>
-                        <th>Caterer</th>
-                        <th>Selected Package Options</th>
-                        <th>Guest Count</th>
-                        <th>Base Total</th>
-                        <th>Option Total</th>
-                        <th>Subtotal</th>
-                        <th style="width:120px;">Actions</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-                    @foreach (var item in Model.Items)
-                    {
-                        <tr>
-                            <td>
-                                <strong>@item.MenuItemName</strong>
-                                <br />
-                                @if (item.Problem != null)
-                                {
-                                    <div class="alert alert-danger py-2">@item.Problem Remove it to continue.</div>
-                                }
-                                <small>@item.Description</small>
-                            </td>
-
-                            <td>@item.CatererName</td>
-
-                            <td>
-                                @if (item.SelectedOptionDetails.Count == 0)
-                                {
-                                    <span>No selected options</span>
-                                }
-                                else
-                                {
-                                    var groupedOptions = item.SelectedOptionDetails
-                                        .GroupBy(o => o.GroupName)
-                                        .OrderBy(g => g.Key);
-
-                                    foreach (var group in groupedOptions)
-                                    {
-                                        <div style="margin-bottom:10px;">
-                                            <strong>@group.Key</strong>
-
-                                            @foreach (var option in group)
-                                            {
-                                                <div style="margin-left:10px;margin-top:4px;">
-                                                    @option.OptionName
-                                                    <span class="badge bg-info text-dark">
-                                                        @option.Quantity guests
-                                                    </span>
-
-                                                    @if (option.PriceChange != 0)
-                                                    {
-                                                        <br />
-                                                        <small>
-                                                            @option.PriceChange.ToString("0.00") TL x @option.Quantity =
-                                                            @option.LineTotal.ToString("0.00") TL
-                                                        </small>
-                                                    }
-
-                                                    <small class="d-block text-muted">@AllergenText.Describe(option.Allergens)</small>
-                                                </div>
-                                            }
-                                        </div>
-                                    }
-                                }
-                            </td>
-
-                            <td>
-                                <strong>@item.Quantity guests</strong>
-                                <br />
-                                <small class="text-muted">
-                                    Remove and re-add to change split quantities.
-                                </small>
-                            </td>
-
-                            <td>@item.BaseTotal.ToString("0.00") TL</td>
-
-                            <td>@item.CustomizationTotal.ToString("0.00") TL</td>
-
-                            <td>
-                                <strong>@item.Subtotal.ToString("0.00") TL</strong>
-                            </td>
-
-                            <td>
-                                <form asp-action="Remove" method="post" style="display:inline;">
-                                    <input type="hidden" name="cartItemId" value="@item.CartItemId" />
-
-                                    <button type="submit" class="btn btn-sm btn-danger">
-                                        Remove
-                                    </button>
-                                </form>
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
-
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-top:25px;">
-            <form asp-action="Clear" method="post">
-                <button type="submit" class="btn btn-secondary">
-                    Clear Cart
-                </button>
-            </form>
-
-            <div style="text-align:right;">
-                <h3 style="color:#1f2f46;">
-                    Total: @Model.TotalPrice.ToString("0.00") TL
-                </h3>
-
+        <header class="ord-head ord-between">
+            <div>
+                <div class="ord-overline">@Ui.T("01 / 03 · Menü seçimi", "01 / 03 · Menu selection")</div>
+                <h1>@Ui.T("Sepetim", "Your Catering Cart")</h1>
+            </div>
+            <a asp-controller="Menu" asp-action="Index">@Ui.T("Menülere dön", "Back to menus")</a>
+        </header>
+        <div class="ord-split">
+            <div class="ord-stack">
+                @foreach (var item in Model.Items)
+                {
+                    var title = MenuPresentation.Title(item.MenuItemName, Ui.English);
+                    <article class="panel ord-package" aria-labelledby="package-@item.CartItemId">
+                        <div class="ord-product">
+                            <img src="@MenuPresentation.Photo(item.ImagePath)" width="128" height="112" alt="" />
+                            <div>
+                                <div class="ord-label">@item.CatererName</div>
+                                <h2 id="package-@item.CartItemId">@title</h2>
+                                <span>@item.Quantity @Ui.T("kişi", "guests")</span>
+                            </div>
+                            <form asp-action="Remove" method="post">
+                                <input type="hidden" name="cartItemId" value="@item.CartItemId" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger" aria-label="@Ui.T("Kaldır", "Remove"): @title">@Ui.T("Kaldır", "Remove")</button>
+                            </form>
+                        </div>
+                        @if (item.Problem is string problem)
+                        {
+                            <div class="alert alert-danger mt-3" role="alert">@Ui.T(OrderPresentation.Message(problem), problem) @Ui.T("Devam etmek için bu menüyü kaldırın.", "Remove it to continue.")</div>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(item.Description))
+                        {
+                            <p class="ord-note mt-3">@item.Description</p>
+                        }
+                        <partial name="_Selections" model="item" />
+                        <dl class="ord-prices">
+                            <div><dt>@Ui.T("Menü", "Base total") · @Ui.Money(item.BasePrice) × @item.Quantity</dt><dd>@Ui.Money(item.BaseTotal)</dd></div>
+                            <div><dt>@Ui.T("Ek seçimler", "Option total")</dt><dd>@Ui.Money(item.CustomizationTotal)</dd></div>
+                            <div><dt>@Ui.T("Ara toplam", "Subtotal")</dt><dd>@Ui.Money(item.Subtotal)</dd></div>
+                        </dl>
+                    </article>
+                }
+                <div class="ord-between">
+                    <small>@Ui.T("Kişi dağılımını değiştirmek için menüyü kaldırıp yeniden ekleyin.", "Remove and re-add a package to change the split between guests.")</small>
+                    <form asp-action="Clear" method="post">
+                        <button type="submit" class="btn btn-secondary">@Ui.T("Sepeti boşalt", "Clear Cart")</button>
+                    </form>
+                </div>
+            </div>
+            <aside class="panel ord-summary ord-sticky" aria-labelledby="cart-summary">
+                <h2 id="cart-summary">@Ui.T("Sipariş özeti", "Order Summary")</h2>
+                @foreach (var item in Model.Items)
+                {
+                    <div class="ord-between ord-line">
+                        <div>@MenuPresentation.Title(item.MenuItemName, Ui.English)<small class="d-block">@item.Quantity @Ui.T("kişi", "guests")</small></div>
+                        <strong>@Ui.Money(item.Subtotal)</strong>
+                    </div>
+                }
+                <div class="ord-total">@Ui.T("Toplam", "Total") <strong>@Ui.Money(Model.TotalPrice)</strong></div>
                 @if (Model.CanCheckout)
                 {
-                    <a asp-controller="Payment" asp-action="Checkout" class="btn btn-success">
-                        Proceed to Checkout
-                    </a>
+                    <a asp-controller="Payment" asp-action="Checkout" class="btn btn-primary w-100">@Ui.T("Etkinlik bilgilerine geç", "Proceed to Checkout") <span aria-hidden="true">→</span></a>
+                    <small class="d-block mt-3">@Ui.T("Sonraki adımda tarih, saat ve adresi belirleyin.", "Choose the date, time and address in the next step.")</small>
                 }
-            </div>
+                else
+                {
+                    <div class="alert alert-danger mb-0" role="alert">
+                        @(Model.TotalPrice > PackagePricing.MaxAmount
+                            ? Ui.T("Sepet tutarı üst sınırı aşıyor. Devam etmek için bir menüyü kaldırın.", "Your total exceeds the payment limit. Remove a package to continue.")
+                            : Ui.T("Devam etmek için sepetinizdeki uyarıları kontrol edin.", "Check the warnings in your cart before continuing."))
+                    </div>
+                }
+            </aside>
         </div>
     }
 </div>

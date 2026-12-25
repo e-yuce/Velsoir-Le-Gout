@@ -1,101 +1,78 @@
 @model Project.ViewModels.RegisterViewModel
-@using Project.Models
-
 @{
-    ViewData["Title"] = "Register";
-    List<Role> roles = ViewBag.Roles as List<Role> ?? new List<Role>();
+    ViewData["Title"] = Ui.T("Kayıt ol", "Register");
+    var roles = ViewBag.Roles as List<Role> ?? new List<Role>();
 }
 
-<div style="max-width:560px;margin:60px auto;background:white;padding:35px;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,0.08);">
-    <h2 style="color:#1f2f46;font-weight:700;">Create Account</h2>
+<section class="account-page account-spread account-register" aria-labelledby="account-title">
+    <figure class="account-photo">
+        <img src="~/images/menus/wedding.webp" alt="" fetchpriority="high" />
+        <figcaption>
+            <span class="account-kicker">@Ui.T("Gecenin seçkisi", "Tonight’s selection")</span>
+            @Ui.T("Düğün Yemeği", "Wedding Dinner")
+        </figcaption>
+    </figure>
 
-    <p style="color:#666;">
-        Register as a user or catering partner.
-    </p>
+    <div class="account-body">
+        <p class="account-kicker">@Ui.T("Yeni üyelik", "Registration")</p>
+        <h1 id="account-title">@Ui.T("Hesap oluştur", "Create Account")</h1>
+        <p class="account-intro">@Ui.T("Müşteri veya yemek firması olarak kayıt olun.", "Register as a user or catering partner.")</p>
 
-    <div asp-validation-summary="All" class="text-danger"></div>
-
-    <form asp-controller="Account" asp-action="Register" method="post" autocomplete="off">
-        <div style="position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden;" aria-hidden="true">
-            <label asp-for="Website">Website</label>
-            <input asp-for="Website" tabindex="-1" autocomplete="off" value="" />
-        </div>
-
-        <div class="mb-3">
-            <label asp-for="FullName" class="form-label">Full Name</label>
-            <input asp-for="FullName"
-                   class="form-control"
-                   maxlength="150"
-                   autocomplete="name" />
-            <span asp-validation-for="FullName" class="text-danger"></span>
-        </div>
-
-        <div class="mb-3">
-            <label asp-for="Email" class="form-label">Email</label>
-            <input asp-for="Email"
-                   class="form-control"
-                   maxlength="150"
-                   autocomplete="email" />
-            <span asp-validation-for="Email" class="text-danger"></span>
-        </div>
-
-        <div class="mb-3">
-            <label asp-for="Phone" class="form-label">Phone</label>
-            <input asp-for="Phone"
-                   class="form-control"
-                   maxlength="30"
-                   autocomplete="tel" />
-            <span asp-validation-for="Phone" class="text-danger"></span>
-        </div>
-
-        <div class="mb-3">
-            <label asp-for="RoleId" class="form-label">Account Type</label>
-
-            <select asp-for="RoleId" class="form-select">
-                <option value="">Select account type</option>
-
-                @foreach (var role in roles)
-                {
-                    <option value="@role.RoleId">@role.Name</option>
-                }
-            </select>
-
-            <span asp-validation-for="RoleId" class="text-danger"></span>
-        </div>
-
-        <div class="mb-3">
-            <label asp-for="Password" class="form-label">Password</label>
-            <input asp-for="Password"
-                   class="form-control"
-                   value=""
-                   maxlength="100"
-                   autocomplete="new-password" />
-            <span asp-validation-for="Password" class="text-danger"></span>
-
-            <small class="text-muted">
-                Minimum 10 characters, with uppercase, lowercase, number, and symbol.
-            </small>
-        </div>
-
-        <div class="mb-3">
-            <label asp-for="ConfirmPassword" class="form-label">Confirm Password</label>
-            <input asp-for="ConfirmPassword"
-                   class="form-control"
-                   value=""
-                   maxlength="100"
-                   autocomplete="new-password" />
-            <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
-        </div>
-
-        <button type="submit" class="btn btn-primary" style="background:#c8a96a;border:none;">
-            Register
-        </button>
-
-        <a asp-controller="Account" asp-action="Login" class="btn btn-secondary">
-            Back to Login
-        </a>
-    </form>
-</div>
+        <form asp-controller="Account" asp-action="Register" method="post" autocomplete="off" class="account-form">
+            <div class="visually-hidden" aria-hidden="true">
+                <label asp-for="Website">@Ui.T("İnternet sitesi", "Website")</label>
+                <input asp-for="Website" tabindex="-1" autocomplete="off" value="" />
+            </div>
+            <partial name="_AccountErrors" />
+            <div class="account-pair">
+                <div>
+                    <label asp-for="FullName" class="form-label">@Ui.T("Ad soyad", "Full Name")</label>
+                    <input asp-for="FullName" class="form-control" maxlength="150" autocomplete="name" required
+                           aria-describedby="name-error" data-val-required="@Ui.T("Adınızı ve soyadınızı girin.", "Enter your full name.")" />
+                    <span asp-validation-for="FullName" id="name-error"></span>
+                </div>
+                <div>
+                    <label asp-for="RoleId" class="form-label">@Ui.T("Hesap türü", "Account Type")</label>
+                    <select asp-for="RoleId" class="form-select" required aria-describedby="role-error"
+                            data-val-required="@Ui.T("Hesap türünü seçin.", "Select an account type.")">
+                        <option value="">@Ui.T("Hesap türü seçin", "Select account type")</option>
+                        @foreach (var role in roles)
+                        {
+                            var name = role.Name switch { "User" => "Müşteri", "Caterer" => "Yemek firması", _ => role.Name };
+                            <option value="@role.RoleId">@Ui.T(name, role.Name)</option>
+                        }
+                    </select>
+                    <span asp-validation-for="RoleId" id="role-error"></span>
+                </div>
+            </div>
+            <div class="account-pair">
+                <div>
+                    <label asp-for="Email" class="form-label">@Ui.T("E-posta", "Email")</label>
+                    <input asp-for="Email" class="form-control" maxlength="150" autocomplete="email" required
+                           aria-describedby="email-error" data-val-required="@Ui.T("E-posta adresinizi girin.", "Enter your email.")"
+                           data-val-email="@Ui.T("Geçerli bir e-posta adresi girin.", "Enter a valid email address.")" />
+                    <span asp-validation-for="Email" id="email-error"></span>
+                </div>
+                <div>
+                    <label asp-for="Phone" class="form-label">@Ui.T("Telefon", "Phone")</label>
+                    <span class="account-optional">@Ui.T("(isteğe bağlı)", "(optional)")</span>
+                    <input asp-for="Phone" type="tel" class="form-control" maxlength="30" autocomplete="tel" aria-describedby="phone-error"
+                           data-val-regex="@Ui.T("Yalnızca rakam ve telefon işaretleri kullanın.", "Use only digits and common phone symbols.")" />
+                    <span asp-validation-for="Phone" id="phone-error"></span>
+                </div>
+            </div>
+            <partial name="_NewPassword" model="Model" />
+            <button type="submit" class="btn btn-primary account-submit">
+                @Ui.T("Kayıt ol", "Register")
+                <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 12h17m-7-7 7 7-7 7" /></svg>
+            </button>
+        </form>
+        <p class="account-switch">
+            @Ui.T("Zaten hesabınız var mı?", "Already have an account?")
+            <a asp-action="Login">@Ui.T("Giriş yapın", "Back to Login")</a>
+        </p>
+    </div>
+</section>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

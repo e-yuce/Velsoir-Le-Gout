@@ -1,0 +1,8 @@
+@if (TempData["SuccessMessage"] is string success)
+{
+    <div class="alert alert-success" role="status">@Ui.T(OrderPresentation.Message(success), success)</div>
+}
+@if (TempData["ErrorMessage"] is string error)
+{
+    <div class="alert alert-danger" role="alert">@Ui.T(OrderPresentation.Message(error), error)</div>
+}

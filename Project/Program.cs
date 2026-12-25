@@ -45,6 +45,7 @@ builder.Services.AddScoped<IEmailService, EmailService>();
 builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 
 builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<UiLanguage>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<ICartService, CartService>();
 builder.Services.AddScoped<CheckoutService>();

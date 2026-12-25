@@ -1,22 +1,22 @@
 @model Project.Models.CustomizationOption
 
 <fieldset class="mb-3">
-    <legend style="font-size:1rem;">Allergens in this option</legend>
+    <legend class="fs-6">@Ui.T("Bu seçenekteki alerjenler", "Allergens in this option")</legend>
 
     @foreach (var allergen in Enum.GetValues<Allergen>())
     {
         <label class="form-check form-check-inline">
             <input type="checkbox" name="allergens" value="@allergen" class="form-check-input"
                    checked="@(Model.Allergens?.Contains(allergen) == true)" />
-            @allergen.Label()
+            @Ui.T(OrderPresentation.AllergenName(allergen), allergen.Label())
         </label>
     }
 
     <label class="form-check mt-2">
         <input type="checkbox" name="allergensConfirmed" value="true" class="form-check-input"
                checked="@(Model.Allergens != null)" />
-        I checked the recipe. The list above is complete, even if nothing is ticked.
+        @Ui.T("Tarifi kontrol ettim. Hiçbir kutu işaretli olmasa da liste eksiksizdir.", "I checked the recipe. The list above is complete, even if nothing is ticked.")
     </label>
 
-    <small class="text-muted">Until you tick this, customers read "@AllergenText.Describe(null)".</small>
+    <small class="text-muted">@Ui.T($"Onaylayana kadar müşteriler şu uyarıyı görür: {OrderPresentation.Allergens(null)}", $"Until you tick this, customers read \"{AllergenText.Describe(null)}\".")</small>
 </fieldset>

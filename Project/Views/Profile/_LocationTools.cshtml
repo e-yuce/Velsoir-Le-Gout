@@ -1,0 +1,20 @@
+@model string
+@{
+    var mapsAvailable = !string.IsNullOrWhiteSpace(Model) && Model != "YOUR_GOOGLE_MAPS_API_KEY";
+}
+@if (!mapsAvailable)
+{
+    <p class="account-hint">@Ui.T("Harita şu anda kullanılamıyor. Adresinizi yazabilir veya tarayıcınızın konumunu kullanabilirsiniz.", "The map is unavailable. You can still type your address or use your browser’s location.")</p>
+}
+<div class="account-actions my-3">
+    <button type="button" id="use-current-location-button" class="btn btn-secondary">
+        @Ui.T("Konumumu kullan", "Use My Current Location")
+    </button>
+    @if (mapsAvailable)
+    {
+        <button type="button" id="geocode-address-button" class="btn btn-secondary">
+            @Ui.T("Adresi haritada bul", "Convert Typed Address to Coordinates")
+        </button>
+    }
+</div>
+<div id="profile-location-status" role="status" aria-live="polite"></div>

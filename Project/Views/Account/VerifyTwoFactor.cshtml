@@ -1,44 +1,37 @@
 @model Project.ViewModels.VerifyTwoFactorViewModel
-
 @{
-    ViewData["Title"] = "Verify Code";
+    ViewData["Title"] = Ui.T("Kodu doğrula", "Verify Code");
     var message = Context.Session.GetString("2FA_Message");
+    const string sent = "A verification code was sent to ";
 }
 
-<div style="max-width:500px;margin:60px auto;background:white;padding:30px;border-radius:15px;box-shadow:0 10px 25px rgba(0,0,0,0.1);">
-
-    <h2>Two-Factor Verification</h2>
-
+<section class="account-page account-box" aria-labelledby="account-title">
+    <p class="account-kicker">@Ui.T("Giriş yap", "Login")</p>
+    <h1 id="account-title">@Ui.T("İki adımlı doğrulama", "Two-Factor Verification")</h1>
     @if (!string.IsNullOrEmpty(message))
     {
-        <div style="background:#eef6ff;padding:10px;border-radius:10px;margin-bottom:15px;">
-            @message
-        </div>
+        var translation = message.StartsWith(sent, StringComparison.Ordinal)
+            ? $"{message[sent.Length..].TrimEnd('.')} adresine bir doğrulama kodu gönderdik."
+            : message;
+        <p class="account-intro" role="status">@Ui.T(translation, message)</p>
     }
-
-    <p style="color:#666;">
-        Enter the 6-digit verification code sent to your email address.
-    </p>
-
-    <div asp-validation-summary="All" class="text-danger"></div>
-
-    <form asp-action="VerifyTwoFactor" method="post">
-        <input asp-for="Code"
-               class="form-control"
-               placeholder="Enter 6-digit code"
-               autocomplete="one-time-code"
-               inputmode="numeric"
-               maxlength="6" />
-
-        <span asp-validation-for="Code" class="text-danger"></span>
-
-        <br />
-
-        <button type="submit" class="btn btn-primary">Verify</button>
-
-        <a asp-controller="Account" asp-action="Login" class="btn btn-secondary">
-            Cancel
-        </a>
+    <form asp-action="VerifyTwoFactor" method="post" class="account-form">
+        <partial name="_AccountErrors" />
+        <div>
+            <label asp-for="Code" class="form-label">@Ui.T("6 haneli doğrulama kodu", "Verification code")</label>
+            <input asp-for="Code" class="form-control account-code" placeholder="@Ui.T("6 haneli kodu girin", "Enter 6-digit code")"
+                   autocomplete="one-time-code" inputmode="numeric" maxlength="6" required aria-describedby="code-error"
+                   data-val-required="@Ui.T("Doğrulama kodunu girin.", "Enter your verification code.")"
+                   data-val-length="@Ui.T("Kod 6 haneli olmalıdır.", "Code must be 6 digits.")" />
+            <span asp-validation-for="Code" id="code-error"></span>
+        </div>
+        <div class="account-actions">
+            <button type="submit" class="btn btn-primary">@Ui.T("Doğrula", "Verify")</button>
+            <a asp-action="Login" class="btn btn-secondary">@Ui.T("Vazgeç", "Cancel")</a>
+        </div>
     </form>
+</section>
 
-</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

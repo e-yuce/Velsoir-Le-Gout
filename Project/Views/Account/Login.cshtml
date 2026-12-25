@@ -1,117 +1,63 @@
 @model Project.ViewModels.LoginViewModel
-
 @{
-    ViewData["Title"] = "Login";
+    ViewData["Title"] = Ui.T("Giriş yap", "Login");
 }
 
-<style>
-    .auth-wrapper {
-        max-width: 520px;
-        margin: 60px auto;
-    }
+<section class="account-page account-spread" aria-labelledby="account-title">
+    <figure class="account-photo">
+        <img src="~/images/menus/dinner.webp" alt="" fetchpriority="high" />
+        <figcaption>
+            <span class="account-kicker">@Ui.T("Gecenin seçkisi", "Tonight’s selection")</span>
+            @Ui.T("Özel Akşam Yemeği", "Private Dinner")
+        </figcaption>
+    </figure>
 
-    .auth-card {
-        background: #ffffff;
-        border-radius: 18px;
-        padding: 35px;
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
-    }
+    <div class="account-body">
+        <p class="account-kicker">@ViewData["Title"]</p>
+        <h1 id="account-title">@Ui.T("Hoş geldiniz", "Welcome back")</h1>
 
-    .auth-card h2 {
-        color: #1f2f46;
-        font-weight: 700;
-        margin-bottom: 10px;
-    }
-
-    .auth-card p {
-        color: #777777;
-        margin-bottom: 25px;
-    }
-
-    .form-label {
-        font-weight: 600;
-        color: #1f2f46;
-    }
-
-    .form-control {
-        border-radius: 10px;
-        padding: 12px;
-    }
-
-    .btn-auth {
-        background: #c8a96a;
-        color: white;
-        border: none;
-        border-radius: 10px;
-        padding: 12px 20px;
-        font-weight: 600;
-        width: 100%;
-    }
-
-    .btn-auth:hover {
-        background: #1f2f46;
-        color: white;
-    }
-
-    .auth-link {
-        margin-top: 20px;
-        text-align: center;
-    }
-
-    .validation-summary-errors ul {
-        padding-left: 18px;
-        color: #c0392b;
-    }
-
-    .success-message {
-        background: #eaf7ea;
-        color: #2d6a2d;
-        border: 1px solid #b7e0b7;
-        padding: 12px;
-        border-radius: 10px;
-        margin-bottom: 20px;
-    }
-</style>
-
-<div class="auth-wrapper">
-    <div class="auth-card">
-        <h2>Login</h2>
-        <p>Enter your email and password.</p>
-
-        @if (TempData["SuccessMessage"] != null)
+        @if (TempData["SuccessMessage"] is string message)
         {
-            <div class="success-message">
-                @TempData["SuccessMessage"]
-            </div>
+            var success = message switch
+            {
+                "Your email is confirmed. You can sign in now." => "E-posta adresiniz doğrulandı. Şimdi giriş yapabilirsiniz.",
+                "Your password is changed. Please sign in." => "Şifreniz değiştirildi. Lütfen tekrar giriş yapın.",
+                "Check your email. We sent you a link to finish your registration." => "Kaydınızı tamamlamak için e-posta adresinize gönderdiğimiz bağlantıyı açın.",
+                "Check your email. We sent you a link to finish your registration. Customers will see your kitchen once an admin approves it." => "Kaydınızı tamamlamak için e-posta adresinize gönderdiğimiz bağlantıyı açın. Firmanız yönetici onayından sonra müşterilere görünür.",
+                _ => message
+            };
+            <div class="alert alert-success" role="status">@Ui.T(success, message)</div>
         }
 
-        <div asp-validation-summary="All" class="text-danger mb-3"></div>
-
-        <form asp-action="Login" method="post">
-            <div class="mb-3">
-                <label asp-for="Email" class="form-label"></label>
-                <input asp-for="Email" class="form-control" />
-                <span asp-validation-for="Email" class="text-danger"></span>
+        <form asp-action="Login" method="post" class="account-form">
+            <partial name="_AccountErrors" />
+            <div>
+                <label asp-for="Email" class="form-label">@Ui.T("E-posta", "Email")</label>
+                <input asp-for="Email" class="form-control" autocomplete="username" required
+                       aria-describedby="email-error" data-val-required="@Ui.T("E-posta adresinizi girin.", "Enter your email.")"
+                       data-val-email="@Ui.T("Geçerli bir e-posta adresi girin.", "Enter a valid email address.")" />
+                <span asp-validation-for="Email" id="email-error"></span>
             </div>
-
-            <div class="mb-3">
-                <label asp-for="Password" class="form-label"></label>
-                <input asp-for="Password" class="form-control" />
-                <span asp-validation-for="Password" class="text-danger"></span>
+            <div>
+                <div class="account-label-row">
+                    <label asp-for="Password" class="form-label">@Ui.T("Şifre", "Password")</label>
+                    <a asp-action="ForgotPassword">@Ui.T("Şifrenizi mi unuttunuz?", "Forgot your password?")</a>
+                </div>
+                <input asp-for="Password" class="form-control" autocomplete="current-password" required
+                       aria-describedby="password-error" data-val-required="@Ui.T("Şifrenizi girin.", "Enter your password.")" />
+                <span asp-validation-for="Password" id="password-error"></span>
             </div>
-
-            <button type="submit" class="btn-auth">Continue</button>
+            <button type="submit" class="btn btn-primary account-submit">
+                @Ui.T("Devam et", "Continue")
+                <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 12h17m-7-7 7 7-7 7" /></svg>
+            </button>
         </form>
-
-        <div class="auth-link">
-            <a asp-controller="Account" asp-action="ForgotPassword">Forgot your password?</a>
-        </div>
-
-        <div class="auth-link">
-            <a asp-controller="Account" asp-action="Register">Don't have an account? Register</a>
-        </div>
+        <p class="account-switch">
+            @Ui.T("Hesabınız yok mu?", "Don't have an account?")
+            <a asp-action="Register">@Ui.T("Kayıt olun", "Register")</a>
+        </p>
     </div>
-</div>
+</section>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

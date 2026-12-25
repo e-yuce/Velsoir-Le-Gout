@@ -1,57 +1,52 @@
 @model Project.Services.DemoPaySession
-
 @{
     Layout = null;
     bool isOver = ViewBag.IsOver;
 }
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="@Ui.T("tr", "en")" data-bs-theme="dark">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
     <title>DemoPay</title>
-    <style>
-        body { margin: 0; padding: 24px 16px; background: #eef2f6; color: #17212b; font: 16px/1.5 system-ui, sans-serif; }
-        main { max-width: 440px; margin: 0 auto; background: #fff; border: 1px solid #cfd8e1; border-radius: 8px; padding: 24px; }
-        h1 { font-size: 1.25rem; margin: 0 0 16px; }
-        .amount { font-size: 2rem; font-weight: 700; margin: 0; }
-        .note { background: #fff6d6; border: 1px solid #d9b84a; border-radius: 6px; padding: 12px; }
-        button, .back { display: block; box-sizing: border-box; width: 100%; min-height: 44px; margin-top: 12px; padding: 10px 16px; border: 1px solid #1d4f7a; border-radius: 6px; background: #fff; color: #1d4f7a; font: inherit; text-align: center; cursor: pointer; }
-        button.main { background: #1d4f7a; color: #fff; font-weight: 600; }
-        button:focus-visible, .back:focus-visible { outline: 3px solid #d9822b; outline-offset: 2px; }
-    </style>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/gece.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/orders.css" asp-append-version="true" />
 </head>
-<body>
-    <main>
+<body class="ord-demo">
+    <main class="ord-page panel">
+        <div class="ord-overline">@Ui.T("03 / 03 · Demo ödeme", "03 / 03 · Demo payment")</div>
         <h1>DemoPay</h1>
-        <p class="note">This is a pretend payment company. No money moves and it asks for no card details.</p>
-
-        <p style="margin-bottom:0;">To Velsoir Le Goût, payment #@Model.PaymentId</p>
-        <p class="amount">@Model.Amount.ToString("0.00") TL</p>
-
-        @if (Model.IsPaid)
+        <p>@Ui.T("Bu bir ödeme simülasyonudur. Kart bilgisi istenmez ve gerçek bir ödeme yapılmaz.", "This is a simulated payment. No money moves and no card details are requested.")</p>
+        <div class="ord-demo-amount">
+            <small>Velsoir Le Goût · @Ui.T("Ödeme", "Payment") #@Model.PaymentId</small>
+            <strong>@Ui.Money(Model.Amount)</strong>
+            @if (Model.IsPaid)
+            {
+                <p role="status">@Ui.T("Ödeme alındı. Velsoir Le Goût’a kısa süre içinde bildirilecek.", "This is already paid. Velsoir Le Goût will be notified shortly.")</p>
+            }
+            else if (isOver)
+            {
+                <p role="alert">@Ui.T("Ödeme süresi doldu.", "The time to pay is over.")</p>
+            }
+            else
+            {
+                <p>@Ui.T("Son ödeme saati:", "Pay before") @Model.ExpiresAt.ToIstanbul().ToString("HH:mm") @Ui.T("(Türkiye saati)", "(Istanbul time)")</p>
+            }
+        </div>
+        @if (!Model.IsPaid && !isOver)
         {
-            <p>This is already paid. Velsoir Le Goût hears about it soon.</p>
-        }
-        else if (isOver)
-        {
-            <p>The time to pay is over.</p>
-        }
-        else
-        {
-            <p>Pay before @Model.ExpiresAt.ToIstanbul().ToString("HH:mm") (Istanbul time).</p>
-
             <form asp-action="Pay" asp-route-id="@Model.Id" method="post">
-                <button type="submit" name="choice" value="@DemoPayChoice.Pay" class="main">Pay</button>
-                <button type="submit" name="choice" value="@DemoPayChoice.Decline">Let the payment fail</button>
-                <button type="submit" name="choice" value="@DemoPayChoice.PayWithDoubleNotice">Pay, and tell the site twice</button>
-                <button type="submit" name="choice" value="@DemoPayChoice.PayWithLateNotice">Pay, and tell the site 15 seconds late</button>
+                <button type="submit" name="choice" value="@DemoPayChoice.Pay" class="btn btn-primary">@Ui.T("Öde", "Pay")</button>
+                <div class="ord-label">@Ui.T("Diğer deneme seçenekleri", "Other demo scenarios")</div>
+                <button type="submit" name="choice" value="@DemoPayChoice.Decline" class="btn btn-secondary">@Ui.T("Ödeme başarısız olsun", "Let the payment fail")</button>
+                <button type="submit" name="choice" value="@DemoPayChoice.PayWithDoubleNotice" class="btn btn-secondary">@Ui.T("Öde ve iki kez bildirim gönder", "Pay, and tell the site twice")</button>
+                <button type="submit" name="choice" value="@DemoPayChoice.PayWithLateNotice" class="btn btn-secondary">@Ui.T("Öde ve 15 saniye sonra bildir", "Pay, and tell the site 15 seconds late")</button>
             </form>
         }
-
-        <a class="back" href="@Model.ReturnUrl">Back to Velsoir Le Goût</a>
+        <a class="d-inline-block mt-4" href="@Model.ReturnUrl">@Ui.T("Velsoir Le Goût’a dön", "Back to Velsoir Le Goût")</a>
     </main>
 </body>
 </html>

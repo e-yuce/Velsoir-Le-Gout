@@ -52,6 +52,25 @@ public class BookingTests : AppTest
     }
 
     [Fact]
+    public async Task Turkish_checkout_explains_bad_contact_details_price_changes_and_unavailable_dates()
+    {
+        var customer = await App.SignInAsync(World.Customer.Email);
+        customer.DefaultRequestHeaders.Remove("Cookie");
+        await customer.AddAlphaAsync(World);
+        await SetAsync(c => c.BlockedDates.Add(new CatererBlockedDate { Date = Day }));
+
+        var phone = await customer.PlaceOrderAsync(change: ("Event.ContactPhone", "abc"));
+        Assert.Contains("Geçerli bir telefon", WebUtility.HtmlDecode(await phone.Content.ReadAsStringAsync()));
+        var price = await customer.PlaceOrderAsync(expectedTotal: 1m);
+        var page = WebUtility.HtmlDecode(await price.Content.ReadAsStringAsync());
+        Assert.Contains("Fiyat değişti", page);
+        Assert.Contains("2.360,00 TL", page);
+        var blocked = await customer.PlaceOrderAsync();
+        Assert.Contains($"{Day:dd.MM.yyyy} tarihinde müsait değil", WebUtility.HtmlDecode(await blocked.Content.ReadAsStringAsync()));
+        Assert.Equal(0, await App.DbAsync(db => db.Orders.CountAsync()));
+    }
+
+    [Fact]
     public async Task An_event_must_respect_the_lead_time()
     {
         await SetAsync(c => c.LeadTimeDays = 5);

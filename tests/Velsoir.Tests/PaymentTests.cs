@@ -285,7 +285,7 @@ public class PaymentTests : AppTest
         string page = await _customer.GetStringAsync(
             (await _customer.GetAsync($"/Payment/Pay/{paymentId}")).Headers.Location!.OriginalString);
 
-        Assert.Contains("2360.00 TL", page);
+        Assert.Contains("2,360.00 TL", page);
         Assert.All(
             System.Text.RegularExpressions.Regex.Matches(page, "<input[^>]*>"),
             input => Assert.Contains("type=\"hidden\"", input.Value));

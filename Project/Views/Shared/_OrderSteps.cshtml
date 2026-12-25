@@ -1,45 +1,53 @@
 @model Project.Models.Order
 @inject TimeProvider Clock
-
 @{
     string role = User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value ?? "";
     var steps = OrderSteps.For(Model, role, Clock).ToList();
 
-    string Who(int? userId) =>
-        userId == null ? "the system" : userId == Model.UserId ? "customer" : userId == Model.CatererProfile.UserId ? "caterer" : "Velsoir";
+    string Who(int? userId) => userId == null ? Ui.T("Sistem", "by the system")
+        : userId == Model.UserId ? Ui.T("Müşteri", "by customer")
+        : userId == Model.CatererProfile.UserId ? Ui.T("Firma", "by caterer")
+        : Ui.T("Velsoir", "by Velsoir");
 }
 
 @if (steps.Count > 0)
 {
-    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start;margin:12px 0;">
+    <div class="ord-actions ord-steps">
         @foreach (var step in steps)
         {
             string reasonId = $"reason-{Model.OrderId}-{step.To}";
+            var label = Ui.T(step.To switch
+            {
+                OrderStatus.Confirmed => "Siparişi kabul et",
+                OrderStatus.Declined => "Siparişi reddet",
+                OrderStatus.Preparing => "Hazırlamaya başla",
+                OrderStatus.Delivered => "Teslim edildi olarak işaretle",
+                OrderStatus.Cancelled => "Siparişi iptal et",
+                OrderStatus.Disputed => "Sorun bildir",
+                OrderStatus.Completed when role == "User" => "Eksiksiz teslim aldım",
+                OrderStatus.Completed => "Siparişi kapat",
+                OrderStatus.Refunded => "Tüm tutarı iade et",
+                _ => step.Label
+            }, step.Label);
 
             @if (step.IsBadNews)
             {
                 <details>
-                    <summary class="btn btn-sm btn-outline-danger">@step.Label</summary>
-
-                    <form asp-controller="OrderSteps" asp-action="Move" method="post" class="mt-2">
+                    <summary class="btn btn-outline-danger">@label</summary>
+                    <form asp-controller="OrderSteps" asp-action="Move" method="post" class="ord-confirm">
                         <input type="hidden" name="orderId" value="@Model.OrderId" />
                         <input type="hidden" name="to" value="@step.To" />
-
-                        <label for="@reasonId" class="form-label">@(step.NeedsReason ? "Reason" : "Reason (optional)")</label>
-                        <input type="text" id="@reasonId" name="reason" class="form-control form-control-sm mb-2"
+                        <label for="@reasonId" class="form-label">@(step.NeedsReason ? Ui.T("Gerekçe", "Reason") : Ui.T("Gerekçe (isteğe bağlı)", "Reason (optional)"))</label>
+                        <input type="text" id="@reasonId" name="reason" class="form-control mb-3"
                                maxlength="@OrderSteps.MaxReasonLength" required="@step.NeedsReason" />
-
                         @if (step.AsksRefund)
                         {
                             string refundId = $"refund-{Model.OrderId}";
-
-                            <label for="@refundId" class="form-label">Give back part of the price, in TL (optional)</label>
-                            <input type="number" id="@refundId" name="partialRefund" class="form-control form-control-sm mb-2"
-                                   min="0" step="0.01"
-                                   max="@((Model.TotalPrice - 0.01m).ToString(System.Globalization.CultureInfo.InvariantCulture))" />
+                            <label for="@refundId" class="form-label">@Ui.T("Kısmi iade tutarı, TL (isteğe bağlı)", "Give back part of the price, in TL (optional)")</label>
+                            <input type="number" id="@refundId" name="partialRefund" class="form-control mb-3"
+                                   min="0" step="0.01" max="@((Model.TotalPrice - 0.01m).ToString(System.Globalization.CultureInfo.InvariantCulture))" />
                         }
-
-                        <button type="submit" class="btn btn-sm btn-danger">Confirm: @step.Label.ToLowerInvariant()</button>
+                        <button type="submit" class="btn btn-danger">@Ui.T($"Onayla: {label}", $"Confirm: {step.Label.ToLowerInvariant()}")</button>
                     </form>
                 </details>
             }
@@ -48,7 +56,7 @@
                 <form asp-controller="OrderSteps" asp-action="Move" method="post">
                     <input type="hidden" name="orderId" value="@Model.OrderId" />
                     <input type="hidden" name="to" value="@step.To" />
-                    <button type="submit" class="btn btn-sm btn-success">@step.Label</button>
+                    <button type="submit" class="btn btn-primary">@label</button>
                 </form>
             }
         }
@@ -57,14 +65,18 @@
 
 @if (Model.StatusChanges.Count > 0)
 {
-    <details class="mb-3">
-        <summary>History</summary>
-
-        <ol class="mb-0">
+    <details class="ord-history">
+        <summary>@Ui.T("Sipariş geçmişi", "History")</summary>
+        <ol>
             @foreach (var change in Model.StatusChanges.OrderBy(c => c.OrderStatusChangeId))
             {
                 <li>
-                    @change.ToStatus.Label(), @change.ChangedAt.ToIstanbul().ToString("dd.MM.yyyy HH:mm"), by @Who(change.ChangedByUserId)@(change.Reason == null ? "" : $": {change.Reason}")
+                    <strong>@Ui.T(OrderPresentation.Status(change.ToStatus), change.ToStatus.Label())</strong>
+                    <small>@change.ChangedAt.ToIstanbul().ToString("dd.MM.yyyy HH:mm") · @Who(change.ChangedByUserId)</small>
+                    @if (change.Reason != null)
+                    {
+                        <div>@change.Reason</div>
+                    }
                 </li>
             }
         </ol>

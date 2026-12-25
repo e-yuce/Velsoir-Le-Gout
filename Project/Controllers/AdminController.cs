@@ -120,7 +120,15 @@ namespace Project.Controllers
 
             var query = _context.SystemLogs
                 .AsNoTracking()
-                .AsQueryable();
+                // Older entries include a private room URL. Remove it before both search and display.
+                .Select(l => new SystemLog
+                {
+                    SystemLogId = l.SystemLogId, EventType = l.EventType, CreatedAt = l.CreatedAt,
+                    UserEmail = l.UserEmail, IpAddress = l.IpAddress,
+                    Message = l.EventType == "LiveCallOpened" && l.Message.Contains(" Room:")
+                        ? l.Message.Substring(0, l.Message.IndexOf(" Room:"))
+                        : l.Message
+                });
 
             if (!string.IsNullOrWhiteSpace(searchTerm))
             {
@@ -191,8 +199,9 @@ namespace Project.Controllers
             {
                 string trimmedSearch = searchTerm.Trim();
 
+                var translatedNames = MenuPresentation.MatchingNames(trimmedSearch);
                 query = query.Where(m =>
-                    m.Name.Contains(trimmedSearch) ||
+                    m.Name.Contains(trimmedSearch) || translatedNames.Contains(m.Name) ||
                     (m.Description != null && m.Description.Contains(trimmedSearch)) ||
                     m.CatererProfile.BrandName.Contains(trimmedSearch));
             }

@@ -1,399 +1,113 @@
-<!DOCTYPE html>
-<html lang="en">
+@{
+    var admin = User.IsInRole("Admin");
+    var vendor = User.IsInRole("Caterer");
+    var customer = User.IsInRole("User");
+    var signedIn = User.Identity?.IsAuthenticated == true;
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var home = controller == "Home" && ViewContext.RouteData.Values["action"]?.ToString() == "Index";
+    var stylesheet = controller switch
+    {
+        "Account" or "Profile" or "User" or "LiveCall" => "account",
+        "Admin" or "Caterer" => "management",
+        "Cart" or "Orders" or "Payment" or "DemoPay" or "CatererOrders" or "Ratings" or "Availability" => "orders",
+        _ => null
+    };
+}
+<!doctype html>
+<html lang="@Ui.T("tr", "en")" data-bs-theme="dark">
 <head>
     <meta charset="utf-8" />
-
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
-    <title>@ViewData["Title"] - Velsoir Le Goût</title>
-
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="@Ui.T("Ankara’daki davetiniz için catering menülerini karşılaştırın, misafirlerinize göre düzenleyin.", "Compare Ankara catering menus and tailor the portions to your guests.")" />
+    <title>@ViewData["Title"] · Velsoir Le Goût</title>
+    <link rel="icon" href="~/images/velsoir.svg" />
+    <link rel="preload" href="~/fonts/dm-sans-latin-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="~/fonts/newsreader-latin-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-
-    <style>
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            background-color: #f8f8f8;
-            margin: 0;
-            color: #1f2f46;
-        }
-
-        .velsoir-header {
-            background: #ffffff;
-            border-bottom: 1px solid rgba(31, 47, 70, 0.08);
-            box-shadow: 0 3px 16px rgba(0, 0, 0, 0.06);
-            position: sticky;
-            top: 0;
-            z-index: 1000;
-        }
-
-        .velsoir-navbar {
-            min-height: 76px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 24px;
-            padding-top: 10px;
-            padding-bottom: 10px;
-        }
-
-        .velsoir-brand {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            text-decoration: none;
-            flex-shrink: 0;
-            min-width: 230px;
-        }
-
-        .velsoir-brand-logo-wrap {
-            width: 58px;
-            height: 58px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-            overflow: hidden;
-            background: transparent;
-            border: none;
-            box-shadow: none;
-            border-radius: 0;
-            padding: 0;
-        }
-
-        .velsoir-brand-logo {
-            width: 54px;
-            height: 54px;
-            object-fit: contain;
-            object-position: center;
-            display: block;
-            background: transparent;
-        }
-
-        .velsoir-brand-text {
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            line-height: 1.05;
-        }
-
-        .velsoir-brand-title {
-            color: #1f2f46;
-            font-size: 22px;
-            font-weight: 800;
-            letter-spacing: 0.2px;
-            white-space: nowrap;
-        }
-
-        .velsoir-brand-title span {
-            color: #c8a96a;
-            font-weight: 700;
-        }
-
-        .velsoir-brand-subtitle {
-            margin-top: 4px;
-            color: #7d8794;
-            font-size: 11px;
-            font-weight: 600;
-            letter-spacing: 1.4px;
-            text-transform: uppercase;
-            white-space: nowrap;
-        }
-
-        .velsoir-nav-links {
-            display: flex;
-            align-items: center;
-            justify-content: flex-end;
-            gap: 8px;
-            margin: 0;
-            padding: 0;
-            list-style: none;
-            flex-wrap: wrap;
-        }
-
-        .velsoir-nav-links li {
-            display: flex;
-            align-items: center;
-            margin: 0;
-            padding: 0;
-        }
-
-        .velsoir-nav-links a,
-        .velsoir-nav-links button {
-            background: transparent;
-            border: 0;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            min-height: 38px;
-            padding: 8px 13px;
-            border-radius: 11px;
-            color: #1f2f46 !important;
-            text-decoration: none;
-            font-size: 14px;
-            font-weight: 700;
-            line-height: 1;
-            transition: 0.2s ease;
-            white-space: nowrap;
-        }
-
-        .velsoir-nav-links a:hover,
-        .velsoir-nav-links button:hover {
-            background: #fff8ec;
-            color: #c8a96a !important;
-        }
-
-        .velsoir-nav-links .cart-link {
-            background: #c8a96a;
-            color: #ffffff !important;
-            box-shadow: 0 8px 18px rgba(200, 169, 106, 0.25);
-        }
-
-        .velsoir-nav-links .cart-link:hover {
-            background: #1f2f46;
-            color: #ffffff !important;
-        }
-
-        .velsoir-nav-links .logout-link {
-            border: 1px solid rgba(31, 47, 70, 0.12);
-        }
-
-        .page-content-wrapper {
-            min-height: 70vh;
-            padding-top: 40px;
-            padding-bottom: 60px;
-        }
-
-        .site-footer {
-            background: #1f2f46;
-            color: #ffffff;
-            padding: 25px 0;
-            margin-top: 40px;
-        }
-
-        .site-footer p {
-            margin: 0;
-            color: #d9d9d9;
-        }
-
-        .site-footer .brand-highlight {
-            color: #c8a96a;
-            font-weight: 700;
-        }
-
-        @@media (max-width: 991px) {
-            .velsoir-navbar {
-                flex-direction: column;
-                align-items: stretch;
-                justify-content: center;
-                gap: 12px;
-                padding-top: 14px;
-                padding-bottom: 14px;
-            }
-
-            .velsoir-brand {
-                min-width: 0;
-                justify-content: center;
-            }
-
-            .velsoir-nav-links {
-                justify-content: center;
-            }
-        }
-
-        @@media (max-width: 576px) {
-            .velsoir-brand-title {
-                font-size: 19px;
-            }
-
-            .velsoir-brand-subtitle {
-                font-size: 10px;
-            }
-
-            .velsoir-brand-logo-wrap {
-                width: 52px;
-                height: 52px;
-            }
-
-            .velsoir-brand-logo {
-                width: 48px;
-                height: 48px;
-            }
-
-            .velsoir-nav-links {
-                gap: 6px;
-            }
-
-            .velsoir-nav-links a,
-            .velsoir-nav-links button {
-                font-size: 13px;
-                padding: 8px 10px;
-            }
-        }
-    </style>
+    <link rel="stylesheet" href="~/css/gece.css" asp-append-version="true" />
+    @if (stylesheet != null)
+    {
+        <link rel="stylesheet" href="~/css/@(stylesheet).css" asp-append-version="true" />
+    }
+    @await RenderSectionAsync("Styles", required: false)
+    <script defer src="~/js/gece.js" asp-append-version="true"></script>
+    <noscript><style>#navigation { display:flex !important }</style></noscript>
 </head>
-
-<body>
-
-<header class="velsoir-header">
-    <div class="container">
-        <nav class="velsoir-navbar">
-            @if (User.Identity != null && User.Identity.IsAuthenticated && User.IsInRole("Admin"))
+<body class="@(home ? "landing" : "interior")">
+<a class="skip-link" href="#content">@Ui.T("İçeriğe geç", "Skip to content")</a>
+<header class="site-head">
+    <div class="shell masthead">
+        <a class="wordmark" asp-controller="@(admin ? "Admin" : "Home")" asp-action="Index">Velsoir <em>Le Goût</em></a>
+        <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="navigation" aria-label="@Ui.T("Gezinme", "Navigation")" hidden>
+            <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 5h20M2 12h20M2 19h20"/></svg>
+        </button>
+        <nav id="navigation" aria-label="@Ui.T("Ana menü", "Main navigation")">
+            @if (admin)
             {
-                <a asp-controller="Admin" asp-action="Index" class="velsoir-brand">
-                    <div class="velsoir-brand-logo-wrap">
-                        <img src="~/images/logo_amblem.png"
-                             alt="Velsoir Le Goût"
-                             class="velsoir-brand-logo" />
-                    </div>
-
-                    <div class="velsoir-brand-text">
-                        <div class="velsoir-brand-title">Velsoir <span>Le Goût</span></div>
-                        <div class="velsoir-brand-subtitle">Admin Panel</div>
-                    </div>
-                </a>
+                <a asp-controller="Admin" asp-action="Index">@Ui.T("Genel bakış", "Dashboard")</a>
+                <a asp-controller="Admin" asp-action="Caterers">@Ui.T("Firmalar", "Caterers")</a>
+                <a asp-controller="Admin" asp-action="Orders">@Ui.T("Siparişler", "Orders")</a>
+                <a asp-controller="Admin" asp-action="Menus">@Ui.T("Menüler", "Menus")</a>
+                <a asp-controller="Admin" asp-action="Logs">@Ui.T("Kayıtlar", "Logs")</a>
+            }
+            else if (vendor)
+            {
+                <a asp-controller="Caterer" asp-action="Dashboard">@Ui.T("Genel bakış", "Dashboard")</a>
+                <a asp-controller="Caterer" asp-action="MyMenus">@Ui.T("Menülerim", "My menus")</a>
+                <a asp-controller="Caterer" asp-action="CreateMenu">@Ui.T("Menü ekle", "Create menu")</a>
+                <a asp-controller="CatererOrders" asp-action="Index">@Ui.T("Siparişler", "Orders")</a>
+                <a asp-controller="Availability" asp-action="Index">@Ui.T("Takvim", "Calendar")</a>
             }
             else
             {
-                <a asp-controller="Home" asp-action="Index" class="velsoir-brand">
-                    <div class="velsoir-brand-logo-wrap">
-                        <img src="~/images/logo_amblem.png"
-                             alt="Velsoir Le Goût"
-                             class="velsoir-brand-logo" />
-                    </div>
-
-                    <div class="velsoir-brand-text">
-                        <div class="velsoir-brand-title">Velsoir <span>Le Goût</span></div>
-                        <div class="velsoir-brand-subtitle">Catering Marketplace</div>
-                    </div>
-                </a>
+                <a href="@(customer ? Url.Action("Index", "Menu") : Url.Content("~/#menus"))">@Ui.T("Menüler", "Menus")</a>
+                @if (customer)
+                {
+                    <a asp-controller="Orders" asp-action="MyOrders">@Ui.T("Siparişlerim", "My orders")</a>
+                    <a asp-controller="User" asp-action="Location">@Ui.T("Konumum", "Location")</a>
+                }
+                <a href="@Url.Content("~/#how")">@Ui.T("Nasıl çalışır?", "How it works")</a>
             }
-
-            <ul class="velsoir-nav-links">
-                @if (User.Identity != null && User.Identity.IsAuthenticated)
-                {
-                    @if (User.IsInRole("User"))
-                    {
-                        <li>
-                            <a asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-
-                        <li>
-                            <a asp-controller="Menu" asp-action="Index">Menu</a>
-                        </li>
-
-                        <li>
-                            <a asp-controller="Profile" asp-action="Edit">Profile</a>
-                        </li>
-
-                        <li>
-                            <a asp-controller="Cart" asp-action="Index" class="cart-link">Cart</a>
-                        </li>
-
-                        <li>
-                            <a asp-controller="Orders" asp-action="MyOrders">Orders</a>
-                        </li>
-                    }
-
-                    @if (User.IsInRole("Caterer"))
-                    {
-                        <li>
-                            <a asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-
-                        <li>
-                            <a asp-controller="Caterer" asp-action="Dashboard">Dashboard</a>
-                        </li>
-
-                        <li>
-                            <a asp-controller="Caterer" asp-action="CreateMenu">Create Menu</a>
-                        </li>
-
-                        <li>
-                            <a asp-controller="Caterer" asp-action="MyMenus">My Menus</a>
-                        </li>
-
-                        <li>
-                            <a asp-controller="CatererOrders" asp-action="Index">Orders</a>
-                        </li>
-
-                        <li>
-                            <a asp-controller="Profile" asp-action="Edit">Profile</a>
-                        </li>
-                    }
-
-                    @if (User.IsInRole("Admin"))
-                    {
-                        <li>
-                            <a asp-controller="Admin" asp-action="Index">Admin Dashboard</a>
-                        </li>
-
-                        <li>
-                            <a asp-controller="Admin" asp-action="Caterers">Caterers</a>
-                        </li>
-
-                        <li>
-                            <a asp-controller="Admin" asp-action="Orders">Orders</a>
-                        </li>
-
-                        <li>
-                            <a asp-controller="Admin" asp-action="Menus">Manage Menus</a>
-                        </li>
-
-                        <li>
-                            <a asp-controller="Admin" asp-action="Logs">Logs</a>
-                        </li>
-                    }
-
-                    <li>
-                        <form asp-controller="Account" asp-action="Logout" method="post" class="m-0">
-                            <button type="submit" class="logout-link">Logout</button>
-                        </form>
-                    </li>
-                }
-                else
-                {
-                    <li>
-                        <a asp-controller="Home" asp-action="Index">Home</a>
-                    </li>
-
-                    <li>
-                        <a asp-controller="Account" asp-action="Login">Login</a>
-                    </li>
-
-                    <li>
-                        <a asp-controller="Account" asp-action="Register" class="cart-link">Register</a>
-                    </li>
-                }
-            </ul>
+            @if (customer || vendor)
+            {
+                <a asp-controller="Profile" asp-action="Edit">@Ui.T("Profil", "Profile")</a>
+            }
+            @if (signedIn)
+            {
+                <form asp-controller="Account" asp-action="Logout" method="post">
+                    <button class="plain" type="submit">@Ui.T("Çıkış", "Logout")</button>
+                </form>
+            }
+            else
+            {
+                <a asp-controller="Account" asp-action="Register">@Ui.T("Üye ol", "Register")</a>
+            }
         </nav>
+        <div class="head-tools">
+            @if (!signedIn)
+            {
+                <span class="head-city"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></svg>Ankara</span>
+            }
+            <button type="button" class="plain language" aria-label="@Ui.T("EN · English", "TR · Türkçe")" data-language="@Ui.T("en", "tr")" data-get="@(Context.Request.Method == "GET" ? "yes" : "no")" hidden>
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg>
+                <strong>@Ui.T("EN", "TR")</strong>
+            </button>
+            @if (customer)
+            {
+                <a class="head-button" asp-controller="Cart" asp-action="Index">@Ui.T("Sepet", "Cart")</a>
+            }
+            else if (!signedIn)
+            {
+                <a class="head-button" asp-controller="Account" asp-action="Login">@Ui.T("Giriş yap", "Sign in")</a>
+            }
+        </div>
     </div>
 </header>
-
-<div class="page-content-wrapper">
-    <div class="container">
-        <main role="main">
-            @RenderBody()
-        </main>
-    </div>
-</div>
-
-<footer class="site-footer">
-    <div class="container text-center">
-        <p>
-            © 2026 <span class="brand-highlight">Velsoir Le Goût</span> -
-            Luxury Catering Marketplace
-        </p>
-    </div>
+<main id="content" class="@(home ? "" : "shell page-body")">@RenderBody()</main>
+<footer class="shell site-foot">
+    <span>Velsoir <em>Le Goût</em> · Ankara</span>
+    <span>@Ui.T("Demo · Örnek menüler ve temsili fotoğraflar. Gerçek ödeme alınmaz.", "Demo · Sample menus and illustrative photos. No real payments.")</span>
 </footer>
-
-<script src="~/lib/jquery/dist/jquery.min.js"></script>
-<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-
 @await RenderSectionAsync("Scripts", required: false)
-
 </body>
 </html>

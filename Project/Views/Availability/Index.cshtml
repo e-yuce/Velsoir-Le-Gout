@@ -1,87 +1,69 @@
 @model Project.ViewModels.AvailabilityViewModel
-
+@inject TimeProvider Clock
 @{
-    ViewData["Title"] = "Availability";
+    ViewData["Title"] = Ui.T("Müsaitlik", "Availability");
+    var today = Istanbul.Today(Clock);
 }
 
-<div style="max-width:900px;margin:40px auto;">
-    <div style="background:white;padding:30px;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,0.08);margin-bottom:25px;">
-        <h2 style="color:#1f2f46;font-weight:700;">Availability</h2>
-        <p style="color:#666;">These rules apply to new orders. Orders you already have stay as they are.</p>
-
-        @if (TempData["SuccessMessage"] != null)
-        {
-            <div class="alert alert-success">@TempData["SuccessMessage"]</div>
-        }
-
-        @if (TempData["ErrorMessage"] != null)
-        {
-            <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
-        }
-
-        <form asp-action="Save" method="post">
-            <div asp-validation-summary="All" class="text-danger"></div>
-
-            <div class="row">
-                <div class="col-md-6 mb-3">
-                    <label asp-for="MaxEventsPerDay" class="form-label"></label>
-                    <input asp-for="MaxEventsPerDay" class="form-control" />
+<div class="ord-page">
+    <header class="ord-head ord-between">
+        <div>
+            <h1>@ViewData["Title"]</h1>
+            <p>@Ui.T("Ayarlar yalnızca yeni siparişlere uygulanır. Mevcut siparişleriniz değişmez.", "These rules apply to new orders. Orders you already have stay as they are.")</p>
+        </div>
+        <a asp-controller="Caterer" asp-action="Dashboard">@Ui.T("Panele dön", "Back to Dashboard")</a>
+    </header>
+    <partial name="~/Views/Orders/_Messages.cshtml" />
+    <div class="ord-split">
+        <form asp-action="Save" method="post" class="panel ord-form">
+            <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+            <fieldset>
+                <legend>@Ui.T("Sipariş kapasitesi", "Order capacity")</legend>
+                <div class="ord-pair">
+                    <div>
+                        <label asp-for="MaxEventsPerDay" class="form-label">@Ui.T("Günlük etkinlik sınırı", "Events per day")</label>
+                        <input asp-for="MaxEventsPerDay" class="form-control" min="1" max="@BookingRules.MaxEventsPerDay" required />
+                    </div>
+                    <div>
+                        <label asp-for="LeadTimeDays" class="form-label">@Ui.T("Hazırlık süresi (gün)", "Notice you need, in days")</label>
+                        <input asp-for="LeadTimeDays" class="form-control" min="0" max="@BookingRules.MaxLeadTimeDays" required />
+                    </div>
                 </div>
-
-                <div class="col-md-6 mb-3">
-                    <label asp-for="LeadTimeDays" class="form-label"></label>
-                    <input asp-for="LeadTimeDays" class="form-control" />
-                </div>
-            </div>
-
-            <fieldset class="mb-3">
-                <legend style="font-size:1rem;">Districts you serve</legend>
-                <p class="form-text">Leave all of them empty to serve the whole of Ankara.</p>
-
-                <div class="row">
+            </fieldset>
+            <fieldset aria-describedby="district-hint">
+                <legend>@Ui.T("Hizmet verdiğiniz ilçeler", "Districts you serve")</legend>
+                <p class="ord-note" id="district-hint">@Ui.T("Ankara’nın tamamına hizmet veriyorsanız hiçbir ilçeyi işaretlemeyin.", "Leave all of them empty to serve the whole of Ankara.")</p>
+                <div class="ord-districts">
                     @foreach (var district in Districts.Ankara)
                     {
-                        <div class="col-6 col-md-3">
-                            <label class="form-check-label">
-                                <input type="checkbox" name="ServedDistricts" value="@district" class="form-check-input"
-                                       checked="@Model.ServedDistricts.Contains(district)" />
-                                @district
-                            </label>
-                        </div>
+                        <label>
+                            <input type="checkbox" name="ServedDistricts" value="@district" class="form-check-input" checked="@Model.ServedDistricts.Contains(district)" />
+                            @district
+                        </label>
                     }
                 </div>
             </fieldset>
-
-            <button type="submit" class="btn btn-success">Save</button>
+            <div><button type="submit" class="btn btn-primary">@Ui.T("Kaydet", "Save")</button></div>
         </form>
-    </div>
-
-    <div style="background:white;padding:30px;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,0.08);">
-        <h3 style="color:#1f2f46;font-weight:700;">Days off</h3>
-
-        <form asp-action="Block" method="post" class="row g-2 align-items-end mb-3">
-            <div class="col-auto">
-                <label for="block-date" class="form-label">Date</label>
-                <input type="date" id="block-date" name="date" class="form-control" required />
-            </div>
-
-            <div class="col-auto">
-                <button type="submit" class="btn btn-primary">Block this day</button>
-            </div>
-        </form>
-
-        @if (Model.BlockedDates.Count == 0)
-        {
-            <p>You have no days off coming up.</p>
-        }
-
-        @foreach (var date in Model.BlockedDates)
-        {
-            <form asp-action="Unblock" method="post" class="mb-2">
-                <input type="hidden" name="date" value="@date.ToString("yyyy-MM-dd")" />
-                <strong>@date.ToString("dd.MM.yyyy")</strong>
-                <button type="submit" class="btn btn-sm btn-outline-secondary" aria-label="Unblock @date.ToString("dd.MM.yyyy")">Unblock</button>
+        <section class="panel ord-summary">
+            <h2>@Ui.T("Kapalı günler", "Days off")</h2>
+            <form asp-action="Block" method="post" class="ord-block">
+                <label for="block-date" class="form-label">@Ui.T("Tarih", "Date")</label>
+                <input type="date" id="block-date" name="date" class="form-control" required min="@today.ToString("yyyy-MM-dd")" max="@today.AddDays(BookingRules.MaxDaysAhead).ToString("yyyy-MM-dd")" />
+                <button type="submit" class="btn btn-secondary w-100 mt-3">@Ui.T("Bu günü kapat", "Block this day")</button>
             </form>
-        }
+            @if (Model.BlockedDates.Count == 0)
+            {
+                <p class="ord-note mb-0">@Ui.T("Takviminizde yaklaşan kapalı gün yok.", "You have no days off coming up.")</p>
+            }
+            @foreach (var date in Model.BlockedDates)
+            {
+                <form asp-action="Unblock" method="post" class="ord-between ord-line">
+                    <input type="hidden" name="date" value="@date.ToString("yyyy-MM-dd")" />
+                    <strong>@date.ToString("dd.MM.yyyy")</strong>
+                    <button type="submit" class="btn btn-sm btn-secondary" aria-label="@Ui.T("Yeniden aç", "Unblock") @date.ToString("dd.MM.yyyy")">@Ui.T("Yeniden aç", "Unblock")</button>
+                </form>
+            }
+        </section>
     </div>
 </div>

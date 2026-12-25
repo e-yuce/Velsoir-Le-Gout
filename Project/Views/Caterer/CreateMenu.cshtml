@@ -1,75 +1,22 @@
 @model Project.ViewModels.CatererMenuFormViewModel
-
 @{
-    ViewData["Title"] = "Create Catering Package";
+    ViewData["Title"] = Ui.T("Yeni menü oluştur", "Create Catering Package");
 }
 
-<div style="max-width:760px;margin:40px auto;background:white;padding:35px;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,0.08);">
-    <h2 style="color:#1f2f46;font-weight:700;">Create Catering Package</h2>
-
-    <p style="color:#666;">
-        Create a catering package. Without its own photo, it shows your profile picture.
-    </p>
-
-    <div asp-validation-summary="All" class="text-danger mb-3"></div>
-
-    <form asp-action="CreateMenu" method="post" enctype="multipart/form-data">
-        <div class="mb-3">
-            <label asp-for="Name" class="form-label">Package Name</label>
-            <input asp-for="Name" class="form-control" maxlength="150" />
-            <span asp-validation-for="Name" class="text-danger"></span>
+<div class="management mg-editor">
+    <div class="mg-heading">
+        <div>
+            <a class="mg-kicker" asp-action="MyMenus">@Ui.T("Menülerim", "My Menus")</a>
+            <h1>@ViewData["Title"]</h1>
+            <p>@Ui.T("Menüyü kaydettikten sonra yemek ve servis seçeneklerini ekleyebilirsiniz.", "After saving the package, you can add course and service options.")</p>
         </div>
-
-        <div class="row">
-            <div class="col-md-6 mb-3">
-                <label asp-for="BasePrice" class="form-label">Price Per Guest</label>
-                <input asp-for="BasePrice"
-                       type="number"
-                       step="0.01"
-                       min="1"
-                       class="form-control" />
-                <span asp-validation-for="BasePrice" class="text-danger"></span>
-            </div>
-
-            <div class="col-md-6 mb-3">
-                <label asp-for="MinimumOrderQuantity" class="form-label">Minimum Guest Count</label>
-                <input asp-for="MinimumOrderQuantity"
-                       type="number"
-                       min="1"
-                       class="form-control" />
-                <span asp-validation-for="MinimumOrderQuantity" class="text-danger"></span>
-            </div>
+    </div>
+    <form asp-action="CreateMenu" method="post" enctype="multipart/form-data" class="panel">
+        <partial name="_PackageFields" model="Model" />
+        <div class="mg-actions mg-save">
+            <button type="submit" class="btn btn-primary">@Ui.T("Oluştur ve seçenekleri belirle", "Create Package and Define Options")</button>
+            <a asp-action="MyMenus" class="btn btn-secondary">@Ui.T("Vazgeç", "Cancel")</a>
         </div>
-
-        <div class="mb-3">
-            <label asp-for="Description" class="form-label">Package Description</label>
-            <textarea asp-for="Description"
-                      class="form-control"
-                      rows="4"
-                      maxlength="700"></textarea>
-            <span asp-validation-for="Description" class="text-danger"></span>
-        </div>
-
-        <div class="mb-3">
-            <label asp-for="ImageFile" class="form-label">Package Photo (optional)</label>
-            <input asp-for="ImageFile" type="file" accept="image/jpeg,image/png,image/webp" class="form-control" />
-            <span asp-validation-for="ImageFile" class="text-danger"></span>
-        </div>
-
-        <div class="form-check mb-4">
-            <input asp-for="IsAvailable" class="form-check-input" />
-            <label asp-for="IsAvailable" class="form-check-label">
-                Available to users
-            </label>
-        </div>
-
-        <button type="submit" class="btn btn-success">
-            Create Package and Define Options
-        </button>
-
-        <a asp-action="MyMenus" class="btn btn-secondary">
-            Cancel
-        </a>
     </form>
 </div>
 

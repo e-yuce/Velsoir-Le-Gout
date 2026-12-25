@@ -1,156 +1,84 @@
 @model Project.ViewModels.AdminLogsViewModel
-
 @{
-    ViewData["Title"] = "System Logs";
+    ViewData["Title"] = Ui.T("Sistem kayıtları", "System Logs");
 }
 
-<div style="max-width:1200px;margin:40px auto;background:white;padding:30px;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,0.08);">
-    <h2 style="color:#1f2f46;font-weight:700;">System Logs</h2>
-
-    <p style="color:#666;">
-        Review authentication, payment, order, rating, email, Google Maps, live call, and system events.
-    </p>
-
-    <form asp-controller="Admin" asp-action="Logs" method="get" class="row mb-4">
-        <div class="col-md-5 mb-2">
-            <input type="text"
-                   name="searchTerm"
-                   value="@Model.SearchTerm"
-                   class="form-control"
-                   placeholder="Search message, email, IP, event type..." />
+<div class="management">
+    <div class="mg-heading">
+        <div>
+            <a asp-action="Index" class="mg-kicker">@Ui.T("Yönetim paneline dön", "Back to Admin Dashboard")</a>
+            <h1>@ViewData["Title"]</h1>
+            <p>@Ui.T("Oturum açma, ödeme, sipariş ve diğer sistem olaylarını inceleyin. Saatler Türkiye saatidir.", "Review sign-ins, payments, orders and other system events. Times are shown in Istanbul time.")</p>
         </div>
+    </div>
 
-        <div class="col-md-4 mb-2">
-            <select name="eventType" class="form-select">
-                @if (Model.EventType == "All")
-                {
-                    <option value="All" selected>All Event Types</option>
-                }
-                else
-                {
-                    <option value="All">All Event Types</option>
-                }
-
+    <form asp-action="Logs" method="get" class="mg-filters" role="search">
+        <div>
+            <label class="form-label" for="searchTerm">@Ui.T("Kayıtlarda ara", "Search logs")</label>
+            <input type="search" class="form-control" name="searchTerm" id="searchTerm" value="@Model.SearchTerm"
+                   placeholder="@Ui.T("Mesaj, e-posta, IP adresi veya olay türü", "Search message, email, IP, event type...")" />
+        </div>
+        <div>
+            <label class="form-label" for="eventType">@Ui.T("Olay türü", "Event Type")</label>
+            <select name="eventType" id="eventType" class="form-select">
+                <option value="All" selected="@(Model.EventType == "All")">@Ui.T("Tüm olay türleri", "All Event Types")</option>
                 @foreach (var type in Model.EventTypes)
                 {
-                    if (type == Model.EventType)
-                    {
-                        <option value="@type" selected>@type</option>
-                    }
-                    else
-                    {
-                        <option value="@type">@type</option>
-                    }
+                    <option value="@type" selected="@(type == Model.EventType)">@type</option>
                 }
             </select>
         </div>
-
-        <div class="col-md-3 mb-2">
-            <button type="submit"
-                    class="btn btn-primary"
-                    style="background:#c8a96a;border:none;">
-                Filter
-            </button>
-
-            <a asp-controller="Admin"
-               asp-action="Logs"
-               class="btn btn-secondary">
-                Reset
-            </a>
+        <div class="mg-actions">
+            <button type="submit" class="btn btn-primary">@Ui.T("Filtrele", "Filter")</button>
+            <a asp-action="Logs" class="btn btn-secondary">@Ui.T("Sıfırla", "Reset")</a>
         </div>
     </form>
-
-    <p>
-        <strong>Total Logs:</strong> @Model.TotalLogs
-    </p>
+    <p class="mg-count">@Ui.T("Toplam kayıt", "Total Logs"): <strong>@Model.TotalLogs</strong></p>
 
     @if (Model.Logs.Count == 0)
     {
-        <div class="alert alert-info">
-            No logs found.
-        </div>
+        <p class="mg-empty" role="status">@Ui.T("Kayıt bulunamadı.", "No logs found.")</p>
     }
     else
     {
-        <div class="table-responsive">
-            <table class="table table-bordered align-middle">
-                <thead>
+        <table class="table align-middle mg-table mg-log">
+            <caption class="visually-hidden">@ViewData["Title"]</caption>
+            <thead>
+                <tr>
+                    <th scope="col">@Ui.T("Tarih", "Date")</th>
+                    <th scope="col">@Ui.T("Olay türü", "Event Type")</th>
+                    <th scope="col">@Ui.T("Kullanıcı e-postası", "User Email")</th>
+                    <th scope="col">@Ui.T("IP adresi", "IP Address")</th>
+                    <th scope="col">@Ui.T("Mesaj", "Message")</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var log in Model.Logs)
+                {
                     <tr>
-                        <th style="width:170px;">Date</th>
-                        <th style="width:190px;">Event Type</th>
-                        <th style="width:220px;">User Email</th>
-                        <th style="width:150px;">IP Address</th>
-                        <th>Message</th>
+                        <td>@log.CreatedAt.ToIstanbul().ToString("dd.MM.yyyy HH:mm:ss")</td>
+                        <td><strong>@log.EventType</strong></td>
+                        <td><span class="mg-mobile-label">@Ui.T("E-posta", "Email"): </span>@(string.IsNullOrWhiteSpace(log.UserEmail) ? "—" : log.UserEmail)</td>
+                        <td><span class="mg-mobile-label">IP: </span>@(string.IsNullOrWhiteSpace(log.IpAddress) ? "—" : log.IpAddress)</td>
+                        <td>@log.Message</td>
                     </tr>
-                </thead>
-
-                <tbody>
-                    @foreach (var log in Model.Logs)
-                    {
-                        <tr>
-                            <td>
-                                @log.CreatedAt.ToIstanbul().ToString("dd.MM.yyyy HH:mm:ss")
-                            </td>
-
-                            <td>
-                                <span class="badge bg-dark">
-                                    @log.EventType
-                                </span>
-                            </td>
-
-                            <td>
-                                @(string.IsNullOrWhiteSpace(log.UserEmail) ? "-" : log.UserEmail)
-                            </td>
-
-                            <td>
-                                @(string.IsNullOrWhiteSpace(log.IpAddress) ? "-" : log.IpAddress)
-                            </td>
-
-                            <td>
-                                @log.Message
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
-
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-top:20px;">
-            <div>
-                Page @Model.CurrentPage of @(Model.TotalPages == 0 ? 1 : Model.TotalPages)
-            </div>
-
-            <div style="display:flex;gap:8px;">
+                }
+            </tbody>
+        </table>
+        <nav class="mg-pager" aria-label="@Ui.T("Kayıt sayfaları", "Log pages")">
+            <span>@Ui.T("Sayfa", "Page") @Model.CurrentPage @Ui.T("/", "of") @Model.TotalPages</span>
+            <div class="mg-actions">
                 @if (Model.CurrentPage > 1)
                 {
-                    <a asp-controller="Admin"
-                       asp-action="Logs"
-                       asp-route-page="@(Model.CurrentPage - 1)"
-                       asp-route-searchTerm="@Model.SearchTerm"
-                       asp-route-eventType="@Model.EventType"
-                       class="btn btn-secondary">
-                        Previous
-                    </a>
+                    <a asp-action="Logs" asp-route-page="@(Model.CurrentPage - 1)" asp-route-searchTerm="@Model.SearchTerm"
+                       asp-route-eventType="@Model.EventType" class="btn btn-secondary" rel="prev">@Ui.T("Önceki", "Previous")</a>
                 }
-
                 @if (Model.CurrentPage < Model.TotalPages)
                 {
-                    <a asp-controller="Admin"
-                       asp-action="Logs"
-                       asp-route-page="@(Model.CurrentPage + 1)"
-                       asp-route-searchTerm="@Model.SearchTerm"
-                       asp-route-eventType="@Model.EventType"
-                       class="btn btn-secondary">
-                        Next
-                    </a>
+                    <a asp-action="Logs" asp-route-page="@(Model.CurrentPage + 1)" asp-route-searchTerm="@Model.SearchTerm"
+                       asp-route-eventType="@Model.EventType" class="btn btn-secondary" rel="next">@Ui.T("Sonraki", "Next")</a>
                 }
             </div>
-        </div>
+        </nav>
     }
-
-    <a asp-controller="Admin"
-       asp-action="Index"
-       class="btn btn-outline-secondary mt-4">
-        Back to Admin Dashboard
-    </a>
 </div>

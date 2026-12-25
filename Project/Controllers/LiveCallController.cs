@@ -93,7 +93,7 @@ namespace Project.Controllers
 
             await _logService.LogAsync(
                 "LiveCallOpened",
-                $"Live call room opened for order #{order.OrderId}. Room: {roomName}. Role: {currentRole}.",
+                $"Live call room opened for order #{order.OrderId}. Role: {currentRole}.",
                 currentUserId,
                 User.FindFirst(ClaimTypes.Email)?.Value
             );

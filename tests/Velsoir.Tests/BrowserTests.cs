@@ -62,6 +62,7 @@ public class BrowserTests : AppTest
         await ExpectStatusAsync(customer, "Completed");
 
         await customer.GetByRole(AriaRole.Link, new() { Name = "Rate", Exact = true }).ClickAsync();
+        await CheckScreenAsync(customer, "rating");
         await customer.GetByLabel("Menu Item Rating").SelectOptionAsync("5");
         await customer.GetByLabel("Caterer Rating").SelectOptionAsync("4");
         await customer.GetByLabel("Comment").FillAsync("Everyone asked for the fish recipe.");
@@ -147,6 +148,7 @@ public class BrowserTests : AppTest
 
         string body = (await App.Email.WaitForAsync(World.Customer.Email)).Body;
         await page.GotoAsync(new Uri(Regex.Match(body, @"https://\S+").Value).PathAndQuery);
+        await CheckScreenAsync(page, "reset-form");
         await page.GetByLabel("New password", new() { Exact = true }).FillAsync(newPassword);
         await page.GetByLabel("Repeat the new password").FillAsync(newPassword);
         await ClickAsync(page, "Save");
@@ -155,7 +157,131 @@ public class BrowserTests : AppTest
         await SignInAsync(World.Customer, newPassword);
     }
 
-    private async Task<IPage> OpenAsync()
+    [Fact]
+    public async Task A_dispute_can_be_closed_with_a_partial_refund_on_a_phone()
+    {
+        var customer = await SignInAsync(World.Customer);
+        await BookAsync(customer);
+        var caterer = await SignInAsync(World.CatererA.User);
+        await caterer.GotoAsync("/CatererOrders");
+        await ClickAsync(caterer, "Accept order");
+        await ExpectStatusAsync(caterer, "Confirmed");
+        App.Clock.Offset = TimeSpan.FromDays(31);
+        customer = await SignInAsync(World.Customer);
+        await customer.GotoAsync("/Orders/MyOrders");
+        await customer.GetByText("Report a problem", new() { Exact = true }).ClickAsync();
+        await customer.Locator("details[open] [name=reason]").FillAsync("One dish missing");
+        await ClickAsync(customer, "Confirm: report a problem");
+        await ExpectStatusAsync(customer, "Problem reported");
+
+        var admin = await SignInAsync(World.Admin);
+        await admin.SetViewportSizeAsync(375, 812);
+        await admin.GotoAsync("/Admin/Orders");
+        await admin.GetByText("Close order", new() { Exact = true }).ClickAsync();
+        await admin.Locator("details[open] [name=reason]").FillAsync("One dish missing");
+        await admin.GetByLabel("Give back part").FillAsync("360.50");
+        await FitsAsync(admin);
+        await ClickAsync(admin, "Confirm: close order");
+        await Expect(admin.Locator(".mg-order")).ToHaveCountAsync(0);
+        await customer.ReloadAsync();
+        await Expect(customer.Locator(".ord-payment")).ToContainTextAsync("360.50 TL given back");
+    }
+
+    [Fact]
+    public async Task Mobile_navigation_supports_the_keyboard_and_stays_available_without_scripts()
+    {
+        var page = await OpenAsync(english: false);
+        await page.SetViewportSizeAsync(375, 812);
+        await page.GotoAsync("/");
+        await page.Keyboard.PressAsync("Tab");
+        await Expect(page.Locator(".skip-link")).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("Enter");
+        await page.Keyboard.PressAsync("Tab");
+        await Expect(page.Locator("main a").First).ToBeFocusedAsync();
+
+        var toggle = page.Locator(".nav-toggle");
+        await toggle.PressAsync("Enter");
+        await Expect(toggle).ToHaveAttributeAsync("aria-expanded", "true");
+        await page.Keyboard.PressAsync("Tab");
+        await Expect(page.Locator("#navigation a").First).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("Escape");
+        await Expect(toggle).ToBeFocusedAsync();
+        await Expect(page.Locator("#navigation")).ToBeHiddenAsync();
+
+        var plain = await _chrome.NewPageAsync(new() { JavaScriptEnabled = false, IgnoreHTTPSErrors = true });
+        await plain.SetViewportSizeAsync(375, 812);
+        await plain.GotoAsync(App.Address + "/");
+        await Expect(plain.Locator("#navigation a").First).ToBeVisibleAsync();
+        await FitsAsync(plain);
+    }
+
+    [Fact]
+    public async Task Selected_menu_survives_two_step_login()
+    {
+        await using var app = new App(twoFactor: true, realPort: true);
+        await app.CreateDatabaseAsync();
+        var context = await _chrome.NewContextAsync(new() { BaseURL = app.Address, IgnoreHTTPSErrors = true });
+        var page = await context.NewPageAsync();
+        await page.GotoAsync("/");
+        await page.Locator($"a[href*='Login?menu={app.World.Alpha.MenuItemId}']").ClickAsync();
+        await page.Locator("#Email").FillAsync(app.World.Customer.Email);
+        await page.Locator("#Password").FillAsync(World.Password);
+        await ClickAsync(page, "Devam et");
+        await Expect(page.Locator("#Code")).ToBeVisibleAsync();
+        await CheckScreenAsync(page, "verify");
+        var email = await app.Email.WaitForAsync(app.World.Customer.Email);
+        await page.Locator("#Code").FillAsync(Regex.Match(email.Body, @"\b\d{6}\b").Value);
+        await ClickAsync(page, "Doğrula");
+        await Expect(page).ToHaveURLAsync($"{app.Address}/Menu/Details/{app.World.Alpha.MenuItemId}");
+    }
+
+    private static async Task CheckScreenAsync(IPage page, string name)
+    {
+        var output = Environment.GetEnvironmentVariable("VELSOIR_SCREENSHOTS");
+        foreach (var width in new[] { 375, 768, 1440 })
+        {
+            await page.SetViewportSizeAsync(width, width == 375 ? 812 : width == 768 ? 1024 : 900);
+            await FitsAsync(page);
+            if (!string.IsNullOrWhiteSpace(output))
+                await page.ScreenshotAsync(new() { Path = Path.Combine(output, $"{name}-{width}.png"), FullPage = true });
+        }
+    }
+
+    [Theory]
+    [InlineData(375)]
+    [InlineData(768)]
+    [InlineData(1440)]
+    public async Task Home_and_search_fit_and_switch_language(int width)
+    {
+        var page = await OpenAsync(english: false);
+        await page.SetViewportSizeAsync(width, 900);
+        await page.GotoAsync("/");
+        await Expect(page.Locator("html")).ToHaveAttributeAsync("lang", "tr");
+        await Expect(page.Locator("h1")).ToBeVisibleAsync();
+        await FitsAsync(page);
+        await ClickAsync(page, "EN · English");
+        await Expect(page.Locator("html")).ToHaveAttributeAsync("lang", "en");
+        await page.GotoAsync("/Account/Login");
+        await page.GetByLabel("Email").FillAsync(World.Customer.Email);
+        await page.GetByLabel("Password").FillAsync(World.Password);
+        await ClickAsync(page, "Continue");
+        await Expect(page).Not.ToHaveURLAsync(new Regex("/Account/Login"));
+        foreach (var path in new[] { "/Menu", $"/Menu/Details/{World.Alpha.MenuItemId}", "/Orders/MyOrders" })
+        {
+            await page.GotoAsync(path);
+            await Expect(page).ToHaveURLAsync(App.Address + path);
+            await Expect(page.Locator("html")).ToHaveAttributeAsync("lang", "en");
+            await FitsAsync(page);
+        }
+    }
+
+    private static async Task FitsAsync(IPage page)
+    {
+        var overflow = await page.EvaluateAsync<int>("async () => { await document.fonts.ready; return document.documentElement.scrollWidth - innerWidth; }");
+        Assert.True(overflow <= 0, $"{page.Url} overflows by {overflow}px");
+    }
+
+    private async Task<IPage> OpenAsync(bool english = true)
     {
         var context = await _chrome.NewContextAsync(new()
         {
@@ -163,6 +289,8 @@ public class BrowserTests : AppTest
             IgnoreHTTPSErrors = true
         });
 
+        if (english)
+            await context.AddCookiesAsync([new Cookie { Name = "Velsoir.Language", Value = "en", Url = App.Address }]);
         return await context.NewPageAsync();
     }
 

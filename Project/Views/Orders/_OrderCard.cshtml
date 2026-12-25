@@ -1,0 +1,96 @@
+@model Project.OrderCard
+@{
+    var order = Model.Order;
+    bool customer = Model.RatedItems != null;
+}
+
+<article id="order-@order.OrderId" class="panel ord-card @(Model.Highlighted ? "ord-selected" : "")" aria-labelledby="order-title-@order.OrderId">
+    <div class="ord-between">
+        <div>
+            <div class="ord-label">@Ui.T("Sipariş", "Order") #@order.OrderId · @order.CreatedAt.ToIstanbul().ToString("dd.MM.yyyy HH:mm")</div>
+            <h2 id="order-title-@order.OrderId">
+                <span class="visually-hidden">@(customer ? Ui.T("Firma:", "Caterer:") : Ui.T("Müşteri:", "Customer:"))</span>
+                @(customer ? order.CatererProfile.BrandName : order.User?.FullName)
+            </h2>
+        </div>
+        <div class="ord-total">@Ui.T("Toplam", "Total") <strong>@Ui.Money(order.TotalPrice)</strong></div>
+    </div>
+    <p class="ord-status">
+        <span>@Ui.T("Durum:", "Status:") <strong>@Ui.T(OrderPresentation.Status(order.OrderStatus), order.OrderStatus.Label())</strong></span>
+        <partial name="_PaymentStatus" model="order" />
+    </p>
+    <partial name="_EventDetails" model="order" />
+    <div class="ord-actions">
+        @if (customer && order.OrderStatus == OrderStatus.AwaitingPayment)
+        {
+            <a asp-controller="Payment" asp-action="Pay" asp-route-id="@order.PaymentId" class="btn btn-primary">@Ui.T("Şimdi öde", "Pay now")</a>
+        }
+        @if (LiveCallService.IsOpen(order))
+        {
+            <a asp-controller="LiveCall" asp-action="Room" asp-route-orderId="@order.OrderId" class="btn btn-secondary">
+                @(customer ? Ui.T("Canlı görüşme", "Live Call") : Ui.T("Görüşmeyi aç", "Open Live Call"))
+            </a>
+        }
+        else if (!customer)
+        {
+            <small>@Ui.T("Bu sipariş için canlı görüşme kapalı.", "No live call for this order")</small>
+        }
+        @if (customer && order.PaymentStatus != PaymentStatus.Unpaid)
+        {
+            <a asp-controller="Documents" asp-action="Receipt" asp-route-orderId="@order.OrderId" class="btn btn-secondary">@Ui.T("Makbuz PDF", "Receipt PDF")</a>
+            <a asp-controller="Documents" asp-action="Agreement" asp-route-orderId="@order.OrderId" class="btn btn-secondary">@Ui.T("Sözleşme PDF", "Agreement PDF")</a>
+        }
+    </div>
+    <partial name="_OrderSteps" model="order" />
+    @foreach (var item in order.OrderItems.Where(i => customer || i.MenuItem != null))
+    {
+        <section class="ord-item">
+            <div>
+                <h3>@MenuPresentation.Title(item.MenuItemName, Ui.English)</h3>
+                <div>@item.Quantity @Ui.T("kişi", "guests")</div>
+            </div>
+            <div>
+                @if (item.OrderItemCustomizations.Count == 0)
+                {
+                    <small>@Ui.T("Ek seçim yapılmadı.", "No selected options")</small>
+                }
+                @foreach (var option in item.OrderItemCustomizations)
+                {
+                    <div class="ord-dish">
+                        <span>@option.OptionName</span>
+                        @if (option.Quantity > 0)
+                        {
+                            <span class="ord-portions">@option.Quantity @Ui.T("kişi", "guests")</span>
+                        }
+                        @if (option.PriceChange > 0)
+                        {
+                            <small>+@Ui.Money(option.PriceChange) @Ui.T("/ kişi", "per guest")</small>
+                        }
+                        <small>@Ui.T(OrderPresentation.Allergens(option.Allergens), AllergenText.Describe(option.Allergens))</small>
+                    </div>
+                }
+            </div>
+            <div class="ord-item-end">
+                <div><small class="d-block">@Ui.T("Ara toplam", "Subtotal")</small><strong>@Ui.Money(item.Subtotal)</strong></div>
+                @if (Model.RatedItems is { } ratings)
+                {
+                    @if (order.OrderStatus == OrderStatus.Completed)
+                    {
+                        if (ratings.Contains(item.OrderItemId))
+                        {
+                            <span class="ord-label">@Ui.T("Değerlendirildi", "Rated")</span>
+                        }
+                        else
+                        {
+                            <a asp-controller="Ratings" asp-action="Create" asp-route-orderItemId="@item.OrderItemId" class="btn btn-primary">@Ui.T("Değerlendir", "Rate")</a>
+                        }
+                    }
+                    else
+                    {
+                        <small><span class="visually-hidden">@Ui.T("Değerlendirme:", "Rating:")</span> @Ui.T("Sipariş tamamlandığında değerlendirebilirsiniz.", "Available after completion")</small>
+                    }
+                }
+            </div>
+        </section>
+    }
+</article>

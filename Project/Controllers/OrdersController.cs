@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Project.Models;
+using Project.Services;
 using Project.ViewModels;
 
 namespace Project.Controllers
@@ -46,12 +47,13 @@ namespace Project.Controllers
             if (!string.IsNullOrWhiteSpace(searchTerm))
             {
                 string trimmedSearch = searchTerm.Trim();
+                var translatedNames = MenuPresentation.MatchingNames(trimmedSearch);
 
                 bool searchIsNumber = int.TryParse(trimmedSearch, out int searchedOrderId);
 
                 query = query.Where(o =>
                     (searchIsNumber && o.OrderId == searchedOrderId) ||
-                    o.OrderItems.Any(i => i.MenuItemName.Contains(trimmedSearch)));
+                    o.OrderItems.Any(i => i.MenuItemName.Contains(trimmedSearch) || translatedNames.Contains(i.MenuItemName)));
             }
 
             if (orderStatusFilter != null)

@@ -1,0 +1,31 @@
+@model CustomizationOption
+@{
+    string key = Model.CustomizationOptionId == 0 ? $"new-{Model.CustomizationGroupId}" : $"edit-{Model.CustomizationOptionId}";
+}
+
+<div class="mg-option-fields">
+    <div>
+        <label for="name-@key" class="form-label">@Ui.T("Seçenek adı", "Option name")</label>
+        <input type="text" id="name-@key" name="optionName" value="@Model.OptionName" maxlength="150" class="form-control"
+               placeholder="@Ui.T("Baharatlı tavuk", "Herb-Crusted Chicken")" required />
+    </div>
+    <div>
+        <label for="price-@key" class="form-label">@Ui.T("Kişi başı ek ücret", "Extra price per guest") (TL)</label>
+        <input type="number" id="price-@key" name="priceChange" min="0" max="100000" step="0.01"
+               value="@Model.PriceChange.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)" class="form-control" required />
+    </div>
+    <div>
+        <label for="default-@key" class="form-label">@Ui.T("Varsayılan seçim", "Default choice")</label>
+        <select id="default-@key" name="isDefault" class="form-select">
+            <option value="false">@Ui.T("Hayır", "Not Default")</option>
+            <option value="true" selected="@Model.IsDefault">@Ui.T("Evet", "Default")</option>
+        </select>
+    </div>
+    <div>
+        <label for="available-@key" class="form-label">@Ui.T("Durum", "Availability")</label>
+        <select id="available-@key" name="isAvailable" class="form-select">
+            <option value="true">@Ui.T("Aktif", "Available")</option>
+            <option value="false" selected="@(!Model.IsAvailable)">@Ui.T("Gizli", "Hidden")</option>
+        </select>
+    </div>
+</div>

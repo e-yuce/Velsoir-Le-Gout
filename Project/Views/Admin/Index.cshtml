@@ -1,74 +1,41 @@
 @{
-    ViewData["Title"] = "Admin Dashboard";
+    ViewData["Title"] = Ui.T("Yönetim paneli", "Admin Dashboard");
 }
 
-<div style="max-width:1100px;margin:40px auto;background:white;padding:35px;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,0.08);">
-    <h2 style="color:#1f2f46;font-weight:700;">Admin Dashboard</h2>
-    <p style="color:#666;">Monitor users, caterers, orders, ratings, and system logs.</p>
-
-    <div class="row mt-4">
-        <div class="col-md-4 mb-4">
-            <div style="background:#f8f8f8;padding:25px;border-radius:16px;text-align:center;">
-                <h3 style="color:#c8a96a;font-weight:700;">@ViewBag.TotalUsers</h3>
-                <p>Total Users</p>
-            </div>
-        </div>
-
-        <div class="col-md-4 mb-4">
-            <div style="background:#f8f8f8;padding:25px;border-radius:16px;text-align:center;">
-                <h3 style="color:#c8a96a;font-weight:700;">@ViewBag.TotalCaterers</h3>
-                <p>Total Caterers</p>
-            </div>
-        </div>
-
-        <div class="col-md-4 mb-4">
-            <div style="background:#f8f8f8;padding:25px;border-radius:16px;text-align:center;">
-                <h3 style="color:#c8a96a;font-weight:700;">@ViewBag.TotalMenus</h3>
-                <p>Menu Items</p>
-            </div>
-        </div>
-
-        <div class="col-md-4 mb-4">
-            <div style="background:#f8f8f8;padding:25px;border-radius:16px;text-align:center;">
-                <h3 style="color:#c8a96a;font-weight:700;">@ViewBag.TotalOrders</h3>
-                <p>Orders</p>
-            </div>
-        </div>
-
-        <div class="col-md-4 mb-4">
-            <div style="background:#f8f8f8;padding:25px;border-radius:16px;text-align:center;">
-                <h3 style="color:#c8a96a;font-weight:700;">@ViewBag.TotalRatings</h3>
-                <p>Ratings</p>
-            </div>
-        </div>
-
-        <div class="col-md-4 mb-4">
-            <div style="background:#f8f8f8;padding:25px;border-radius:16px;text-align:center;">
-                <h3 style="color:#c8a96a;font-weight:700;">@ViewBag.TotalLogs</h3>
-                <p>System Logs</p>
-            </div>
-        </div>
-
-        <div class="col-md-6 mb-4">
-            <div style="background:#f8f8f8;padding:25px;border-radius:16px;text-align:center;">
-                <h3 style="color:#c8a96a;font-weight:700;">@(((decimal)ViewBag.TotalRevenue).ToString("0.00")) TL</h3>
-                <p>Paid by customers, after refunds</p>
-            </div>
-        </div>
-
-        <div class="col-md-6 mb-4">
-            <div style="background:#f8f8f8;padding:25px;border-radius:16px;text-align:center;">
-                <h3 style="color:#c8a96a;font-weight:700;">@(((decimal)ViewBag.Commission).ToString("0.00")) TL</h3>
-                <p>Commission from completed orders</p>
-            </div>
+<div class="management">
+    <div class="mg-mast mg-mast-admin">
+        <p class="mg-kicker">Velsoir Le Goût <span aria-hidden="true">/</span> @Ui.T("Yönetim", "Admin")</p>
+        <h1>@ViewData["Title"]</h1>
+        <div class="mg-actions">
+            <a asp-action="Caterers" class="btn btn-primary">@Ui.T("Firma onayları", "Approve Caterers")</a>
+            <a asp-action="Logs" class="btn btn-secondary">@Ui.T("Sistem kayıtlarını incele", "View System Logs")</a>
         </div>
     </div>
 
-    <a asp-controller="Admin" asp-action="Caterers" class="btn btn-secondary">
-        Approve Caterers
-    </a>
+    <dl class="mg-finances">
+        <div>
+            <dt>@Ui.T("İadeler sonrası müşteri ödemeleri", "Paid by customers, after refunds")</dt>
+            <dd>@Ui.Money((decimal)ViewBag.TotalRevenue)</dd>
+        </div>
+        <div>
+            <dt>@Ui.T("Tamamlanan siparişlerden alınan komisyon", "Commission from completed orders")</dt>
+            <dd>@Ui.Money((decimal)ViewBag.Commission)</dd>
+        </div>
+    </dl>
 
-    <a asp-controller="Admin" asp-action="Logs" class="btn btn-primary" style="background:#c8a96a;border:none;">
-        View System Logs
-    </a>
+    <div class="mg-heading">
+        <h2>@Ui.T("Genel bakış", "Overview")</h2>
+        <div class="mg-actions">
+            <a asp-action="Orders" class="btn btn-secondary">@Ui.T("Devam eden siparişler", "Orders in progress")</a>
+            <a asp-action="Menus" class="btn btn-secondary">@Ui.T("Menüleri yönet", "Manage Menus")</a>
+        </div>
+    </div>
+    <dl class="mg-stats">
+        <div><dt>@Ui.T("Toplam kullanıcı", "Total Users")</dt><dd>@ViewBag.TotalUsers</dd></div>
+        <div><dt>@Ui.T("Toplam firma", "Total Caterers")</dt><dd>@ViewBag.TotalCaterers</dd></div>
+        <div><dt>@Ui.T("Menü sayısı", "Menu Items")</dt><dd>@ViewBag.TotalMenus</dd></div>
+        <div><dt>@Ui.T("Siparişler", "Orders")</dt><dd>@ViewBag.TotalOrders</dd></div>
+        <div><dt>@Ui.T("Değerlendirmeler", "Ratings")</dt><dd>@ViewBag.TotalRatings</dd></div>
+        <div><dt>@Ui.T("Sistem kayıtları", "System Logs")</dt><dd>@ViewBag.TotalLogs</dd></div>
+    </dl>
 </div>

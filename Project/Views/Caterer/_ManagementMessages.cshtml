@@ -1,0 +1,24 @@
+@if (TempData["SuccessMessage"] is string success)
+{
+    var translated = success switch
+    {
+        "Package created. Now define its starter, main course, side, dessert, drink, and service options." => "Menü oluşturuldu. Şimdi yemek, içecek ve servis seçeneklerini belirleyin.",
+        "Menu updated by admin." or "Package updated." => "Menü güncellendi.",
+        "Menu enabled." => "Menü etkinleştirildi.",
+        "Menu disabled." => "Menü gizlendi.",
+        _ when success.EndsWith(" is approved and visible to customers.") => "Firma onaylandı ve artık müşterilere gösteriliyor.",
+        _ when success.EndsWith(" is no longer visible to customers.") => "Firma artık müşterilere gösterilmiyor.",
+        "Menu disabled. Existing orders remain safe." or "Package disabled. Existing orders remain safe." => "Menü gizlendi. Mevcut siparişler değişmedi.",
+        "Customization group added." => "Seçenek grubu eklendi.",
+        "Customization option added." => "Seçenek eklendi.",
+        "Customization option saved." => "Seçenek kaydedildi.",
+        "Customization option deleted." or "Customization option deleted. Existing order records remain safe." => "Seçenek silindi. Mevcut siparişler değişmedi.",
+        "Customization group deleted." or "Customization group deleted. Existing order records remain safe." => "Grup silindi. Mevcut siparişler değişmedi.",
+        _ => OrderPresentation.Message(success)
+    };
+    <div class="alert alert-success" role="status">@Ui.T(translated, success)</div>
+}
+@if (TempData["ErrorMessage"] is string error)
+{
+    <div class="alert alert-danger" role="alert">@Ui.T(OrderPresentation.Message(error), error)</div>
+}

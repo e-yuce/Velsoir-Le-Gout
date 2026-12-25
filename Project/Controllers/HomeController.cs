@@ -31,6 +31,7 @@ namespace Project.Controllers
             }
 
             var featuredMenus = _context.MenuItems
+                .AsNoTracking()
                 .Include(m => m.CatererProfile)
                 .Where(m =>
                     m.IsAvailable == true &&

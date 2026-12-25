@@ -1,41 +1,52 @@
 @model List<CatererProfile>
-
 @{
-    ViewData["Title"] = "Caterers";
+    ViewData["Title"] = Ui.T("Firmalar", "Caterers");
 }
 
-<div style="max-width:1100px;margin:40px auto;background:white;padding:30px;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,0.08);">
-    <h2 style="color:#1f2f46;font-weight:700;">Caterers</h2>
-    <p style="color:#666;">Customers only see the packages of approved caterers.</p>
+<div class="management">
+    <div class="mg-heading">
+        <div>
+            <a class="mg-kicker" asp-action="Index">@Ui.T("Yönetim paneli", "Admin Dashboard")</a>
+            <h1>@ViewData["Title"]</h1>
+            <p>@Ui.T("Müşteriler yalnızca onaylı firmaların menülerini görebilir.", "Customers only see the packages of approved caterers.")</p>
+        </div>
+        <span class="mg-state is-active">@Ui.T("Onay bekleyen", "Pending"): @Model.Count(c => !c.IsApproved)</span>
+    </div>
+    <partial name="~/Views/Caterer/_ManagementMessages.cshtml" />
 
-    @if (TempData["SuccessMessage"] != null)
+    @if (Model.Count == 0)
     {
-        <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+        <p class="mg-empty">@Ui.T("Henüz kayıtlı firma yok.", "No caterers registered yet.")</p>
     }
-
-    <div class="table-responsive">
-        <table class="table align-middle">
+    else
+    {
+        <table class="table align-middle mg-table">
+            <caption class="visually-hidden">@Ui.T("Firma onayları", "Caterer approvals")</caption>
             <thead>
                 <tr>
-                    <th scope="col">Kitchen</th>
-                    <th scope="col">Contact</th>
-                    <th scope="col">Status</th>
-                    <th scope="col"><span class="visually-hidden">Action</span></th>
+                    <th scope="col">@Ui.T("Firma", "Kitchen")</th>
+                    <th scope="col">@Ui.T("İletişim", "Contact")</th>
+                    <th scope="col">@Ui.T("Durum", "Status")</th>
+                    <th scope="col" class="text-end">@Ui.T("İşlem", "Action")</th>
                 </tr>
             </thead>
             <tbody>
                 @foreach (var caterer in Model)
                 {
                     <tr>
-                        <td><strong>@caterer.BrandName</strong></td>
+                        <th scope="row">@caterer.BrandName</th>
                         <td>@caterer.User.Email</td>
-                        <td>@(caterer.IsApproved ? "Approved" : "Waiting for approval")</td>
-                        <td class="text-end">
+                        <td>
+                            <span class="mg-state @(caterer.IsApproved ? "" : "is-active")">
+                                @(caterer.IsApproved ? Ui.T("Onaylı", "Approved") : Ui.T("Onay bekliyor", "Waiting for approval"))
+                            </span>
+                        </td>
+                        <td class="mg-action-cell">
                             <form asp-action="SetCatererApproval" method="post">
                                 <input type="hidden" name="id" value="@caterer.CatererProfileId" />
                                 <input type="hidden" name="approved" value="@(caterer.IsApproved ? "false" : "true")" />
-                                <button type="submit" class="btn @(caterer.IsApproved ? "btn-outline-danger" : "btn-success")">
-                                    @(caterer.IsApproved ? "Remove approval" : "Approve")
+                                <button type="submit" class="btn @(caterer.IsApproved ? "btn-outline-danger" : "btn-primary")">
+                                    @(caterer.IsApproved ? Ui.T("Onayı kaldır", "Remove approval") : Ui.T("Onayla", "Approve"))
                                 </button>
                             </form>
                         </td>
@@ -43,5 +54,5 @@
                 }
             </tbody>
         </table>
-    </div>
+    }
 </div>
