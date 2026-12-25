@@ -82,5 +82,5 @@ public class PhotoTests : AppTest
         .ExecuteUpdateAsync(s => s.SetProperty(m => m.ImagePath, OwnPhoto)));
 
     private Task<string?> AlphaPhotoAsync() => App.DbAsync(db => db.MenuItems
-        .Where(m => m.MenuItemId == World.Alpha.MenuItemId).Select(m => m.ImagePath).SingleAsync());
+        .Where(m => m.MenuItemId == World.Alpha.MenuItemId).Select(m => (string?)m.ImagePath).SingleAsync());
 }

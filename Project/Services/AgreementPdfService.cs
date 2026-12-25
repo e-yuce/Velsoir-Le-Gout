@@ -197,7 +197,7 @@ namespace Project.Services
                                                 ? ""
                                                 : $" ({option.PriceChange:+0.00;-0.00} TL)";
 
-                                            itemColumn.Item().Text($"- {option.OptionName}{priceText}")
+                                            itemColumn.Item().Text($"- {option.OptionName}{priceText}. {AllergenText.Describe(option.Allergens)}")
                                                 .FontSize(8)
                                                 .FontColor(Colors.Grey.Darken1);
                                         }

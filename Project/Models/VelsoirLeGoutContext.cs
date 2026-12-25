@@ -147,6 +147,7 @@ public partial class VelsoirLeGoutContext : DbContext
 
             entity.HasIndex(e => e.CustomizationGroupId, "IX_CustomizationOptions_CustomizationGroupId");
 
+            entity.PrimitiveCollection(e => e.Allergens).ElementType(e => e.HasConversion<string>());
             entity.Property(e => e.Description).HasMaxLength(1000);
             entity.Property(e => e.IsAvailable).HasDefaultValue(true);
             entity.Property(e => e.OptionName).HasMaxLength(150);
@@ -245,6 +246,7 @@ public partial class VelsoirLeGoutContext : DbContext
         {
             entity.HasKey(e => e.OrderItemCustomizationId);
 
+            entity.PrimitiveCollection(e => e.Allergens).ElementType(e => e.HasConversion<string>());
             entity.Property(e => e.OptionName).HasMaxLength(150);
             entity.Property(e => e.PriceChange).HasColumnType("decimal(10, 2)");
 

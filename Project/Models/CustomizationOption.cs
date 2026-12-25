@@ -21,6 +21,9 @@ public partial class CustomizationOption
 
     public string? Description { get; set; }
 
+    /// <summary>What the caterer confirmed. Null means nobody has, which is not the same as none.</summary>
+    public List<Allergen>? Allergens { get; set; }
+
     public virtual CustomizationGroup CustomizationGroup { get; set; } = null!;
 
     public virtual ICollection<OrderItemCustomization> OrderItemCustomizations { get; set; } = new List<OrderItemCustomization>();

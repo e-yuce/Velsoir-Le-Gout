@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Project.Models;
@@ -73,7 +74,8 @@ namespace Project.Data
         private static List<Caterer> Read()
         {
             using var file = typeof(SampleData).Assembly.GetManifestResourceStream("sample-data.json")!;
-            return JsonSerializer.Deserialize<Source>(file, JsonSerializerOptions.Web)!.Caterers;
+            var options = new JsonSerializerOptions(JsonSerializerDefaults.Web) { Converters = { new JsonStringEnumConverter() } };
+            return JsonSerializer.Deserialize<Source>(file, options)!.Caterers;
         }
 
         private static User NewUser(string name, string email, string password, Role role, DateTime createdAt)
@@ -156,6 +158,7 @@ namespace Project.Data
                     OptionName = option.Name,
                     Description = option.Description,
                     PriceChange = option.Price,
+                    Allergens = option.Allergens,
                     IsDefault = i == 0,
                     IsAvailable = true,
                     DisplayOrder = i + 1
@@ -183,6 +186,7 @@ namespace Project.Data
                 {
                     CustomizationOptionId = option.CustomizationOptionId,
                     OptionName = option.OptionName,
+                    Allergens = option.Allergens,
                     PriceChange = option.PriceChange,
                     Quantity = option.Quantity
                 }).ToList()
@@ -228,7 +232,7 @@ namespace Project.Data
             List<Option> Starters, List<Option> Mains, List<Option> Sides,
             List<Option> Desserts, List<Option> Drinks, List<Option> Services);
 
-        private record Option(string Name, decimal Price, string? Description);
+        private record Option(string Name, decimal Price, string? Description, List<Allergen>? Allergens);
 
         private record Review(string By, int Menu, int Caterer, string Comment);
     }

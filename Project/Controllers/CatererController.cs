@@ -333,7 +333,9 @@ namespace Project.Controllers
             string optionName,
             decimal priceChange,
             bool isDefault,
-            bool isAvailable)
+            bool isAvailable,
+            List<Allergen>? allergens,
+            bool allergensConfirmed)
         {
             var group = _context.CustomizationGroups
                 .Include(g => g.MenuItem)
@@ -344,7 +346,8 @@ namespace Project.Controllers
                 return NotFound();
             }
 
-            if (MenuRules.CheckOption(optionName, priceChange) is { } optionProblem)
+            if ((MenuRules.CheckOption(optionName, priceChange) ??
+                 MenuRules.CheckAllergens(allergens, allergensConfirmed, ModelState.IsValid)) is { } optionProblem)
             {
                 TempData["ErrorMessage"] = optionProblem;
                 return RedirectToAction("ManageCustomizations", new { id = menuItemId });
@@ -362,13 +365,54 @@ namespace Project.Controllers
                 PriceChange = priceChange,
                 IsDefault = isDefault,
                 IsAvailable = isAvailable,
-                DisplayOrder = currentMaxOrder + 1
+                DisplayOrder = currentMaxOrder + 1,
+                Allergens = MenuRules.ConfirmedAllergens(allergens, allergensConfirmed)
             };
 
             _context.CustomizationOptions.Add(option);
             await _context.SaveChangesAsync();
 
             TempData["SuccessMessage"] = "Customization option added.";
+            return RedirectToAction("ManageCustomizations", new { id = menuItemId });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UpdateCustomizationOption(
+            int menuItemId,
+            int optionId,
+            string optionName,
+            decimal priceChange,
+            bool isDefault,
+            bool isAvailable,
+            List<Allergen>? allergens,
+            bool allergensConfirmed)
+        {
+            var option = _context.CustomizationOptions
+                .Include(o => o.CustomizationGroup)
+                    .ThenInclude(g => g.MenuItem)
+                .FirstOrDefault(o => o.CustomizationOptionId == optionId);
+
+            if (option == null || option.CustomizationGroup.MenuItemId != menuItemId || !IsOwnedByCurrentCaterer(option.CustomizationGroup.MenuItem))
+            {
+                return NotFound();
+            }
+
+            if ((MenuRules.CheckOption(optionName, priceChange) ??
+                 MenuRules.CheckAllergens(allergens, allergensConfirmed, ModelState.IsValid)) is { } optionProblem)
+            {
+                TempData["ErrorMessage"] = optionProblem;
+                return RedirectToAction("ManageCustomizations", new { id = menuItemId });
+            }
+
+            option.OptionName = optionName.Trim();
+            option.PriceChange = priceChange;
+            option.IsDefault = isDefault;
+            option.IsAvailable = isAvailable;
+            option.Allergens = MenuRules.ConfirmedAllergens(allergens, allergensConfirmed);
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = "Customization option saved.";
             return RedirectToAction("ManageCustomizations", new { id = menuItemId });
         }
 

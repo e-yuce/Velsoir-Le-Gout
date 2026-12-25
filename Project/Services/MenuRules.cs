@@ -19,6 +19,16 @@ namespace Project.Services
             : price < 0 || price > MaxOptionPrice ? $"Extra price must be between 0 and {MaxOptionPrice:0} TL."
             : null;
 
+        /// <param name="readable">False when the form sent an allergen that is not on the list.</param>
+        public static string? CheckAllergens(List<Allergen>? allergens, bool confirmed, bool readable) =>
+            !readable ? "Some values could not be read. Nothing was saved."
+            : !confirmed && allergens is { Count: > 0 } ? "Please confirm the allergens, or leave them all empty."
+            : null;
+
+        /// <summary>Null until the caterer confirms, so customers are never told "none" by mistake.</summary>
+        public static List<Allergen>? ConfirmedAllergens(List<Allergen>? allergens, bool confirmed) =>
+            confirmed ? (allergens ?? []).Distinct().Order().ToList() : null;
+
         public static CustomizationGroup NewGroup(
             int menuItemId,
             string groupName,

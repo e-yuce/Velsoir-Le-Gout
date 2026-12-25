@@ -211,6 +211,8 @@
                                                             </div>
                                                         }
 
+                                                        <small class="d-block text-muted">@AllergenText.Describe(option.Allergens)</small>
+
                                                         <div style="font-size:20px;font-weight:800;color:#c8a96a;">
                                                             @(option.PriceChange.ToString("0.00")) TL per person
                                                         </div>
@@ -265,6 +267,16 @@
                                             }
                                         }
                                     </select>
+
+                                    <ul class="mt-2 mb-0">
+                                        @foreach (var option in availableOptions)
+                                        {
+                                            <li>
+                                                @option.OptionName
+                                                <small class="d-block text-muted">@AllergenText.Describe(option.Allergens)</small>
+                                            </li>
+                                        }
+                                    </ul>
                                 }
                                 else if (useCheckboxes)
                                 {
@@ -309,6 +321,8 @@
                                                         @option.Description
                                                     </div>
                                                 }
+
+                                                <small class="d-block text-muted">@AllergenText.Describe(option.Allergens)</small>
                                             </label>
                                         </div>
                                     }
@@ -360,6 +374,8 @@
                                                                 @option.Description
                                                             </div>
                                                         }
+
+                                                        <small class="d-block text-muted">@AllergenText.Describe(option.Allergens)</small>
                                                     </td>
 
                                                     <td>

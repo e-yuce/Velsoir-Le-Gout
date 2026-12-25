@@ -169,7 +169,10 @@
                             @foreach (var option in group.CustomizationOptions.OrderBy(o => o.DisplayOrder))
                             {
                                 <tr>
-                                    <td>@option.OptionName</td>
+                                    <td>
+                                        @option.OptionName
+                                        <small class="d-block text-muted">@AllergenText.Describe(option.Allergens)</small>
+                                    </td>
 
                                     <td>
                                         @if (option.PriceChange > 0)

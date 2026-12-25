@@ -172,6 +172,7 @@ namespace Project.Services
                     {
                         CustomizationOptionId = option.CustomizationOptionId,
                         OptionName = option.OptionName,
+                        Allergens = option.Allergens,
                         PriceChange = option.PriceChange,
                         Quantity = option.Quantity
                     }).ToList()

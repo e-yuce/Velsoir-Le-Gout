@@ -237,6 +237,9 @@ namespace Project.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("CustomizationOptionId"));
 
+                    b.PrimitiveCollection<string>("Allergens")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int>("CustomizationGroupId")
                         .HasColumnType("int");
 
@@ -459,6 +462,9 @@ namespace Project.Migrations
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("OrderItemCustomizationId"));
+
+                    b.PrimitiveCollection<string>("Allergens")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("CustomizationOptionId")
                         .HasColumnType("int");

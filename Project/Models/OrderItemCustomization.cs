@@ -17,6 +17,9 @@ public partial class OrderItemCustomization
 
     public int Quantity { get; set; }
 
+    /// <summary>What the caterer had confirmed when the order was placed. Null means nobody has, which is not the same as none.</summary>
+    public List<Allergen>? Allergens { get; set; }
+
     public virtual CustomizationOption? CustomizationOption { get; set; }
 
     public virtual OrderItem OrderItem { get; set; } = null!;

@@ -37,6 +37,7 @@ namespace Project.Services
                             CustomizationOptionId = option.CustomizationOptionId,
                             GroupName = group.GroupName,
                             OptionName = option.OptionName,
+                            Allergens = option.Allergens,
                             PriceChange = option.PriceChange,
                             Quantity = quantity,
                             LineTotal = option.PriceChange * quantity

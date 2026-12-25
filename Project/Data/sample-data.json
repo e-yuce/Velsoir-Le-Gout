@@ -15,41 +15,43 @@
         "pricePerGuest": 1050,
         "minimumGuests": 20,
         "starters": [
-          { "name": "Aegean Artichoke Tartlets", "price": 0 },
-          { "name": "Sun-Dried Tomato Labneh Cups", "price": 55 },
-          { "name": "Charred Aubergine Caviar Crostini", "price": 80 }
+          { "name": "Aegean Artichoke Tartlets", "price": 0, "allergens": ["Gluten", "Eggs", "Milk"] },
+          { "name": "Sun-Dried Tomato Labneh Cups", "price": 55, "allergens": ["Milk"] },
+          { "name": "Charred Aubergine Caviar Crostini", "price": 80, "allergens": ["Gluten", "Sesame"] }
         ],
         "mains": [
-          { "name": "Lemon Oregano Chicken Souvlaki", "price": 0 },
-          { "name": "Sea Bass with Caper Olive Relish", "price": 210 },
-          { "name": "Rosemary Lamb Kofta Skewers", "price": 165 }
+          { "name": "Lemon Oregano Chicken Souvlaki", "price": 0, "allergens": [] },
+          { "name": "Sea Bass with Caper Olive Relish", "price": 210, "allergens": ["Fish"] },
+          { "name": "Rosemary Lamb Kofta Skewers", "price": 165, "allergens": ["Gluten"] }
         ],
         "sides": [
-          { "name": "Olive Oil Baby Potatoes", "price": 0 },
-          { "name": "Herbed Bulgur with Pomegranate", "price": 45 },
-          { "name": "Zucchini Ribbon Salad", "price": 65 }
+          { "name": "Olive Oil Baby Potatoes", "price": 0, "allergens": [] },
+          { "name": "Herbed Bulgur with Pomegranate", "price": 45, "allergens": ["Gluten"] },
+          { "name": "Zucchini Ribbon Salad", "price": 65, "allergens": [] }
         ],
         "desserts": [
-          { "name": "Orange Blossom Revani Squares", "price": 0 },
-          { "name": "Fig Mascarpone Tartlets", "price": 70 },
-          { "name": "Almond Semolina Petit Cakes", "price": 60 }
+          { "name": "Orange Blossom Revani Squares", "price": 0, "allergens": ["Gluten", "Eggs", "Milk"] },
+          { "name": "Fig Mascarpone Tartlets", "price": 70, "allergens": ["Gluten", "Eggs", "Milk"] },
+          { "name": "Almond Semolina Petit Cakes", "price": 60, "allergens": ["Gluten", "Eggs", "TreeNuts"] }
         ],
         "drinks": [
           {
             "name": "AZURE COASTAL DRINKS PACKAGE A",
             "price": 430,
+            "allergens": ["Sulphites"],
             "description": "Cucumber mint lemonade on arrival\nTwo glasses of chilled white or rosé per guest\nSparkling citrus toast service\nInc. service, chilling, glassware handling and disposal of empties"
           },
           {
             "name": "AZURE AEGEAN DRINKS PACKAGE B",
             "price": 459,
+            "allergens": ["Sulphites"],
             "description": "Pomegranate spritz on arrival\nTwo glasses of selected Mediterranean white or red wine per guest\nOrange blossom fizz for toast\nInc. service, chilling, glassware handling and disposal of empties"
           }
         ],
         "services": [
-          { "name": "Azure Coastal Buffet", "price": 0 },
-          { "name": "Azure Mezze Table Service", "price": 180 },
-          { "name": "Azure Terrace Plated Service", "price": 280 }
+          { "name": "Azure Coastal Buffet", "price": 0, "allergens": [] },
+          { "name": "Azure Mezze Table Service", "price": 180, "allergens": [] },
+          { "name": "Azure Terrace Plated Service", "price": 280, "allergens": [] }
         ]
       },
       "reviews": [
@@ -80,41 +82,43 @@
         "pricePerGuest": 1650,
         "minimumGuests": 25,
         "starters": [
-          { "name": "Chilled Shrimp Cucumber Cups", "price": 0 },
-          { "name": "Smoked Mackerel Rye Bites", "price": 75 },
-          { "name": "Crab Dill Mini Tartlets", "price": 130 }
+          { "name": "Chilled Shrimp Cucumber Cups", "price": 0, "allergens": ["Crustaceans"] },
+          { "name": "Smoked Mackerel Rye Bites", "price": 75, "allergens": ["Gluten", "Fish", "Milk"] },
+          { "name": "Crab Dill Mini Tartlets", "price": 130, "allergens": ["Gluten", "Crustaceans", "Eggs", "Milk"] }
         ],
         "mains": [
-          { "name": "Black Sea Salmon Fillet", "price": 0 },
-          { "name": "Saffron Mussel Pilaf Bowls", "price": 170 },
-          { "name": "Lobster Butter Sea Bass", "price": 340 }
+          { "name": "Black Sea Salmon Fillet", "price": 0, "allergens": ["Fish"] },
+          { "name": "Saffron Mussel Pilaf Bowls", "price": 170, "allergens": ["Molluscs", "Celery"] },
+          { "name": "Lobster Butter Sea Bass", "price": 340, "allergens": ["Crustaceans", "Fish", "Milk"] }
         ],
         "sides": [
-          { "name": "Fennel Citrus Salad", "price": 0 },
-          { "name": "Sesame Green Beans", "price": 55 },
-          { "name": "Lemon Herb Couscous", "price": 65 }
+          { "name": "Fennel Citrus Salad", "price": 0, "allergens": [] },
+          { "name": "Sesame Green Beans", "price": 55, "allergens": ["Sesame"] },
+          { "name": "Lemon Herb Couscous", "price": 65, "allergens": ["Gluten"] }
         ],
         "desserts": [
-          { "name": "Sea Salt Caramel Eclairs", "price": 0 },
-          { "name": "Lemon Posset Cups", "price": 70 },
-          { "name": "Pistachio Rose Meringues", "price": 90 }
+          { "name": "Sea Salt Caramel Eclairs", "price": 0, "allergens": ["Gluten", "Eggs", "Milk"] },
+          { "name": "Lemon Posset Cups", "price": 70, "allergens": ["Milk"] },
+          { "name": "Pistachio Rose Meringues", "price": 90, "allergens": ["Eggs", "TreeNuts"] }
         ],
         "drinks": [
           {
             "name": "BOSPHORUS MARINE DRINKS PACKAGE A",
             "price": 470,
+            "allergens": ["Sulphites"],
             "description": "Elderflower tonic on arrival\nTwo glasses of crisp white wine per guest\nSparkling mineral toast service\nInc. service, chilling, glassware handling and disposal of empties"
           },
           {
             "name": "BOSPHORUS SEAFOOD PAIRING PACKAGE B",
             "price": 519,
+            "allergens": ["Sulphites"],
             "description": "Citrus marine mocktail on arrival\nTwo glasses of seafood-paired white or rosé per guest\nFizz for toast\nInc. service, chilling, glassware handling and disposal of empties"
           }
         ],
         "services": [
-          { "name": "Bosphorus Pier Buffet", "price": 0 },
-          { "name": "Bosphorus Yacht Canape Pass", "price": 220 },
-          { "name": "Bosphorus Silver Plated Service", "price": 320 }
+          { "name": "Bosphorus Pier Buffet", "price": 0, "allergens": [] },
+          { "name": "Bosphorus Yacht Canape Pass", "price": 220, "allergens": [] },
+          { "name": "Bosphorus Silver Plated Service", "price": 320, "allergens": [] }
         ]
       },
       "reviews": [
@@ -146,41 +150,43 @@
         "pricePerGuest": 1100,
         "minimumGuests": 20,
         "starters": [
-          { "name": "Goat Cheese Chive Profiteroles", "price": 0 },
-          { "name": "Duck Rillette Brioche Coins", "price": 115 },
-          { "name": "Pear Walnut Endive Boats", "price": 65 }
+          { "name": "Goat Cheese Chive Profiteroles", "price": 0, "allergens": ["Gluten", "Eggs", "Milk"] },
+          { "name": "Duck Rillette Brioche Coins", "price": 115, "allergens": ["Gluten", "Eggs", "Milk"] },
+          { "name": "Pear Walnut Endive Boats", "price": 65, "allergens": ["Milk", "TreeNuts"] }
         ],
         "mains": [
-          { "name": "Mini Beef Bourguignon Cups", "price": 0 },
-          { "name": "Truffle Chicken Vol-au-Vent", "price": 155 },
-          { "name": "Seared Tuna Sesame Bites", "price": 220 }
+          { "name": "Mini Beef Bourguignon Cups", "price": 0, "allergens": ["Celery", "Sulphites"] },
+          { "name": "Truffle Chicken Vol-au-Vent", "price": 155, "allergens": ["Gluten", "Eggs", "Milk"] },
+          { "name": "Seared Tuna Sesame Bites", "price": 220, "allergens": ["Fish", "Soy", "Sesame"] }
         ],
         "sides": [
-          { "name": "Parmesan Polenta Cubes", "price": 0 },
-          { "name": "Asparagus Almond Spears", "price": 70 },
-          { "name": "Rosemary Potato Galettes", "price": 55 }
+          { "name": "Parmesan Polenta Cubes", "price": 0, "allergens": ["Milk"] },
+          { "name": "Asparagus Almond Spears", "price": 70, "allergens": ["TreeNuts"] },
+          { "name": "Rosemary Potato Galettes", "price": 55, "allergens": ["Milk"] }
         ],
         "desserts": [
-          { "name": "Raspberry Opera Petit Fours", "price": 0 },
-          { "name": "Champagne Grape Panna Cotta", "price": 95 },
-          { "name": "Hazelnut Paris-Brest Bites", "price": 85 }
+          { "name": "Raspberry Opera Petit Fours", "price": 0, "allergens": ["Gluten", "Eggs", "Milk", "TreeNuts"] },
+          { "name": "Champagne Grape Panna Cotta", "price": 95, "allergens": ["Milk", "Sulphites"] },
+          { "name": "Hazelnut Paris-Brest Bites", "price": 85, "allergens": ["Gluten", "Eggs", "Milk", "TreeNuts"] }
         ],
         "drinks": [
           {
             "name": "ETOILE PARISIAN DRINKS PACKAGE A",
             "price": 455,
+            "allergens": ["Sulphites"],
             "description": "Lavender citrus cooler on arrival\nTwo glasses of French-style white or red wine per guest\nSparkling toast pour\nInc. service, chilling, glassware handling and disposal of empties"
           },
           {
             "name": "ETOILE SIGNATURE COCKTAIL PACKAGE B",
             "price": 530,
+            "allergens": ["Sulphites"],
             "description": "French orchard cocktail on arrival\nTwo glasses of red or white wine per guest\nChampagne-style fizz for toast\nInc. service, chilling, glassware handling and disposal of empties"
           }
         ],
         "services": [
-          { "name": "Etoile Standing Reception", "price": 0 },
-          { "name": "Etoile Passed Canape Service", "price": 210 },
-          { "name": "Etoile Salon Presentation", "price": 300 }
+          { "name": "Etoile Standing Reception", "price": 0, "allergens": [] },
+          { "name": "Etoile Passed Canape Service", "price": 210, "allergens": [] },
+          { "name": "Etoile Salon Presentation", "price": 300, "allergens": [] }
         ]
       },
       "reviews": [
@@ -213,41 +219,43 @@
         "pricePerGuest": 950,
         "minimumGuests": 20,
         "starters": [
-          { "name": "Roasted Pepper Feta Pinwheels", "price": 0 },
-          { "name": "Mini Spinach Borek Parcels", "price": 55 },
-          { "name": "Honey Mustard Chicken Skewers", "price": 90 }
+          { "name": "Roasted Pepper Feta Pinwheels", "price": 0, "allergens": ["Gluten", "Milk"] },
+          { "name": "Mini Spinach Borek Parcels", "price": 55, "allergens": ["Gluten", "Eggs", "Milk"] },
+          { "name": "Honey Mustard Chicken Skewers", "price": 90, "allergens": ["Mustard"] }
         ],
         "mains": [
-          { "name": "Apricot Glazed Roast Turkey", "price": 0 },
-          { "name": "Braised Beef with Garden Herbs", "price": 170 },
-          { "name": "Creamy Mushroom Chicken Bake", "price": 120 }
+          { "name": "Apricot Glazed Roast Turkey", "price": 0, "allergens": ["Sulphites"] },
+          { "name": "Braised Beef with Garden Herbs", "price": 170, "allergens": ["Celery"] },
+          { "name": "Creamy Mushroom Chicken Bake", "price": 120, "allergens": ["Gluten", "Milk"] }
         ],
         "sides": [
-          { "name": "Buttered Sweet Corn Salad", "price": 0 },
-          { "name": "Garlic Herb Roast Potatoes", "price": 45 },
-          { "name": "Warm Couscous Vegetable Bowl", "price": 55 }
+          { "name": "Buttered Sweet Corn Salad", "price": 0, "allergens": ["Milk"] },
+          { "name": "Garlic Herb Roast Potatoes", "price": 45, "allergens": [] },
+          { "name": "Warm Couscous Vegetable Bowl", "price": 55, "allergens": ["Gluten"] }
         ],
         "desserts": [
-          { "name": "Caramel Apple Crumble Cups", "price": 0 },
-          { "name": "Vanilla Custard Berry Pots", "price": 65 },
-          { "name": "Cinnamon Walnut Cake Slices", "price": 55 }
+          { "name": "Caramel Apple Crumble Cups", "price": 0, "allergens": ["Gluten", "Milk"] },
+          { "name": "Vanilla Custard Berry Pots", "price": 65, "allergens": ["Eggs", "Milk"] },
+          { "name": "Cinnamon Walnut Cake Slices", "price": 55, "allergens": ["Gluten", "Eggs", "TreeNuts"] }
         ],
         "drinks": [
           {
             "name": "GOLDEN FAMILY DRINKS PACKAGE A",
             "price": 399,
+            "allergens": ["Sulphites"],
             "description": "Homemade berry iced tea on arrival\nTwo glasses of house red or white wine per guest\nGentle sparkling toast service\nInc. service, chilling, glassware handling and disposal of empties"
           },
           {
             "name": "GOLDEN CELEBRATION DRINKS PACKAGE B",
             "price": 435,
+            "allergens": ["Sulphites"],
             "description": "Apple mint cooler on arrival\nTwo glasses of selected red or white wine per guest\nFamily celebration fizz for toast\nInc. service, chilling, glassware handling and disposal of empties"
           }
         ],
         "services": [
-          { "name": "Golden Family Buffet", "price": 0 },
-          { "name": "Golden Warm Tray Service", "price": 130 },
-          { "name": "Golden Celebration Table Setup", "price": 220 }
+          { "name": "Golden Family Buffet", "price": 0, "allergens": [] },
+          { "name": "Golden Warm Tray Service", "price": 130, "allergens": [] },
+          { "name": "Golden Celebration Table Setup", "price": 220, "allergens": [] }
         ]
       },
       "reviews": [
@@ -281,41 +289,43 @@
         "pricePerGuest": 1250,
         "minimumGuests": 20,
         "starters": [
-          { "name": "Saffron Lentil Soup Cups", "price": 0 },
-          { "name": "Walnut Circassian Chicken Spoons", "price": 95 },
-          { "name": "Stuffed Vine Leaf Towers", "price": 70 }
+          { "name": "Saffron Lentil Soup Cups", "price": 0, "allergens": ["Celery"] },
+          { "name": "Walnut Circassian Chicken Spoons", "price": 95, "allergens": ["Gluten", "TreeNuts"] },
+          { "name": "Stuffed Vine Leaf Towers", "price": 70, "allergens": [] }
         ],
         "mains": [
-          { "name": "Pomegranate Glazed Lamb Tandır", "price": 0 },
-          { "name": "Ottoman Almond Chicken Pilaf", "price": 135 },
-          { "name": "Royal Beef Hunkar Begendi", "price": 220 }
+          { "name": "Pomegranate Glazed Lamb Tandır", "price": 0, "allergens": [] },
+          { "name": "Ottoman Almond Chicken Pilaf", "price": 135, "allergens": ["Milk", "TreeNuts"] },
+          { "name": "Royal Beef Hunkar Begendi", "price": 220, "allergens": ["Gluten", "Milk"] }
         ],
         "sides": [
-          { "name": "Saffron Rice with Currants", "price": 0 },
-          { "name": "Charred Eggplant Yoghurt Salad", "price": 60 },
-          { "name": "Sumac Onion Parsley Plate", "price": 40 }
+          { "name": "Saffron Rice with Currants", "price": 0, "allergens": [] },
+          { "name": "Charred Eggplant Yoghurt Salad", "price": 60, "allergens": ["Milk"] },
+          { "name": "Sumac Onion Parsley Plate", "price": 40, "allergens": [] }
         ],
         "desserts": [
-          { "name": "Pistachio Palace Baklava", "price": 0 },
-          { "name": "Rose Milk Pudding Cups", "price": 65 },
-          { "name": "Clotted Cream Semolina Bites", "price": 75 }
+          { "name": "Pistachio Palace Baklava", "price": 0, "allergens": ["Gluten", "Milk", "TreeNuts"] },
+          { "name": "Rose Milk Pudding Cups", "price": 65, "allergens": ["Milk"] },
+          { "name": "Clotted Cream Semolina Bites", "price": 75, "allergens": ["Gluten", "Milk"] }
         ],
         "drinks": [
           {
             "name": "GRAND SAFFRON SHERBET PACKAGE A",
             "price": 439,
+            "allergens": ["Sulphites"],
             "description": "Tamarind sherbet on arrival\nTwo glasses of selected red or white wine per guest\nRosewater fizz for toast\nInc. service, chilling, glassware handling and disposal of empties"
           },
           {
             "name": "GRAND OTTOMAN DRINKS PACKAGE B",
             "price": 495,
+            "allergens": ["Sulphites"],
             "description": "Ottoman rose cooler on arrival\nTwo glasses of premium red or white wine per guest\nSaffron sparkling toast service\nInc. service, chilling, glassware handling and disposal of empties"
           }
         ],
         "services": [
-          { "name": "Grand Saffron Banquet Buffet", "price": 0 },
-          { "name": "Ottoman Courtyard Family Service", "price": 190 },
-          { "name": "Royal Ottoman Plated Service", "price": 320 }
+          { "name": "Grand Saffron Banquet Buffet", "price": 0, "allergens": [] },
+          { "name": "Ottoman Courtyard Family Service", "price": 190, "allergens": [] },
+          { "name": "Royal Ottoman Plated Service", "price": 320, "allergens": [] }
         ]
       },
       "reviews": [
@@ -350,9 +360,9 @@
         "pricePerGuest": 850,
         "minimumGuests": 15,
         "starters": [
-          { "name": "Executive Lentil Cappuccino Cups", "price": 0 },
-          { "name": "Avocado Chickpea Toast Bites", "price": 60 },
-          { "name": "Smoked Turkey Mini Wraps", "price": 75 }
+          { "name": "Executive Lentil Cappuccino Cups", "price": 0, "allergens": ["Milk", "Celery"] },
+          { "name": "Avocado Chickpea Toast Bites", "price": 60, "allergens": ["Gluten", "Sesame"] },
+          { "name": "Smoked Turkey Mini Wraps", "price": 75, "allergens": ["Gluten", "Milk", "Mustard"] }
         ],
         "mains": [
           { "name": "Boardroom Grilled Chicken Plate", "price": 0 },
@@ -360,9 +370,9 @@
           { "name": "Lemon Thyme Salmon Lunch Box", "price": 210 }
         ],
         "sides": [
-          { "name": "Quinoa Office Salad", "price": 0 },
-          { "name": "Roasted Broccoli Almond Tray", "price": 55 },
-          { "name": "Mini Potato Herb Pots", "price": 45 }
+          { "name": "Quinoa Office Salad", "price": 0, "allergens": [] },
+          { "name": "Roasted Broccoli Almond Tray", "price": 55, "allergens": ["TreeNuts"] },
+          { "name": "Mini Potato Herb Pots", "price": 45, "allergens": ["Milk"] }
         ],
         "desserts": [
           { "name": "Espresso Brownie Squares", "price": 0 },
@@ -373,18 +383,20 @@
           {
             "name": "LUNA CORPORATE REFRESHMENT PACKAGE A",
             "price": 339,
+            "allergens": [],
             "description": "Still and sparkling water reception\nTwo glasses of fresh juice or soft drink per guest\nCold brew coffee finish\nInc. service, chilling, setup and disposal of empties"
           },
           {
             "name": "LUNA EXECUTIVE DRINKS PACKAGE B",
             "price": 410,
+            "allergens": ["Sulphites"],
             "description": "Fresh juice welcome service\nTwo glasses of selected wine or premium soft drink per guest\nSparkling non-alcoholic toast\nInc. service, chilling, setup and disposal of empties"
           }
         ],
         "services": [
-          { "name": "Luna Office Drop-Off", "price": 0 },
-          { "name": "Luna Meeting Room Buffet", "price": 120 },
-          { "name": "Luna Executive Lunch Service", "price": 240 }
+          { "name": "Luna Office Drop-Off", "price": 0, "allergens": [] },
+          { "name": "Luna Meeting Room Buffet", "price": 120, "allergens": [] },
+          { "name": "Luna Executive Lunch Service", "price": 240, "allergens": [] }
         ]
       },
       "reviews": [
@@ -420,41 +432,43 @@
         "pricePerGuest": 1450,
         "minimumGuests": 25,
         "starters": [
-          { "name": "Brie Fig Vol-au-Vent", "price": 0 },
-          { "name": "Champagne Pear Salad Cups", "price": 85 },
-          { "name": "Smoked Duck Cherry Canapes", "price": 140 }
+          { "name": "Brie Fig Vol-au-Vent", "price": 0, "allergens": ["Gluten", "Eggs", "Milk"] },
+          { "name": "Champagne Pear Salad Cups", "price": 85, "allergens": ["Mustard", "Sulphites"] },
+          { "name": "Smoked Duck Cherry Canapes", "price": 140, "allergens": ["Gluten"] }
         ],
         "mains": [
-          { "name": "Tarragon Cream Chicken Supreme", "price": 0 },
-          { "name": "Burgundy Braised Beef Medallions", "price": 240 },
-          { "name": "Dover Sole Almondine", "price": 310 }
+          { "name": "Tarragon Cream Chicken Supreme", "price": 0, "allergens": ["Milk", "Mustard"] },
+          { "name": "Burgundy Braised Beef Medallions", "price": 240, "allergens": ["Celery", "Sulphites"] },
+          { "name": "Dover Sole Almondine", "price": 310, "allergens": ["Gluten", "Fish", "Milk", "TreeNuts"] }
         ],
         "sides": [
-          { "name": "Dauphinoise Potato Gratin", "price": 0 },
-          { "name": "French Bean Hazelnut Bundles", "price": 75 },
-          { "name": "Butter Glazed Baby Carrots", "price": 55 }
+          { "name": "Dauphinoise Potato Gratin", "price": 0, "allergens": ["Milk"] },
+          { "name": "French Bean Hazelnut Bundles", "price": 75, "allergens": ["TreeNuts"] },
+          { "name": "Butter Glazed Baby Carrots", "price": 55, "allergens": ["Milk"] }
         ],
         "desserts": [
-          { "name": "Vanilla Mille-Feuille Slices", "price": 0 },
-          { "name": "Strawberry Macaron Towers", "price": 120 },
-          { "name": "Chocolate Praline Dome Cups", "price": 140 }
+          { "name": "Vanilla Mille-Feuille Slices", "price": 0, "allergens": ["Gluten", "Eggs", "Milk"] },
+          { "name": "Strawberry Macaron Towers", "price": 120, "allergens": ["Eggs", "Milk", "TreeNuts"] },
+          { "name": "Chocolate Praline Dome Cups", "price": 140, "allergens": ["Milk", "TreeNuts", "Soy"] }
         ],
         "drinks": [
           {
             "name": "MAISON ELISE WEDDING DRINKS PACKAGE A",
             "price": 499,
+            "allergens": ["Sulphites"],
             "description": "White peach mocktail on arrival\nTwo glasses of red or white wine per guest\nFizz for wedding toast\nInc. service, chilling, glassware handling and disposal of empties"
           },
           {
             "name": "MAISON ELISE SIGNATURE WEDDING PACKAGE B",
             "price": 570,
+            "allergens": ["Sulphites"],
             "description": "French garden cocktail on arrival\nTwo glasses of premium red or white wine per guest\nElegant sparkling toast service\nInc. service, chilling, glassware handling and disposal of empties"
           }
         ],
         "services": [
-          { "name": "Maison Classic Wedding Buffet", "price": 0 },
-          { "name": "Maison Elise Plated Dinner", "price": 280 },
-          { "name": "Maison Grand Reception Service", "price": 420 }
+          { "name": "Maison Classic Wedding Buffet", "price": 0, "allergens": [] },
+          { "name": "Maison Elise Plated Dinner", "price": 280, "allergens": [] },
+          { "name": "Maison Grand Reception Service", "price": 420, "allergens": [] }
         ]
       },
       "reviews": [
@@ -491,41 +505,43 @@
         "pricePerGuest": 1550,
         "minimumGuests": 25,
         "starters": [
-          { "name": "Black Truffle Mushroom Tartlets", "price": 0 },
-          { "name": "Charcoal Brioche Salmon Bites", "price": 135 },
-          { "name": "Gold Beet Carpaccio Plates", "price": 85 }
+          { "name": "Black Truffle Mushroom Tartlets", "price": 0, "allergens": ["Gluten", "Eggs", "Milk"] },
+          { "name": "Charcoal Brioche Salmon Bites", "price": 135, "allergens": ["Gluten", "Eggs", "Fish", "Milk"] },
+          { "name": "Gold Beet Carpaccio Plates", "price": 85, "allergens": [] }
         ],
         "mains": [
-          { "name": "Noir Peppercorn Beef Tenderloin", "price": 0 },
-          { "name": "Black Garlic Glazed Chicken", "price": 165 },
-          { "name": "Miso Butter Cod Loin", "price": 270 }
+          { "name": "Noir Peppercorn Beef Tenderloin", "price": 0, "allergens": ["Milk"] },
+          { "name": "Black Garlic Glazed Chicken", "price": 165, "allergens": ["Gluten", "Soy"] },
+          { "name": "Miso Butter Cod Loin", "price": 270, "allergens": ["Fish", "Soy", "Milk"] }
         ],
         "sides": [
-          { "name": "Charred Asparagus with Sesame", "price": 0 },
-          { "name": "Black Rice Pilaf with Herbs", "price": 70 },
-          { "name": "Smoked Potato Puree Rosettes", "price": 90 }
+          { "name": "Charred Asparagus with Sesame", "price": 0, "allergens": ["Sesame"] },
+          { "name": "Black Rice Pilaf with Herbs", "price": 70, "allergens": [] },
+          { "name": "Smoked Potato Puree Rosettes", "price": 90, "allergens": ["Milk"] }
         ],
         "desserts": [
-          { "name": "Dark Velvet Chocolate Cubes", "price": 0 },
-          { "name": "Blackcurrant Panna Cotta Glasses", "price": 95 },
-          { "name": "Espresso Gold Leaf Tiramisu", "price": 135 }
+          { "name": "Dark Velvet Chocolate Cubes", "price": 0, "allergens": ["Milk", "Soy"] },
+          { "name": "Blackcurrant Panna Cotta Glasses", "price": 95, "allergens": ["Milk"] },
+          { "name": "Espresso Gold Leaf Tiramisu", "price": 135, "allergens": ["Gluten", "Eggs", "Milk"] }
         ],
         "drinks": [
           {
             "name": "NOIR BLACK-TIE DRINKS PACKAGE A",
             "price": 519,
+            "allergens": ["Sulphites"],
             "description": "Blackberry cooler on arrival\nTwo glasses of selected red or white wine per guest\nMidnight fizz for toast\nInc. service, chilling, glassware handling and disposal of empties"
           },
           {
             "name": "NOIR GALA COCKTAIL PACKAGE B",
             "price": 630,
+            "allergens": ["Sulphites"],
             "description": "Smoked citrus cocktail on arrival\nTwo glasses of premium red or white wine per guest\nGold-service sparkling toast\nInc. service, chilling, glassware handling and disposal of empties"
           }
         ],
         "services": [
-          { "name": "Noir Formal Buffet", "price": 0 },
-          { "name": "Noir Gala Plated Service", "price": 320 },
-          { "name": "Noir Black-Tie Presentation", "price": 460 }
+          { "name": "Noir Formal Buffet", "price": 0, "allergens": [] },
+          { "name": "Noir Gala Plated Service", "price": 320, "allergens": [] },
+          { "name": "Noir Black-Tie Presentation", "price": 460, "allergens": [] }
         ]
       },
       "reviews": [
@@ -563,41 +579,43 @@
         "pricePerGuest": 900,
         "minimumGuests": 15,
         "starters": [
-          { "name": "Pea Mint Garden Veloute", "price": 0 },
-          { "name": "Beetroot Walnut Tartlets", "price": 60 },
-          { "name": "Cucumber Dill Yoghurt Cups", "price": 45 }
+          { "name": "Pea Mint Garden Veloute", "price": 0, "allergens": ["Milk", "Celery"] },
+          { "name": "Beetroot Walnut Tartlets", "price": 60, "allergens": ["Gluten", "Eggs", "Milk", "TreeNuts"] },
+          { "name": "Cucumber Dill Yoghurt Cups", "price": 45, "allergens": ["Milk"] }
         ],
         "mains": [
-          { "name": "Wild Mushroom Barley Risotto", "price": 0 },
-          { "name": "Stuffed Courgette with Herbed Rice", "price": 90 },
-          { "name": "Roasted Cauliflower Tahini Steaks", "price": 110 }
+          { "name": "Wild Mushroom Barley Risotto", "price": 0, "allergens": ["Gluten", "Milk", "Celery"] },
+          { "name": "Stuffed Courgette with Herbed Rice", "price": 90, "allergens": [] },
+          { "name": "Roasted Cauliflower Tahini Steaks", "price": 110, "allergens": ["Sesame"] }
         ],
         "sides": [
-          { "name": "Baby Spinach Citrus Bowl", "price": 0 },
-          { "name": "Grilled Halloumi Herb Plate", "price": 80 },
-          { "name": "Carrot Ginger Couscous", "price": 55 }
+          { "name": "Baby Spinach Citrus Bowl", "price": 0, "allergens": [] },
+          { "name": "Grilled Halloumi Herb Plate", "price": 80, "allergens": ["Milk"] },
+          { "name": "Carrot Ginger Couscous", "price": 55, "allergens": ["Gluten"] }
         ],
         "desserts": [
-          { "name": "Matcha Pear Verrines", "price": 0 },
-          { "name": "Opal Pistachio Date Bites", "price": 65 },
-          { "name": "Lavender Honey Cakelets", "price": 75 }
+          { "name": "Matcha Pear Verrines", "price": 0, "allergens": ["Milk"] },
+          { "name": "Opal Pistachio Date Bites", "price": 65, "allergens": ["TreeNuts"] },
+          { "name": "Lavender Honey Cakelets", "price": 75, "allergens": ["Gluten", "Eggs", "Milk"] }
         ],
         "drinks": [
           {
             "name": "OPAL GARDEN BOTANICAL PACKAGE A",
             "price": 419,
+            "allergens": ["Sulphites"],
             "description": "Garden basil lemonade on arrival\nTwo glasses of organic white or rosé per guest\nCucumber elderflower toast service\nInc. service, chilling, glassware handling and disposal of empties"
           },
           {
             "name": "OPAL GREENHOUSE DRINKS PACKAGE B",
             "price": 479,
+            "allergens": ["Sulphites"],
             "description": "Green apple mint spritz on arrival\nTwo glasses of botanical wine or premium soft drink per guest\nSparkling elderflower toast\nInc. service, chilling, glassware handling and disposal of empties"
           }
         ],
         "services": [
-          { "name": "Opal Garden Buffet", "price": 0 },
-          { "name": "Opal Botanical Table Service", "price": 160 },
-          { "name": "Opal Greenhouse Presentation", "price": 260 }
+          { "name": "Opal Garden Buffet", "price": 0, "allergens": [] },
+          { "name": "Opal Botanical Table Service", "price": 160, "allergens": [] },
+          { "name": "Opal Greenhouse Presentation", "price": 260, "allergens": [] }
         ]
       },
       "reviews": [
@@ -636,41 +654,43 @@
         "pricePerGuest": 780,
         "minimumGuests": 15,
         "starters": [
-          { "name": "Mini Croissant Smoked Turkey Bites", "price": 0 },
-          { "name": "Avocado Quail Egg Toasts", "price": 85 },
-          { "name": "Ricotta Honey Fig Spoons", "price": 70 }
+          { "name": "Mini Croissant Smoked Turkey Bites", "price": 0, "allergens": ["Gluten", "Eggs", "Milk"] },
+          { "name": "Avocado Quail Egg Toasts", "price": 85, "allergens": ["Gluten", "Eggs"] },
+          { "name": "Ricotta Honey Fig Spoons", "price": 70, "allergens": ["Milk"] }
         ],
         "mains": [
-          { "name": "Pearl Brioche French Toast Stack", "price": 0 },
-          { "name": "Eggs Florentine Brunch Plates", "price": 120 },
-          { "name": "Smoked Salmon Bagel Boards", "price": 180 }
+          { "name": "Pearl Brioche French Toast Stack", "price": 0, "allergens": ["Gluten", "Eggs", "Milk"] },
+          { "name": "Eggs Florentine Brunch Plates", "price": 120, "allergens": ["Gluten", "Eggs", "Milk"] },
+          { "name": "Smoked Salmon Bagel Boards", "price": 180, "allergens": ["Gluten", "Fish", "Milk", "Sesame"] }
         ],
         "sides": [
-          { "name": "Greek Yoghurt Granola Cups", "price": 0 },
-          { "name": "Breakfast Potato Herb Skillet", "price": 45 },
-          { "name": "Seasonal Fruit Pearl Platters", "price": 65 }
+          { "name": "Greek Yoghurt Granola Cups", "price": 0, "allergens": ["Gluten", "Milk", "TreeNuts"] },
+          { "name": "Breakfast Potato Herb Skillet", "price": 45, "allergens": [] },
+          { "name": "Seasonal Fruit Pearl Platters", "price": 65, "allergens": [] }
         ],
         "desserts": [
-          { "name": "Mini Pancake Berry Towers", "price": 0 },
-          { "name": "Pearl Cream Profiteroles", "price": 75 },
-          { "name": "Citrus Almond Tea Cakes", "price": 60 }
+          { "name": "Mini Pancake Berry Towers", "price": 0, "allergens": ["Gluten", "Eggs", "Milk"] },
+          { "name": "Pearl Cream Profiteroles", "price": 75, "allergens": ["Gluten", "Eggs", "Milk"] },
+          { "name": "Citrus Almond Tea Cakes", "price": 60, "allergens": ["Gluten", "Eggs", "TreeNuts"] }
         ],
         "drinks": [
           {
             "name": "PEARL BRUNCH DRINKS PACKAGE A",
             "price": 379,
+            "allergens": ["Sulphites"],
             "description": "Fresh orange juice carafes on arrival\nTwo glasses of brunch mimosa or iced coffee per guest\nSparkling citrus toast service\nInc. service, chilling, glassware handling and disposal of empties"
           },
           {
             "name": "PEARL PREMIUM MORNING PACKAGE B",
             "price": 450,
+            "allergens": ["Sulphites"],
             "description": "Strawberry basil mocktail on arrival\nTwo glasses of mimosa, iced coffee or premium soft drink per guest\nPearl brunch fizz for toast\nInc. service, chilling, glassware handling and disposal of empties"
           }
         ],
         "services": [
-          { "name": "Pearl Brunch Buffet", "price": 0 },
-          { "name": "Pearl Morning Table Service", "price": 150 },
-          { "name": "Pearl Premium Brunch Display", "price": 250 }
+          { "name": "Pearl Brunch Buffet", "price": 0, "allergens": [] },
+          { "name": "Pearl Morning Table Service", "price": 150, "allergens": [] },
+          { "name": "Pearl Premium Brunch Display", "price": 250, "allergens": [] }
         ]
       },
       "reviews": [
@@ -710,41 +730,43 @@
         "pricePerGuest": 1350,
         "minimumGuests": 20,
         "starters": [
-          { "name": "Velvet Pumpkin Sage Soup", "price": 0 },
-          { "name": "Blue Cheese Pear Tartlets", "price": 85 },
-          { "name": "Beef Carpaccio Rocket Rolls", "price": 145 }
+          { "name": "Velvet Pumpkin Sage Soup", "price": 0, "allergens": ["Milk", "Celery"] },
+          { "name": "Blue Cheese Pear Tartlets", "price": 85, "allergens": ["Gluten", "Eggs", "Milk"] },
+          { "name": "Beef Carpaccio Rocket Rolls", "price": 145, "allergens": ["Milk", "Mustard"] }
         ],
         "mains": [
-          { "name": "Velvet Red Wine Beef Cheeks", "price": 0 },
-          { "name": "Maple Dijon Duck Breast", "price": 230 },
-          { "name": "Herb Butter Halibut Fillet", "price": 280 }
+          { "name": "Velvet Red Wine Beef Cheeks", "price": 0, "allergens": ["Celery", "Sulphites"] },
+          { "name": "Maple Dijon Duck Breast", "price": 230, "allergens": ["Mustard"] },
+          { "name": "Herb Butter Halibut Fillet", "price": 280, "allergens": ["Fish", "Milk"] }
         ],
         "sides": [
-          { "name": "Silken Potato Mousseline", "price": 0 },
-          { "name": "Charred Broccolini Almond Dust", "price": 70 },
-          { "name": "Wild Rice Cranberry Pilaf", "price": 85 }
+          { "name": "Silken Potato Mousseline", "price": 0, "allergens": ["Milk"] },
+          { "name": "Charred Broccolini Almond Dust", "price": 70, "allergens": ["TreeNuts"] },
+          { "name": "Wild Rice Cranberry Pilaf", "price": 85, "allergens": [] }
         ],
         "desserts": [
-          { "name": "Velvet Chocolate Ganache Slices", "price": 0 },
-          { "name": "Pear Almond Frangipane Tartlets", "price": 90 },
+          { "name": "Velvet Chocolate Ganache Slices", "price": 0, "allergens": ["Gluten", "Eggs", "Milk", "Soy"] },
+          { "name": "Pear Almond Frangipane Tartlets", "price": 90, "allergens": ["Gluten", "Eggs", "Milk", "TreeNuts"] },
           { "name": "Espresso Mascarpone Glasses", "price": 95 }
         ],
         "drinks": [
           {
             "name": "VELVET EXECUTIVE DRINKS PACKAGE A",
             "price": 490,
+            "allergens": ["Sulphites"],
             "description": "Velvet citrus cooler on arrival\nTwo glasses of selected red or white wine per guest\nSparkling toast service\nInc. service, chilling, glassware handling and disposal of empties"
           },
           {
             "name": "VELVET PRIVATE DINING PACKAGE B",
             "price": 599,
+            "allergens": ["Sulphites"],
             "description": "Blackberry mocktail on arrival\nTwo glasses of premium red or white wine per guest\nGinger pear fizz for toast\nInc. service, chilling, glassware handling and disposal of empties"
           }
         ],
         "services": [
-          { "name": "Velvet Executive Buffet", "price": 0 },
-          { "name": "Velvet Boardroom Plated Service", "price": 280 },
-          { "name": "Velvet Private Dining Setup", "price": 420 }
+          { "name": "Velvet Executive Buffet", "price": 0, "allergens": [] },
+          { "name": "Velvet Boardroom Plated Service", "price": 280, "allergens": [] },
+          { "name": "Velvet Private Dining Setup", "price": 420, "allergens": [] }
         ]
       },
       "reviews": [
